@@ -16,6 +16,12 @@ A trial version of SautiLearn to test with learners in Nyabiheke **before** buil
 6. **Home:** one big "Continue" button, today's lesson and the four skills.
 7. **Lesson A1, Unit 1 (Greetings):** listen and choose, a Kinyarwanda-to-English meaning question, word order, missing word, and speaking with the learner's own name. Feedback is gentle: "Almost! Try again", then the answer after two tries.
 8. **Progress:** each skill with its band, a "Take a level check" button, and "New learner on this phone".
+9. **Talk (conversation partner):** three guided conversations, from the **Talk** tab or the home screen:
+   - 👋 *Meeting someone new* (A1+), 🏥 *Visiting the clinic* (A2+), 🎓 *Scholarship interview* (B1+)
+   - The learner speaks (tap the microphone) or types. The partner speaks every line aloud, uses the learner's name, asks follow-up questions when an answer is short, reacts to what the learner says, and offers a 💡 hint in Kinyarwanda or English.
+   - The conversation can be paused and continued later, even after closing the app.
+   - **Safety:** unkind messages get a kind redirection; phone numbers, emails and addresses are refused and removed from the saved conversation. Every partner reply has a ⚑ report button.
+   - **Feedback report:** conversation score, what the learner did well, mistakes with corrected sentences and a short explanation (13 common learner mistakes are detected), new words with audio, fluency (speaking speed, long pauses, average answer length), one or two goals, and the full conversation. Each mistake has a **Practise** button. The conversation also adds to the speaking and writing levels.
 
 ## How to try it
 
@@ -29,6 +35,7 @@ A trial version of SautiLearn to test with learners in Nyabiheke **before** buil
 - **Audio uses the phone's built-in English voice.** The real app will use recordings by real speakers, and Kinyarwanda instructions recorded by native speakers.
 - **Scoring is not yet calibrated.** Question difficulties are set by CEFR level, and the writing scorer uses simple rules. Both must be checked against qualified teachers' ratings and an established test during the pilot (NFR 10, NFR 21).
 - **One lesson only** (A1, Unit 1).
+- **Conversations are guided, not open AI.** They follow branching scripts, which is the version every phone will have offline. The real app adds an optional on-device AI model and Hub/online models for fully open conversation (FR 12.10, FR 12.11).
 - **Kinyarwanda text needs review** by a native speaker before testing with learners.
 
 ## What to observe with learners
