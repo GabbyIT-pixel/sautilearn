@@ -105,7 +105,7 @@ try:
         p.click('[data-a="drillBack"]'); p.click('.foot [data-a="openTalk"]')
         p.wait_for_selector('[data-a="chooseMode"][data-v="ai-market"]', timeout=5000)
         p.click('[data-a="chooseMode"][data-v="ai-market"]'); p.click('[data-a="startConvo"][data-v="ai-market|video"]')
-        assert p.locator("#av svg").count() == 1 and "tomatoes" in p.inner_text(".subs")
+        assert p.locator("#av img.pphoto").count() == 1 and "tomatoes" in p.inner_text(".subs")
         p.evaluate("s => window.__say = s", "I want three tomatoes slowly please")
         p.locator('[data-a="convMic"]').click(force=True)
         p.wait_for_selector(".thinking", timeout=3000)
