@@ -38,7 +38,7 @@ A trial version of SautiLearn to test with learners in Nyabiheke **before** buil
 - **Scoring is not yet calibrated.** Question difficulties are set by CEFR level, and the writing scorer uses simple rules. Both must be checked against qualified teachers' ratings and an established test during the pilot (NFR 10, NFR 21).
 - **One lesson only** (A1, Unit 1).
 - **The video partner is an animated character, not a photorealistic human.** A realistic AI face generated live needs powerful hardware or paid servers, which would break the offline and zero-cost rules. Face detection for eye contact works only in browsers that support it; the real app will use an on-device face model.
-- **Conversations are guided, not open AI.** They follow branching scripts, which is the version every phone will have offline. The real app adds an optional on-device AI model and Hub/online models for fully open conversation (FR 12.10, FR 12.11).
+- **Open AI conversations need the Hub.** Opened from the SautiLearn Hub (`hub/`), the Talk screen adds open conversations with a free AI model running on the Hub laptop: chat about anything, at the market, and debate club, in audio or video, with AI teacher feedback at the end. Opened anywhere else, the guided conversations (branching scripts) work fully offline. See `hub/README.md`.
 - **Kinyarwanda text needs review** by a native speaker before testing with learners.
 
 ## What to observe with learners

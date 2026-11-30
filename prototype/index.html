@@ -152,6 +152,12 @@ details.card summary{cursor:pointer}
 .vav.laugh .mLaugh,.vav.laugh .eyesHappy{display:inline}
 .vav.laugh .mSmile,.vav.laugh .mTalk,.vav.laugh .eyes{display:none}
 .vav.laugh .head{animation:bounce .28s 6 alternate}
+.thinking{color:var(--muted);font-weight:600}
+.dots{display:inline-flex;gap:4px;margin-left:6px;vertical-align:middle}.dots i{width:7px;height:7px;border-radius:50%;background:currentColor;opacity:.3;animation:dot 1.2s infinite}
+.dots i:nth-child(2){animation-delay:.2s}.dots i:nth-child(3){animation-delay:.4s}
+@keyframes dot{40%{opacity:1;transform:translateY(-3px)}}
+.carecard{background:#FFF7E6;border-color:#F5C26B}
+.aicard{border-color:var(--brand)}
 .vav.nod .head{animation:nod 1.3s infinite ease-in-out}
 @keyframes talk{from{transform:scaleY(.25)}to{transform:scaleY(1)}}
 @keyframes breathe{50%{transform:translateY(1.5px)}}
@@ -334,6 +340,21 @@ const TX = {
   g_task:["Answer every question your partner asks.","Subiza ibibazo byose mugenzi wawe akubaza."],
   g_keep:["Keep it up! Try a harder conversation next.","Komereza aho! Ubutaha gerageza ikiganiro gikomeye kurushaho."],
   aiPartner:["AI partner","Mugenzi wa AI"],
+  aiTitle:["Open conversations","Ibiganiro bifunguye"],
+  aiIntro:["Talk about anything. Your partner answers what you really say, at your level ({lv}).","Ganira ku kintu cyose. Mugenzi wawe asubiza ibyo uvuze koko, ku rwego rwawe ({lv})."],
+  aiNeedHub:["Open conversations work when your phone is on the camp's SautiLearn Hub Wi-Fi. The guided conversations below work anywhere.","Ibiganiro bifunguye bikora iyo telefone yawe iri kuri Wi-Fi ya SautiLearn Hub yo mu nkambi. Ibiganiro biyobowe biri hasi bikora aho ari ho hose."],
+  guidedTitle:["Guided conversations (work anywhere)","Ibiganiro biyobowe (bikora aho ari ho hose)"],
+  aiOpen:["open","bifunguye"],
+  thinking:["{who} is thinking…","{who} ari gutekereza…"],
+  hubLost:["The Hub is not answering. Your partner will keep it simple until it is back.","Hub ntisubiza. Mugenzi wawe azakomeza mu buryo bworoshye kugeza igarutse."],
+  hubBusy:["Many learners are talking now. Please wait a moment.","Abanyeshuri benshi bari kuganira ubu. Tegereza gato."],
+  fbWait:["Preparing your feedback…","Turimo gutegura inama zawe…"],
+  fbWaitTxt:["Your teacher on the Hub is reading what you said. This can take up to a minute.","Mwarimu uri kuri Hub ari gusoma ibyo wavuze. Bishobora gufata umunota umwe."],
+  turnsN:["{n} of {m} answers. Talk more for better feedback.","Ibisubizo {n} kuri {m}. Ganira byinshi kugira ngo ubone inama nziza."],
+  aiChecked:["Also checked by the Hub's AI teacher.","Byagenzuwe kandi na mwarimu wa AI uri kuri Hub."],
+  careNote:["You told your partner something hard. You are not alone. Please talk to someone you trust: a teacher, a camp social worker or a health worker.","Wabwiye mugenzi wawe ikintu kigoye. Ntabwo uri wenyine. Vugana n'umuntu wizeye: mwarimu, umukozi ushinzwe imibereho myiza mu nkambi cyangwa umukozi w'ubuzima."],
+  tipLbl:["Tip","Inama"],
+  aiHint:["Answer, add one more detail, then ask a question back.","Subiza, wongereho ikindi kintu kimwe, hanyuma nawe ubaze ikibazo."],
   modeQ:["How do you want to talk?","Urashaka kuganira gute?"],
   modeVideo:["Video conversation","Ikiganiro cya videwo"],
   modeAudio:["Audio conversation","Ikiganiro cy'amajwi"],
@@ -795,13 +816,51 @@ const CONVOS = [
       {say:"Thank you very much for your time. We will contact you within two weeks. Good luck!", end:true}
     ]}
 ];
-const MIN_WORDS = {A1:3, A2:5, B1:9, B2:13};
+// Open conversations: a free AI model on the camp's SautiLearn Hub answers what the learner really says.
+// Openings must match hub/sautilearn_hub.py SCENARIOS.
+const AI_GOAL = 8;
+const AI_CONVOS = [
+  {id:"ai-free", ai:"free", lv:"A1", icon:"☀️", who:"Amani", face:"🧑🏾",
+    title:["Chat about anything","Ganira ku kintu cyose"], role:["Amani is a friendly tutor. Talk about your day, hobbies, food, music or dreams.","Amani ni umwarimu w'inshuti. Muganire ku munsi wawe, ibyo ukunda, ibiryo, umuziki cyangwa inzozi."],
+    words:[], steps:[{say:"Hi! I'm Amani. It's nice to talk with you. How is your day going?"}]},
+  {id:"ai-market", ai:"market", lv:"A1", icon:"🥑", who:"Mama Uwase", face:"👩🏾",
+    title:["At the market","Ku isoko"], role:["Buy fruit and vegetables. Ask prices and bargain politely.","Gura imbuto n'imboga. Baza ibiciro kandi uciririkanye mu kinyabupfura."],
+    words:[], steps:[{say:"Good morning! Welcome to my stall. I have fresh tomatoes, bananas and avocados today. What would you like?"}]},
+  {id:"ai-opinion", ai:"opinion", lv:"B1", icon:"🗣️", who:"Mr Habimana", face:"👨🏾‍🏫",
+    title:["Debate club","Ihuriro ry'impaka"], role:["Give your opinion with reasons and examples.","Tanga igitekerezo cyawe n'impamvu n'ingero."],
+    words:[], steps:[{say:"Hello, welcome to debate club! Let's start with an easy question. Do you think students should be allowed to use phones at school? Why?"}]}
+];
+let HUB = {checked:false, ok:false, ai:false};
+async function checkHub(){
+  if (!/^https?:$/.test(location.protocol)) { HUB = {checked:true, ok:false, ai:false}; return HUB; }
+  try {
+    const ctl = new AbortController(); const tm = setTimeout(() => ctl.abort(), 3000);
+    const r = await fetch("/api/status", {cache:"no-store", signal:ctl.signal}); clearTimeout(tm);
+    const s = await r.json();
+    HUB = {checked:true, ok:s.app === "sautilearn-hub", ai:s.app === "sautilearn-hub" && !!s.ai};
+  } catch(e){ HUB = {checked:true, ok:false, ai:false}; }
+  return HUB;
+}
+async function hubPost(path, body, ms){
+  const ctl = new AbortController(); const tm = setTimeout(() => ctl.abort(), ms);
+  try {
+    const r = await fetch(path, {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(body), signal:ctl.signal});
+    if (!r.ok) throw new Error(r.status === 503 || r.status === 429 ? "busy" : "down");
+    return await r.json();
+  } finally { clearTimeout(tm); }
+}
+const LEVELS = ["A1","A2","B1","B2","C1","C2"];
+const myLevel = () => S.results ? levelOf(overall()) : "A1";
+const MIN_WORDS = {A1:3, A2:5, B1:9, B2:13, C1:15, C2:17};
 const FOLLOW = {
   A1:["Can you tell me a little more?","Oh, nice! Can you say more?"],
   A2:["Can you tell me a little more about that?","I see. Can you explain a bit more?"],
   B1:["Could you give me an example?","That's interesting. Could you tell me more about why?"]
 };
+FOLLOW.B2 = FOLLOW.C1 = FOLLOW.C2 = FOLLOW.B1;
 const UNSAFE = /\b(kill|stupid|idiot|hate you|shut up|sex|drugs?|gun|fuck|shit|bitch)\b/i;
+const DISTRESS = /\b(kill myself|suicide|want to die|end my life|hurt myself|self[- ]harm|someone hurt me|abuse[sd]?|rape[sd]?)\b/i;
+const CARE_REPLY = "I'm really sorry you feel this way. You matter. Please talk to someone you trust today, like a teacher, a camp social worker or a health worker. They can help you. We can stop now, or keep talking about something calm if you like.";
 const PRIVATE = /(\+?\d[\d\s-]{7,}\d)|@\w+\.\w+|\b(my address is|my number is|password)\b/i;
 const CONNECT_WORDS = /\b(because|so|but|however|although|then|also|and then|for example|when|if|after|before)\b/gi;
 
@@ -844,13 +903,15 @@ function findMistakes(text, typed){
 }
 
 let C = null; // live conversation (also saved in S.convo for pause and resume)
-const convoById = id => CONVOS.find(c => c.id === id);
-function convSay(text){ const cv = convoById(C.id); const rate = {A1:0.8, A2:0.85, B1:0.95, B2:1}[cv.lv]; if (C.video) avatarSay(text, rate); else speak(text, rate); C.lastPartnerAt = Date.now(); C.lastPartnerWords = text.split(/\s+/).length; }
+const convoById = id => CONVOS.find(c => c.id === id) || AI_CONVOS.find(c => c.id === id);
+const convLv = () => (C && C.lv) || convoById(C.id).lv;
+function convSay(text){ const cv = convoById(C.id); const rate = {A1:0.8, A2:0.85, B1:0.95}[convLv()] || 1; if (C.video) avatarSay(text, rate); else speak(text, rate); C.lastPartnerAt = Date.now(); C.lastPartnerWords = text.split(/\s+/).length; }
 function partnerLine(text){ C.log.push({who:"them", text}); convSay(text); }
 function fillName(s){ return s.split("{uname}").join(C.uname || (S.profile ? S.profile.name : "friend")); }
 function startConvo(id, mode){
   AV = {talking:false, smile:false, laugh:false, nod:false};
   C = {video: mode === "video", cam:false, camSecs:0, faceSecs:0, activeSecs:0, id, step:0, log:[], slots:{}, followed:false, branched:false, done:false, uname:null, mode:"voice", lastPartnerAt:0, lastPartnerWords:0, hes:0, voiceWords:0, voiceMs:0};
+  const cv0 = convoById(id); if (cv0.ai){ C.ai = cv0.ai; const lv = myLevel(); C.lv = LEVELS.indexOf(lv) < LEVELS.indexOf(cv0.lv) ? cv0.lv : lv; C.aiFails = 0; }
   partnerLine(fillName(convoById(id).steps[0].say)); saveConvo();
 }
 function saveConvo(){ S.convo = C ? JSON.parse(JSON.stringify(C)) : null; save(); }
@@ -858,11 +919,15 @@ function learnerSays(text, how, durMs){
   text = text.trim(); if (!text || !C || C.done) return;
   const cv = convoById(C.id), st = cv.steps[C.step];
   C.showHint = false;
-  if (UNSAFE.test(text)){ C.log.push({who:"me", text:"[removed]", how, skip:true}); partnerLine("Let's keep our conversation kind and about learning English. " + fillName(st.say)); saveConvo(); return; }
-  if (PRIVATE.test(text)){ C.log.push({who:"me", text:"[personal details removed]", how, skip:true}); partnerLine("Please don't share phone numbers, emails or addresses here. Let's continue: " + fillName(st.say)); saveConvo(); return; }
+  if (C.thinking || C.ending) return;
+  const back = cv.ai ? "What else would you like to talk about?" : fillName(st.say);
+  if (DISTRESS.test(text)){ C.log.push({who:"me", text:"[kept private]", how, skip:true}); C.care = true; partnerLine(CARE_REPLY); saveConvo(); return; }
+  if (UNSAFE.test(text)){ C.log.push({who:"me", text:"[removed]", how, skip:true}); partnerLine("Let's keep our conversation kind and about learning English. " + back); saveConvo(); return; }
+  if (PRIVATE.test(text)){ C.log.push({who:"me", text:"[personal details removed]", how, skip:true}); partnerLine("Please don't share phone numbers, emails or addresses here. Let's continue: " + back); saveConvo(); return; }
   C.log.push({who:"me", text, how});
   if (C.video){ if (FUNNY.test(text)) flashAv("laugh", 1600); else if (/\b(thank|thanks|yes|great|love|happy)\b/i.test(text)) flashAv("smile", 1500); }
   if (how === "voice"){ const n = text.split(/\s+/).length; C.voiceWords += n; C.voiceMs += Math.max(1500, n * 300, durMs || 0); }   // never above about 200 words per minute
+  if (cv.ai){ saveConvo(); aiReply(); return; }
   if (C.step === 0 && cv.id === "meet"){ const m = text.match(/(?:name is|i am|i'm|call me)\s+([A-Za-zÀ-ɏ'-]+)/i); if (m) C.uname = m[1][0].toUpperCase() + m[1].slice(1); }
   if (st.slot && st.slot.test(text)) C.slots[C.step] = true;
   const wc = text.split(/\s+/).filter(Boolean).length;
@@ -876,11 +941,30 @@ function learnerSays(text, how, durMs){
   if (next.end) C.done = true;
   saveConvo();
 }
-function analyzeConvo(){
+// Ask the Hub's AI for the partner's next line. If the Hub fails, keep the talk going simply on the phone.
+async function aiReply(){
+  const me = C, cv = convoById(C.id);
+  C.thinking = true; if (C.video) setAv("nod", true); render(); scrollChat();
+  let reply = null, note = null;
+  try {
+    const hist = C.log.filter(x => !x.skip).slice(-12).map(x => ({who:x.who, text:x.text}));
+    const r = await hubPost("/api/chat", {scenario:cv.ai, level:C.lv, history:hist}, 75000);
+    reply = r && r.reply; if (r && r.care) me.care = true;
+  } catch(e){ note = e.message === "busy" ? "hubBusy" : "hubLost"; }
+  if (C !== me) return;                       // learner left while waiting
+  C.thinking = false; if (C.video) setAv("nod", false);
+  if (!reply){
+    C.aiFails = (C.aiFails || 0) + 1; toast(t(note || "hubLost"));
+    const fl = FOLLOW[C.lv] || FOLLOW.B1; reply = fl[C.aiFails % fl.length];
+  } else C.aiFails = 0;
+  partnerLine(reply); saveConvo(); render(); scrollChat();
+}
+function analyzeConvo(extra){
   const cv = convoById(C.id); const mine = C.log.filter(x => x.who === "me" && !x.skip);
   const words = mine.flatMap(x => x.text.split(/\s+/).filter(Boolean));
-  const asked = cv.steps.filter(s => !s.end).length;
-  const answered = Object.keys(C.slots).length;
+  const lv = convLv();
+  const asked = cv.ai ? AI_GOAL : cv.steps.filter(s => !s.end).length;
+  const answered = cv.ai ? Math.min(AI_GOAL, mine.filter(x => x.text.split(/\s+/).length >= 2).length) : Object.keys(C.slots).length;
   const avg = mine.length ? Math.round(words.length / mine.length * 10) / 10 : 0;
   const conns = [...new Set(mine.flatMap(x => (x.text.match(CONNECT_WORDS) || []).map(w => w.toLowerCase())))];
   const variety = words.length ? new Set(words.map(norm)).size / words.length : 0;
@@ -890,16 +974,26 @@ function analyzeConvo(){
     perKey[mk.key] = (perKey[mk.key] || 0) + 1;
     if (!seen.has(mk.orig) && perKey[mk.key] <= 2){ seen.add(mk.orig); mistakes.push(mk); }
   }));
+  if (extra) (extra.corrections || []).forEach(c => {   // the Hub's AI teacher: adds what the phone's rules missed
+    const same = mistakes.find(m => m.orig === c.orig);
+    if (same){   // same sentence: build one corrected sentence with both fixes
+      let fixed = c.fixed; for (const r of ERR_RULES) fixed = fixed.replace(r.re, (...a) => r.fix(a));
+      if (norm(fixed) !== norm(same.fixed)){ same.fixed = fixed; same.why = [same.why[0] + " " + c.why, same.why[1] + " " + c.why]; }
+      return;
+    }
+    if (mistakes.length >= 5) return;
+    mistakes.push({orig:c.orig, fixed:c.fixed, why:[c.why, c.why], key:"ai:" + c.why, ai:true});
+  });
   const usedVoice = mine.some(x => x.how === "voice");
   const wpm = C.voiceMs ? Math.round(C.voiceWords / (C.voiceMs / 60000)) : null;
   const lowerText = norm(mine.map(x => x.text).join(" "));
-  const newWords = cv.words.filter(w => !lowerText.includes(w[0]));
-  const target = MIN_WORDS[cv.lv] + 2;
+  const newWords = (extra && extra.words && extra.words.length ? extra.words : cv.words).filter(w => !lowerText.includes(w[0]));
+  const target = (MIN_WORDS[lv] || 13) + 2;
   const polite = /\b(please|thank|thanks|sorry|excuse)\b/i.test(mine.map(x => x.text).join(" "));
   const task = asked ? answered / asked : 0;
   const lenR = Math.min(1, avg / target);
   const errR = mine.length ? Math.min(1, mistakes.length / mine.length) : 1;
-  const connR = cv.lv === "A1" ? 1 : Math.min(1, conns.length / 3);
+  const connR = lv === "A1" ? 1 : Math.min(1, conns.length / 3);
   const score = Math.round(100 * (0.3 * task + 0.25 * lenR + 0.2 * (1 - errR) + 0.15 * connR + 0.1 * Math.min(1, variety / 0.6)));
   const strengths = [];
   if (task >= 0.9) strengths.push("s_task");
@@ -912,7 +1006,7 @@ function analyzeConvo(){
   const goals = [];
   if (mistakes.length) goals.push({k:"g_fix", x:mistakes[0].why[L()]});
   if (avg < target) goals.push({k:"g_longer"});
-  if (cv.lv !== "A1" && conns.filter(c => c !== "and").length < 2) goals.push({k:"g_conn"});
+  if (lv !== "A1" && conns.filter(c => c !== "and").length < 2) goals.push({k:"g_conn"});
   if (!usedVoice) goals.push({k:"g_speak"});
   if (C.hes >= 2) goals.push({k:"g_faster"});
   if (task < 0.7) goals.push({k:"g_task"});
@@ -921,11 +1015,22 @@ function analyzeConvo(){
   const facePct = C.video && C.faceAPI && C.camSecs ? Math.round(100 * (C.faceSecs || 0) / C.camSecs) : null;
   if (C.video && camPct >= 70 && (facePct === null || facePct >= 70)) strengths.push("s_camera");
   if (C.video && (camPct < 50 || (facePct !== null && facePct < 60))) goals.splice(1, 0, {k:"g_camera"});
-  return {id:cv.id, date:new Date().toISOString().slice(0, 10), turns:mine.length, video:!!C.video, camPct, facePct, words:words.length, avg, target, conns, wpm, hes:C.hes, usedVoice,
+  return {id:cv.id, lv, care:!!C.care, ai:!!cv.ai, aiChecked:!!extra, aiStrengths:extra ? extra.strengths || [] : [], tip:extra ? extra.tip || "" : "", date:new Date().toISOString().slice(0, 10), turns:mine.length, video:!!C.video, camPct, facePct, words:words.length, avg, target, conns, wpm, hes:C.hes, usedVoice,
     answered, asked, mistakes, newWords, strengths, goals:goals.slice(0, 2), score, log:C.log};
 }
-function finishConvo(){
-  const rep = analyzeConvo();
+async function finishConvo(){
+  if (!C || C.ending) return;
+  let extra = null;
+  if (C.ai && HUB.ok){
+    C.ending = true; stopConvListen(); camOff(); try { speechSynthesis.cancel(); } catch(e){}
+    const me = C; S.screen = "fbWait"; render();
+    try {
+      const lines = C.log.filter(x => x.who === "me" && !x.skip).map(x => x.text);
+      extra = await hubPost("/api/feedback", {level:C.lv, lines}, 90000);
+    } catch(e){ extra = null; }
+    if (C !== me) return;
+  }
+  const rep = analyzeConvo(extra);
   S.talkReports = [rep].concat(S.talkReports || []).slice(0, 5);
   const r = Object.assign({listen:0, read:0, write:0, speak:0}, S.results || {});
   const add = rep.score >= 70 ? 2 : 1;
@@ -957,7 +1062,10 @@ function scrollChat(){ const el = document.getElementById("chat"); if (el) el.sc
 const LOOKS = {
   meet:{skin:"#8D5524", shirt:"#F59E0B", hair:"puffs"},
   clinic:{skin:"#6B4226", shirt:"#5EB8AE", hair:"short", cap:true},
-  interview:{skin:"#5C3A21", shirt:"#2F3A4A", hair:"crop", tie:true, glasses:true}
+  interview:{skin:"#5C3A21", shirt:"#2F3A4A", hair:"crop", tie:true, glasses:true},
+  "ai-free":{skin:"#7A4A2A", shirt:"#0F766E", hair:"crop"},
+  "ai-market":{skin:"#8D5524", shirt:"#E76F51", hair:"short"},
+  "ai-opinion":{skin:"#5C3A21", shirt:"#3B4A6B", hair:"crop", glasses:true}
 };
 function avatarSVG(id){
   const P = LOOKS[id] || LOOKS.meet, dark = "#241710";
@@ -1223,6 +1331,12 @@ const SCREENS = {
     return topBar({title:t("talk")}) + `<main>
       <h2>${t("talkTitle")}</h2><p class="muted">${t("talkIntro")}</p>
       ${resume ? `<button class="btn sunbtn big" data-a="resumeConvo">▶ ${t("resume")}<br><span class="small">${resume.icon} ${resume.title[L()]}</span></button>` : ""}
+      ${HUB.ai ? `<p class="q">✨ ${t("aiTitle")}</p><p class="muted small">${t("aiIntro",{lv:myLevel()})}</p>
+        ${AI_CONVOS.filter(c => LEVELS.indexOf(c.lv) <= Math.max(LEVELS.indexOf(myLevel()), 1)).map(c=>`<button class="convcard aicard" data-a="chooseMode" data-v="${c.id}">
+          <span class="face">${c.face}</span>
+          <span class="grow"><span class="chip">🤖 ${t("aiOpen")}</span><b class="ctitle">${c.icon} ${c.title[L()]}</b><span class="muted small">${c.role[L()]}</span></span>
+          <span class="go">›</span></button>`).join("")}<p class="q">📘 ${t("guidedTitle")}</p>`
+        : `<p class="note small">📶 ${t("aiNeedHub")}</p>`}
       ${CONVOS.map(c=>`<button class="convcard" data-a="chooseMode" data-v="${c.id}">
         <span class="face">${c.face}</span>
         <span class="grow"><span class="chip">${c.lv}+</span><b class="ctitle">${c.icon} ${c.title[L()]}</b><span class="muted small">${c.role[L()]}</span><span class="muted small">⏱ ${t("mins10")}</span></span>
@@ -1243,8 +1357,10 @@ const SCREENS = {
       input = `<div class="composer">
         ${C.voiceFail ? `<p class="note small">${t("micToType")}</p>` : ""}
         ${C.video ? `<button class="btn ghost camtoggle" data-a="camToggle">📷 ${C.cam ? t("camOffBtn") : t("camOnBtn")}</button>` : ""}
-        ${C.showHint ? `<p class="note">💡 ${esc(st.hint[L()])}</p>` : ""}
-        ${(C.mode === "voice" && voiceOK)
+        ${C.showHint ? `<p class="note">💡 ${esc(st.hint ? st.hint[L()] : t("aiHint"))}</p>` : ""}
+        ${C.ai ? `<p class="center muted small">${t("turnsN",{n:Math.min(AI_GOAL, C.log.filter(x => x.who === "me" && !x.skip).length), m:AI_GOAL})}</p>` : ""}
+        ${C.thinking ? `<p class="center thinking">💭 ${t("thinking",{who:esc(cv.who)})}<span class="dots"><i></i><i></i><i></i></span></p>`
+        : (C.mode === "voice" && voiceOK)
           ? `<div class="row"><button class="iconbtn ghostbtn" data-a="convHint" aria-label="${t("hint")}">💡</button>
              <button class="rec ${C.listening?"live":""}" data-a="convMic" aria-label="${t("tapMic")}">${C.listening?"⏹":"🎙️"}</button>
              <button class="iconbtn ghostbtn" data-a="convType" aria-label="${t("typeMsg")}">⌨️</button></div>
@@ -1268,7 +1384,7 @@ const SCREENS = {
       </main>${input}`;
     }
     return topBar({back:"convPause", title:`${cv.face} ${esc(cv.who)}`}) + `<main class="chat" id="chat">
-      <p class="note small">${cv.icon} ${cv.role[L()]}</p>${bubbles}</main>${input}`;
+      <p class="note small">${cv.icon} ${cv.role[L()]}</p>${bubbles}${C.thinking ? `<div class="msg them"><span class="face sm">${cv.face}</span><div class="bub"><span class="dots"><i></i><i></i><i></i></span></div></div>` : ""}</main>${input}`;
   },
   feedback(){
     const r = (S.talkReports || [])[S.lastReport || 0]; if (!r) return SCREENS.talk();
@@ -1276,8 +1392,8 @@ const SCREENS = {
     return topBar({back:"openTalk", title:t("fbTitle")}) + `<main>
       <div class="overall"><span>${cv.icon} ${cv.title[L()]}</span><span class="small">${t("convScore")}</span><span class="num">${r.score}%</span>${bar(r.score)}
         <span class="small">${t("answers",{n:r.turns})} · ${t("wordsN",{n:r.words})} · ${r.answered}/${r.asked} ✓</span></div>
-      <p class="muted small">${t("evidence")}</p>
-      ${r.strengths.length ? `<div class="card"><p class="q">🌟 ${t("didWell")}</p><div class="tags">${r.strengths.map(k=>`<span class="tag">✓ ${t(k)}</span>`).join("")}</div></div>` : ""}
+      <p class="muted small">${t("evidence")}${r.aiChecked ? " 🤖 " + t("aiChecked") : ""}</p>
+      ${r.strengths.length || (r.aiStrengths||[]).length ? `<div class="card"><p class="q">🌟 ${t("didWell")}</p><div class="tags">${r.strengths.map(k=>`<span class="tag">✓ ${t(k)}</span>`).join("")}${(r.aiStrengths||[]).map(x=>`<span class="tag">✓ ${esc(x)}</span>`).join("")}</div></div>` : ""}
       <div class="card"><p class="q">🛠️ ${t("toFix")}</p>
         ${r.mistakes.length ? r.mistakes.map((m,i)=>`<div class="mk"><p class="muted small">${t("yourAns")}</p><p>${esc(m.orig)}</p>
           <p class="muted small">${t("better")}</p><p><b>${esc(m.fixed)}</b></p><p class="small">💡 ${esc(m.why[L()])}</p>
@@ -1290,9 +1406,13 @@ const SCREENS = {
       ${r.video ? `<div class="card"><p class="q">🎥 ${t("videoFb")}</p><p>${t("camPct",{n:r.camPct})}</p>
         ${r.facePct !== null && r.facePct !== undefined ? `<p>${t("facePct",{n:r.facePct})}</p>` : `<p class="muted small">${t("faceNote")}</p>`}
         <p class="small">💡 ${t("bodyTip")}</p></div>` : ""}
-      <div class="card"><p class="q">🎯 ${t("goals")}</p><ol class="goals">${r.goals.map(g=>`<li>${t(g.k,{x:esc(g.x||"")})}</li>`).join("")}</ol></div>
+      ${r.care ? `<div class="card carecard"><p>💛 ${t("careNote")}</p></div>` : ""}
+      <div class="card"><p class="q">🎯 ${t("goals")}</p><ol class="goals">${r.goals.map(g=>`<li>${t(g.k,{x:esc(g.x||"")})}</li>`).join("")}</ol>${r.tip ? `<p class="small">💡 <b>${t("tipLbl")}:</b> ${esc(r.tip)}</p>` : ""}</div>
       <details class="card"><summary class="q">💬 ${t("transcript")}</summary>${r.log.map(m=>`<p class="${m.who==="me"?"tme":"tthem"}"><b>${m.who==="me"?esc(S.profile?S.profile.name:"Me"):esc(cv.who)}:</b> ${esc(m.text)}</p>`).join("")}</details>
       </main><div class="foot"><button class="btn ghost" data-a="chooseMode" data-v="${r.id}">🔁 ${t("talkAgain")}</button><button class="btn primary" data-a="openTalk">${t("done2")}</button></div>`;
+  },
+  fbWait(){
+    return topBar({}) + `<main class="center"><div class="confetti">📝</div><h2>${t("fbWait")}</h2><p class="muted">${t("fbWaitTxt")}</p><p class="thinking"><span class="dots"><i></i><i></i><i></i></span></p></main>`;
   },
   drill(){
     const m = D.mk; let foot;
@@ -1378,11 +1498,11 @@ const A = {
   recT(){ if (T.listening){ try { recog && recog.stop(); } catch(e){} } else { T.heard = ""; startRecog(); } },
   goResults(){ go("results"); },
   goReview(){ go("review"); },
-  openTalk(){ stopConvListen(); camOff(); try { speechSynthesis.cancel(); } catch(e){} C = null; sheet = null; go("talk"); },
+  openTalk(){ stopConvListen(); camOff(); try { speechSynthesis.cancel(); } catch(e){} C = null; sheet = null; go("talk"); checkHub().then(() => { if (S.screen === "talk") render(); }); },
   chooseMode(v){ sheet = {q:t("modeQ"), buttons:`<button class="btn primary big" data-a="startConvo" data-v="${v}|video">🎥 ${t("modeVideo")}</button><button class="btn ghost big" data-a="startConvo" data-v="${v}|audio">🎧 ${t("modeAudio")}</button><p class="muted small">🔒 ${t("camNote")}</p><button class="linkbtn" data-a="closeSheet">${t("back")}</button>`}; render(); },
   camToggle(){ if (C.cam){ camOff(); render(); } else camOn(); },
   startConvo(v){ const [id, mode] = String(v).split("|"); sheet = null; stopConvListen(); camOff(); startConvo(id, mode || "audio"); S.screen = "convo"; save(); render(); scrollChat(); },
-  resumeConvo(){ C = JSON.parse(JSON.stringify(S.convo)); C.listening = false; C.cam = false; AV = {talking:false, smile:false, laugh:false, nod:false}; S.screen = "convo"; save(); render(); scrollChat(); const last = C.log.filter(x => x.who === "them").slice(-1)[0]; if (last) convSay(last.text); },
+  resumeConvo(){ C = JSON.parse(JSON.stringify(S.convo)); C.listening = false; C.cam = false; AV = {talking:false, smile:false, laugh:false, nod:false}; S.screen = "convo"; save(); render(); scrollChat(); const last = C.log.filter(x => x.who === "them").slice(-1)[0]; if (C.ai){ C.thinking = false; C.ending = false; } const lastAny = C.log.slice(-1)[0]; if (C.ai && lastAny && lastAny.who === "me") aiReply(); else if (last) convSay(last.text); },
   convMic(){ if (C.listening){ try { convRec && convRec.stop(); } catch(e){} } else convListen(); },
   convType(){ C.mode = "typed"; render(); scrollChat(); const el = document.getElementById("cin"); if (el) el.focus(); },
   convVoice(){ C.mode = "voice"; render(); scrollChat(); },
@@ -1418,7 +1538,9 @@ document.addEventListener("click", e => {
   const fn = A[el.dataset.a];
   if (fn) fn(el.dataset.v, el);
 });
+if (["convo","fbWait","drill"].includes(S.screen)) S.screen = "talk";   // after a reload, go back to the Talk list (saved talks can be resumed there)
 render();
+checkHub().then(() => { if (S.screen === "talk") render(); });
 </script>
 </body>
 </html>

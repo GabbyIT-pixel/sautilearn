@@ -31,7 +31,7 @@ SautiLearn works fully offline on low-cost phones, checks each learner's level a
 sautilearn/
 ├── app/        Flutter app (Android first, then iPhone web app and desktop)
 ├── content/    Lessons, audio and level packs (A1, A2, ...)
-├── hub/        SautiLearn Hub: offline scoring for advanced levels over local Wi-Fi
+├── hub/        SautiLearn Hub: free, offline AI conversation partner over the camp's Wi-Fi (works now)
 └── docs/       Project proposal, SRS and guides
 ```
 
