@@ -20,8 +20,10 @@ A trial version of SautiLearn to test with learners in Nyabiheke **before** buil
    - 👋 *Meeting someone new* (A1+), 🏥 *Visiting the clinic* (A2+), 🎓 *Scholarship interview* (B1+)
    - The learner speaks (tap the microphone) or types. The partner speaks every line aloud, uses the learner's name, asks follow-up questions when an answer is short, reacts to what the learner says, and offers a 💡 hint in Kinyarwanda or English.
    - The conversation can be paused and continued later, even after closing the app.
+   - **Audio or video:** before each conversation the learner chooses. In **video**, the partner is a human-like animated character (Ana, Nurse Claire or Mr Kamau, always labelled "AI partner") who moves her or his lips while speaking, blinks, smiles, laughs at funny answers and nods while the learner speaks, with subtitles. The learner can turn on their own camera (off by default) to see themselves beside the partner, like a video call. If the browser supports face detection, the partner notices when the learner is not visible and asks them to look at the camera.
+   - **Camera privacy:** the camera picture is shown only on the screen. It is never recorded, saved or sent, and the camera stops as soon as the conversation is paused or ended.
    - **Safety:** unkind messages get a kind redirection; phone numbers, emails and addresses are refused and removed from the saved conversation. Every partner reply has a ⚑ report button.
-   - **Feedback report:** conversation score, what the learner did well, mistakes with corrected sentences and a short explanation (13 common learner mistakes are detected), new words with audio, fluency (speaking speed, long pauses, average answer length), one or two goals, and the full conversation. Each mistake has a **Practise** button. The conversation also adds to the speaking and writing levels.
+   - **Feedback report:** after a video conversation, a Video section shows camera time (and facing the camera, where face detection is available) with a body-language tip; plus conversation score, what the learner did well, mistakes with corrected sentences and a short explanation (13 common learner mistakes are detected), new words with audio, fluency (speaking speed, long pauses, average answer length), one or two goals, and the full conversation. Each mistake has a **Practise** button. The conversation also adds to the speaking and writing levels.
 
 ## How to try it
 
@@ -35,6 +37,7 @@ A trial version of SautiLearn to test with learners in Nyabiheke **before** buil
 - **Audio uses the phone's built-in English voice.** The real app will use recordings by real speakers, and Kinyarwanda instructions recorded by native speakers.
 - **Scoring is not yet calibrated.** Question difficulties are set by CEFR level, and the writing scorer uses simple rules. Both must be checked against qualified teachers' ratings and an established test during the pilot (NFR 10, NFR 21).
 - **One lesson only** (A1, Unit 1).
+- **The video partner is an animated character, not a photorealistic human.** A realistic AI face generated live needs powerful hardware or paid servers, which would break the offline and zero-cost rules. Face detection for eye contact works only in browsers that support it; the real app will use an on-device face model.
 - **Conversations are guided, not open AI.** They follow branching scripts, which is the version every phone will have offline. The real app adds an optional on-device AI model and Hub/online models for fully open conversation (FR 12.10, FR 12.11).
 - **Kinyarwanda text needs review** by a native speaker before testing with learners.
 

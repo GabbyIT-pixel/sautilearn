@@ -133,6 +133,40 @@ textarea{min-height:120px;resize:vertical}
 .wordrow{padding:4px 0}
 details.card summary{cursor:pointer}
 .tme{color:var(--brand-d);margin-top:8px}.tthem{margin-top:8px}
+.vmain{gap:10px}
+.stage{position:relative;background:linear-gradient(180deg,var(--brand-l),#fff);border-radius:24px;padding:40px 12px 0;overflow:hidden;min-height:300px}
+.avsvg{width:100%;max-width:290px;display:block;margin:0 auto}
+.vav .head{transform-box:view-box;transform-origin:150px 215px;animation:breathe 4s infinite ease-in-out}
+.vav .eyes,.vav .eyesHappy{transform-box:view-box;transform-origin:150px 128px;transition:transform .08s}
+.vav.blink .eyes{transform:scaleY(.08)}
+.vav .mTalk,.vav .mLaugh,.vav .eyesHappy{display:none}
+.vav .mTalk{transform-box:view-box;transform-origin:150px 187px}
+.vav.talking .mTalk{display:inline;animation:talk .17s infinite alternate}
+.vav.talking .mSmile{display:none}
+.vav .mSmile{transform-box:view-box;transform-origin:150px 186px;transition:transform .3s}
+.vav.smile .mSmile{transform:scale(1.25,1.5)}
+.vav .cheek{opacity:0;transition:opacity .3s}
+.vav.smile .cheek,.vav.laugh .cheek{opacity:.45}
+.vav .brows{transform-box:view-box;transition:transform .3s}
+.vav.smile .brows,.vav.laugh .brows{transform:translateY(-4px)}
+.vav.laugh .mLaugh,.vav.laugh .eyesHappy{display:inline}
+.vav.laugh .mSmile,.vav.laugh .mTalk,.vav.laugh .eyes{display:none}
+.vav.laugh .head{animation:bounce .28s 6 alternate}
+.vav.nod .head{animation:nod 1.3s infinite ease-in-out}
+@keyframes talk{from{transform:scaleY(.25)}to{transform:scaleY(1)}}
+@keyframes breathe{50%{transform:translateY(1.5px)}}
+@keyframes bounce{to{transform:translateY(-6px) rotate(-1.5deg)}}
+@keyframes nod{0%,100%{transform:rotate(0)}50%{transform:rotate(2.5deg) translateY(3px)}}
+@media (prefers-reduced-motion:reduce){.vav *{animation:none!important}}
+.pip{position:absolute;top:12px;right:12px;width:92px;height:122px;border-radius:16px;overflow:hidden;background:#2F3A4A;border:3px solid #fff;box-shadow:0 4px 12px rgba(0,0,0,.2);display:grid;place-items:center;color:#fff;font-size:12px;text-align:center;line-height:1.3}
+.pip span{font-size:11px;padding:0 6px;overflow-wrap:anywhere}.pip span::first-line{font-size:30px}
+.pip video{width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}
+.aibadge{position:absolute;left:12px;top:12px;background:#fff;border-radius:999px;padding:5px 10px;font-size:13px;font-weight:700;color:var(--brand-d)}
+.subs{background:#26313F;color:#fff;border-radius:16px;padding:12px 14px;font-size:19px;line-height:1.4;display:flex;gap:10px;align-items:flex-start}
+.subs span{flex:1}
+.subs .mini{background:rgba(255,255,255,.15);color:#fff}
+.melast{font-size:16px;color:var(--muted);text-align:right}
+.camtoggle{min-height:48px;font-size:16px}
 </style>
 </head>
 <body>
@@ -298,7 +332,23 @@ const TX = {
   g_speak:["Speak your answers instead of typing them.","Vuga ibisubizo byawe aho kubyandika."],
   g_faster:["Try to start answering sooner. It's okay to make mistakes!","Gerageza gutangira gusubiza vuba. Gukosa ntacyo bitwaye!"],
   g_task:["Answer every question your partner asks.","Subiza ibibazo byose mugenzi wawe akubaza."],
-  g_keep:["Keep it up! Try a harder conversation next.","Komereza aho! Ubutaha gerageza ikiganiro gikomeye kurushaho."]
+  g_keep:["Keep it up! Try a harder conversation next.","Komereza aho! Ubutaha gerageza ikiganiro gikomeye kurushaho."],
+  aiPartner:["AI partner","Mugenzi wa AI"],
+  modeQ:["How do you want to talk?","Urashaka kuganira gute?"],
+  modeVideo:["Video conversation","Ikiganiro cya videwo"],
+  modeAudio:["Audio conversation","Ikiganiro cy'amajwi"],
+  camNote:["In video, you can turn on your camera. It stays on this phone and nothing is recorded.","Muri videwo, ushobora gufungura kamera. Iguma kuri iyi telefone kandi nta kintu gifatwa."],
+  camOnBtn:["Turn on my camera","Fungura kamera yanjye"],
+  camOffBtn:["Turn off my camera","Funga kamera yanjye"],
+  camOffLbl:["Camera off","Kamera irafunze"],
+  camNo:["The camera is not available here. You can still talk with your partner.","Kamera ntiboneka hano. Ushobora gukomeza kuganira na mugenzi wawe."],
+  videoFb:["Video","Videwo"],
+  camPct:["Camera on: {n}% of the conversation","Kamera yari ifunguye: {n}% by'ikiganiro"],
+  facePct:["Facing the camera: {n}% of the time","Wareba kamera: {n}% by'igihe"],
+  faceNote:["In the real app, your partner will also notice your eye contact and smile.","Muri porogaramu ya nyuma, mugenzi wawe azabona n'uko ureba n'uko useka."],
+  bodyTip:["In interviews, look at the camera, sit up straight and smile.","Mu biganiro by'akazi, reba kamera, wicare neza kandi useke."],
+  s_camera:["You kept your camera on and faced your partner","Wafunguye kamera kandi wareba mugenzi wawe"],
+  g_camera:["Keep your camera on and look at it, like in a real interview.","Fungura kamera kandi uyirebe, nk'uko bigenda mu kiganiro nyacyo."]
 };
 const SK = ["listen","read","write","speak"];
 const SKI = {listen:"🎧",read:"📖",write:"✍️",speak:"🗣️"};
@@ -320,7 +370,7 @@ function esc(s){ return String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&l
 function levelOf(p){ for (const b of BANDS) if (p <= b[2]) return b[0]; return "C2"; }
 function scores(){ return S.results || {listen:0,read:0,write:0,speak:0}; }
 function overall(){ const r = scores(); return Math.round(SK.reduce((a,k)=>a+r[k],0)/4); }
-function go(screen){ S.screen = screen; save(); render(); window.scrollTo(0,0); }
+function go(screen){ if (screen !== "convo" && camStream) camOff(); S.screen = screen; save(); render(); window.scrollTo(0,0); }
 let toastTimer;
 function toast(msg){ const el = document.getElementById("toast"); el.textContent = msg; el.classList.add("show"); clearTimeout(toastTimer); toastTimer = setTimeout(()=>el.classList.remove("show"), 3200); }
 function speak(text, rate){
@@ -706,7 +756,7 @@ const CONVOS = [
       {say:"Nice to meet you, {uname}! Where are you from?", slot:/\b(from|live|born|come)\b/i, hint:["Try: I am from ... / I live in ...","Gerageza: I am from ... (Nkomoka ...)"]},
       {say:"That's interesting. How old are you?", slot:/\b(\d+|years|old)\b/i, hint:["Try: I am ... years old.","Gerageza: I am ... years old. (Mfite imyaka ...)"]},
       {say:"What do you like to do in your free time?", slot:/\b(like|love|enjoy|play|read|sing|watch|listen)\b/i, hint:["Try: I like playing football because ...","Gerageza: I like ... because ... (Nkunda ... kubera ...)"],
-        branches:[{re:/football|soccer|sport|basketball|volleyball/i, say:"Football is great! Do you play with your friends?"},{re:/music|sing|song|dance/i, say:"Music is wonderful! What kind of music do you like?"},{re:/read|book|stor/i, say:"Reading is a good habit! What do you like to read?"}]},
+        branches:[{re:/football|soccer|sport|basketball|volleyball/i, say:"Haha, football is great! Do you play with your friends?"},{re:/music|sing|song|dance/i, say:"Oh, I love music too! What kind of music do you like?"},{re:/read|book|stor/i, say:"Reading is a good habit! What do you like to read?"}]},
       {say:"What food do you like?", slot:/\b(like|love|food|rice|beans|meat|fish|banana|potato|cassava|ugali)\b/i, hint:["Try: I like rice and beans.","Gerageza: I like ... (Nkunda ...)"]},
       {say:"What is your favourite subject at school?", slot:/\b(math|english|science|biology|history|geography|physics|chemistry|french|kinyarwanda|subject|computer)\b/i, hint:["Try: My favourite subject is ... because ...","Gerageza: My favourite subject is ..."]},
       {say:"Can you tell me about your family?", slot:/\b(mother|father|brother|sister|family|parents|mum|dad|grand)/i, hint:["Try: I live with my mother and two brothers.","Gerageza: I live with my ... (Mbana na ...)"]},
@@ -795,11 +845,12 @@ function findMistakes(text, typed){
 
 let C = null; // live conversation (also saved in S.convo for pause and resume)
 const convoById = id => CONVOS.find(c => c.id === id);
-function convSay(text){ const cv = convoById(C.id); speak(text, {A1:0.8, A2:0.85, B1:0.95, B2:1}[cv.lv]); C.lastPartnerAt = Date.now(); C.lastPartnerWords = text.split(/\s+/).length; }
+function convSay(text){ const cv = convoById(C.id); const rate = {A1:0.8, A2:0.85, B1:0.95, B2:1}[cv.lv]; if (C.video) avatarSay(text, rate); else speak(text, rate); C.lastPartnerAt = Date.now(); C.lastPartnerWords = text.split(/\s+/).length; }
 function partnerLine(text){ C.log.push({who:"them", text}); convSay(text); }
 function fillName(s){ return s.split("{uname}").join(C.uname || (S.profile ? S.profile.name : "friend")); }
-function startConvo(id){
-  C = {id, step:0, log:[], slots:{}, followed:false, branched:false, done:false, uname:null, mode:"voice", lastPartnerAt:0, lastPartnerWords:0, hes:0, voiceWords:0, voiceMs:0};
+function startConvo(id, mode){
+  AV = {talking:false, smile:false, laugh:false, nod:false};
+  C = {video: mode === "video", cam:false, camSecs:0, faceSecs:0, activeSecs:0, id, step:0, log:[], slots:{}, followed:false, branched:false, done:false, uname:null, mode:"voice", lastPartnerAt:0, lastPartnerWords:0, hes:0, voiceWords:0, voiceMs:0};
   partnerLine(fillName(convoById(id).steps[0].say)); saveConvo();
 }
 function saveConvo(){ S.convo = C ? JSON.parse(JSON.stringify(C)) : null; save(); }
@@ -810,6 +861,7 @@ function learnerSays(text, how, durMs){
   if (UNSAFE.test(text)){ C.log.push({who:"me", text:"[removed]", how, skip:true}); partnerLine("Let's keep our conversation kind and about learning English. " + fillName(st.say)); saveConvo(); return; }
   if (PRIVATE.test(text)){ C.log.push({who:"me", text:"[personal details removed]", how, skip:true}); partnerLine("Please don't share phone numbers, emails or addresses here. Let's continue: " + fillName(st.say)); saveConvo(); return; }
   C.log.push({who:"me", text, how});
+  if (C.video){ if (FUNNY.test(text)) flashAv("laugh", 1600); else if (/\b(thank|thanks|yes|great|love|happy)\b/i.test(text)) flashAv("smile", 1500); }
   if (how === "voice"){ const n = text.split(/\s+/).length; C.voiceWords += n; C.voiceMs += Math.max(1500, n * 300, durMs || 0); }   // never above about 200 words per minute
   if (C.step === 0 && cv.id === "meet"){ const m = text.match(/(?:name is|i am|i'm|call me)\s+([A-Za-zÀ-ɏ'-]+)/i); if (m) C.uname = m[1][0].toUpperCase() + m[1].slice(1); }
   if (st.slot && st.slot.test(text)) C.slots[C.step] = true;
@@ -865,7 +917,11 @@ function analyzeConvo(){
   if (C.hes >= 2) goals.push({k:"g_faster"});
   if (task < 0.7) goals.push({k:"g_task"});
   if (!goals.length) goals.push({k:"g_keep"});
-  return {id:cv.id, date:new Date().toISOString().slice(0, 10), turns:mine.length, words:words.length, avg, target, conns, wpm, hes:C.hes, usedVoice,
+  const camPct = C.video ? Math.min(100, Math.round(100 * (C.camSecs || 0) / Math.max(1, C.activeSecs || 0))) : null;
+  const facePct = C.video && C.faceAPI && C.camSecs ? Math.round(100 * (C.faceSecs || 0) / C.camSecs) : null;
+  if (C.video && camPct >= 70 && (facePct === null || facePct >= 70)) strengths.push("s_camera");
+  if (C.video && (camPct < 50 || (facePct !== null && facePct < 60))) goals.splice(1, 0, {k:"g_camera"});
+  return {id:cv.id, date:new Date().toISOString().slice(0, 10), turns:mine.length, video:!!C.video, camPct, facePct, words:words.length, avg, target, conns, wpm, hes:C.hes, usedVoice,
     answered, asked, mistakes, newWords, strengths, goals:goals.slice(0, 2), score, log:C.log};
 }
 function finishConvo(){
@@ -875,7 +931,7 @@ function finishConvo(){
   const add = rep.score >= 70 ? 2 : 1;
   if (rep.usedVoice) r.speak = Math.min(100, r.speak + add);
   if (rep.log.some(x => x.who === "me" && x.how === "typed")) r.write = Math.min(100, r.write + add);
-  S.results = r; S.lastReport = 0; C = null; S.convo = null; stopConvListen();
+  camOff(); S.results = r; S.lastReport = 0; C = null; S.convo = null; stopConvListen();
   go("feedback");
 }
 // Voice input for conversations
@@ -889,14 +945,98 @@ function convListen(){
     const r = new SR(); convRec = r; r.lang = "en-GB"; r.continuous = true; r.interimResults = false;
     let txt = ""; const t0 = Date.now();
     r.onresult = e => { for (let i = e.resultIndex; i < e.results.length; i++) if (e.results[i].isFinal) txt += e.results[i][0].transcript + " "; };
-    r.onerror = () => { if (!C) return; C.listening = false; C.mode = "typed"; C.voiceFail = true; render(); };
-    r.onend = () => { if (!C || convRec !== r) return; C.listening = false; convRec = null; if (txt.trim()) learnerSays(txt, "voice", Date.now() - t0); render(); scrollChat(); };
-    r.start(); C.listening = true; render();
+    r.onerror = () => { if (!C) return; setAv("nod", false); C.listening = false; C.mode = "typed"; C.voiceFail = true; render(); };
+    r.onend = () => { if (!C || convRec !== r) return; setAv("nod", false); C.listening = false; convRec = null; if (txt.trim()) learnerSays(txt, "voice", Date.now() - t0); render(); scrollChat(); };
+    r.start(); C.listening = true; if (C.video) setAv("nod", true); render();
   } catch(e){ C.mode = "typed"; C.voiceFail = true; render(); }
 }
 function scrollChat(){ const el = document.getElementById("chat"); if (el) el.scrollTop = el.scrollHeight; window.scrollTo(0, document.body.scrollHeight); }
 
 
+// ---------- Video conversations: animated partner + learner camera ----------
+const LOOKS = {
+  meet:{skin:"#8D5524", shirt:"#F59E0B", hair:"puffs"},
+  clinic:{skin:"#6B4226", shirt:"#5EB8AE", hair:"short", cap:true},
+  interview:{skin:"#5C3A21", shirt:"#2F3A4A", hair:"crop", tie:true, glasses:true}
+};
+function avatarSVG(id){
+  const P = LOOKS[id] || LOOKS.meet, dark = "#241710";
+  const hairTop = P.hair === "puffs" ? `<path d="M84 112 C86 58 214 58 216 112 C198 82 102 82 84 112Z" fill="${dark}"/>`
+    : P.hair === "short" ? `<path d="M82 122 C78 52 222 52 218 122 C205 86 95 86 82 122Z" fill="${dark}"/>`
+    : `<path d="M86 106 C94 60 206 60 214 106 C196 84 104 84 86 106Z" fill="${dark}"/>`;
+  return `<svg viewBox="0 0 300 320" class="avsvg" aria-hidden="true">
+    <circle cx="150" cy="165" r="150" fill="#fff" opacity=".55"/>
+    <path d="M38 320 C48 246 100 230 150 230 C200 230 252 246 262 320 Z" fill="${P.shirt}"/>
+    ${P.tie ? `<path d="M118 232 L150 256 L182 232" fill="none" stroke="#fff" stroke-width="7"/><path d="M150 254 l-10 12 l10 50 l10 -50 z" fill="var(--brand)"/>` : ""}
+    <rect x="131" y="196" width="38" height="42" rx="12" fill="${P.skin}"/>
+    <g class="head">
+      ${P.hair === "puffs" ? `<circle cx="86" cy="72" r="34" fill="${dark}"/><circle cx="214" cy="72" r="34" fill="${dark}"/>` : ""}
+      <ellipse cx="82" cy="142" rx="12" ry="18" fill="${P.skin}"/><ellipse cx="218" cy="142" rx="12" ry="18" fill="${P.skin}"/>
+      <ellipse cx="150" cy="136" rx="68" ry="82" fill="${P.skin}"/>
+      ${hairTop}
+      ${P.cap ? `<path d="M104 74 L196 74 L186 44 L114 44 Z" fill="#fff" stroke="#d9d9d9" stroke-width="2"/><rect x="145" y="48" width="10" height="22" fill="var(--brand)"/><rect x="139" y="54" width="22" height="10" fill="var(--brand)"/>` : ""}
+      <g class="brows" stroke="${dark}" stroke-width="5" stroke-linecap="round" fill="none"><path d="M108 108 q14 -8 28 0"/><path d="M164 108 q14 -8 28 0"/></g>
+      <g class="eyes"><ellipse cx="122" cy="128" rx="11" ry="12" fill="#fff"/><ellipse cx="178" cy="128" rx="11" ry="12" fill="#fff"/>
+        <circle cx="123" cy="130" r="6" fill="#2b1a10"/><circle cx="179" cy="130" r="6" fill="#2b1a10"/><circle cx="125" cy="127" r="2" fill="#fff"/><circle cx="181" cy="127" r="2" fill="#fff"/></g>
+      <g class="eyesHappy" stroke="${dark}" stroke-width="5" fill="none" stroke-linecap="round"><path d="M110 132 q12 -12 24 0"/><path d="M166 132 q12 -12 24 0"/></g>
+      ${P.glasses ? `<g fill="none" stroke="#111" stroke-width="3"><circle cx="122" cy="128" r="18"/><circle cx="178" cy="128" r="18"/><path d="M140 128 h20"/></g>` : ""}
+      <path d="M150 142 q-6 16 0 20 q6 2 8 -2" fill="none" stroke="rgba(0,0,0,.35)" stroke-width="3" stroke-linecap="round"/>
+      <circle class="cheek" cx="106" cy="162" r="11" fill="#E26D6D"/><circle class="cheek" cx="194" cy="162" r="11" fill="#E26D6D"/>
+      <path class="mSmile" d="M126 182 q24 18 48 0" fill="none" stroke="#5a1f1a" stroke-width="5" stroke-linecap="round"/>
+      <ellipse class="mTalk" cx="150" cy="187" rx="17" ry="11" fill="#5a1f1a"/>
+      <g class="mLaugh"><path d="M118 176 q32 44 64 0 z" fill="#5a1f1a"/><path d="M122 178 q28 9 56 0 l-2 7 q-26 6 -52 0z" fill="#fff"/></g>
+    </g></svg>`;
+}
+let AV = {talking:false, smile:false, laugh:false, nod:false};
+const avClass = () => Object.keys(AV).filter(k => AV[k]).join(" ");
+function setAv(k, v){ AV[k] = v; const el = document.getElementById("av"); if (el) el.classList.toggle(k, v); }
+const flashTimers = {};
+function flashAv(k, ms){ setAv(k, true); clearTimeout(flashTimers[k]); flashTimers[k] = setTimeout(() => setAv(k, false), ms); }
+setInterval(() => { const el = document.getElementById("av"); if (!el || AV.laugh) return; el.classList.add("blink"); setTimeout(() => el.classList.remove("blink"), 150); }, 3600);
+const FUNNY = /\b(haha+|hehe|funny|joke|laugh|lol)\b|😂|😄/i;
+const HAPPY = /!|\b(great|wonderful|nice|interesting|good luck|welcome|well done)\b/i;
+function avatarSay(text, rate){
+  const words = text.split(/\s+/).length; let ended = false;
+  const done = () => { if (ended) return; ended = true; setAv("talking", false); if (/\bhaha\b/i.test(text)) flashAv("laugh", 1600); else if (HAPPY.test(text)) flashAv("smile", 2200); };
+  if (/\bhaha\b/i.test(text)) flashAv("laugh", 1400);
+  setAv("talking", true);
+  try {
+    if (!("speechSynthesis" in window)) throw new Error("no tts");
+    const u = new SpeechSynthesisUtterance(text); u.lang = "en-GB"; u.rate = rate;
+    u.onend = done; u.onerror = done; speechSynthesis.cancel(); speechSynthesis.speak(u);
+    setTimeout(done, words * 450 / rate + 1500);   // safety net if the voice never ends
+  } catch(e){ setTimeout(done, words * 380); }
+}
+// Learner camera: opt-in, shown only on screen, never recorded or saved
+let camStream = null, faceTimer = null;
+async function camOn(){
+  try {
+    camStream = await navigator.mediaDevices.getUserMedia({video:{facingMode:"user", width:320, height:240}, audio:false});
+    C.cam = true; C.camFail = false; startFaceWatch();
+  } catch(e){ C.cam = false; C.camFail = true; toast(t("camNo")); }
+  render();
+}
+function camOff(){ if (camStream){ camStream.getTracks().forEach(tr => tr.stop()); camStream = null; } if (C) C.cam = false; clearInterval(faceTimer); faceTimer = null; }
+function attachCam(){ const v = document.getElementById("selfcam"); if (v && camStream && v.srcObject !== camStream){ v.srcObject = camStream; v.play().catch(() => {}); } }
+function startFaceWatch(){
+  clearInterval(faceTimer);
+  let det = null; C.faceAPI = false;
+  try { if ("FaceDetector" in window){ det = new FaceDetector({fastMode:true, maxDetectedFaces:1}); C.faceAPI = true; } } catch(e){ det = null; }
+  let missing = 0;
+  faceTimer = setInterval(async () => {
+    if (!C || !C.cam) return;
+    C.camSecs = (C.camSecs || 0) + 1;
+    if (!det) return;
+    const v = document.getElementById("selfcam");
+    try {
+      const faces = v && v.readyState >= 2 ? await det.detect(v) : [];
+      if (faces.length){ C.faceSecs = (C.faceSecs || 0) + 1; missing = 0; }
+      else if (++missing === 6 && !C.done){ partnerLine("I can't see you very well. Can you look at the camera?"); render(); }
+    } catch(e){ det = null; C.faceAPI = false; }
+  }, 1000);
+}
+
+setInterval(() => { if (C && S.screen === "convo") C.activeSecs = (C.activeSecs || 0) + 1; }, 1000);
 let D = null; // mistake drill
 // ---------- Pieces ----------
 function topBar(opts){
@@ -1083,7 +1223,7 @@ const SCREENS = {
     return topBar({title:t("talk")}) + `<main>
       <h2>${t("talkTitle")}</h2><p class="muted">${t("talkIntro")}</p>
       ${resume ? `<button class="btn sunbtn big" data-a="resumeConvo">▶ ${t("resume")}<br><span class="small">${resume.icon} ${resume.title[L()]}</span></button>` : ""}
-      ${CONVOS.map(c=>`<button class="convcard" data-a="startConvo" data-v="${c.id}">
+      ${CONVOS.map(c=>`<button class="convcard" data-a="chooseMode" data-v="${c.id}">
         <span class="face">${c.face}</span>
         <span class="grow"><span class="chip">${c.lv}+</span><b class="ctitle">${c.icon} ${c.title[L()]}</b><span class="muted small">${c.role[L()]}</span><span class="muted small">⏱ ${t("mins10")}</span></span>
         <span class="go">›</span></button>`).join("")}
@@ -1102,6 +1242,7 @@ const SCREENS = {
       const voiceOK = !!SR && !C.voiceFail;
       input = `<div class="composer">
         ${C.voiceFail ? `<p class="note small">${t("micToType")}</p>` : ""}
+        ${C.video ? `<button class="btn ghost camtoggle" data-a="camToggle">📷 ${C.cam ? t("camOffBtn") : t("camOnBtn")}</button>` : ""}
         ${C.showHint ? `<p class="note">💡 ${esc(st.hint[L()])}</p>` : ""}
         ${(C.mode === "voice" && voiceOK)
           ? `<div class="row"><button class="iconbtn ghostbtn" data-a="convHint" aria-label="${t("hint")}">💡</button>
@@ -1113,6 +1254,18 @@ const SCREENS = {
              <button class="iconbtn sendbtn" data-a="convSend" aria-label="${t("send")}">➤</button>
              ${voiceOK ? `<button class="iconbtn ghostbtn" data-a="convVoice" aria-label="${t("tapMic")}">🎙️</button>` : ""}</div>`}
         <button class="linkbtn" data-a="convEnd">${t("endTalk")}</button></div>`;
+    }
+    if (C.video){
+      const lastThemI = C.log.map(x => x.who).lastIndexOf("them"), lastMe = C.log.filter(x => x.who === "me").slice(-1)[0];
+      return topBar({back:"convPause", title:`🎥 ${esc(cv.who)}`}) + `<main class="vmain">
+        <div class="stage"><span class="aibadge">🤖 ${esc(cv.who)} · ${t("aiPartner")}</span>
+          <div id="av" class="vav ${avClass()}">${avatarSVG(cv.id)}</div>
+          <div class="pip">${C.cam ? `<video id="selfcam" autoplay playsinline muted></video>` : `<span>${S.profile ? S.profile.av : "🙂"}<br>${t("camOffLbl")}</span>`}</div>
+        </div>
+        ${lastThemI >= 0 ? `<div class="subs"><span>${esc(C.log[lastThemI].text)}</span><button class="mini" data-a="playLine" data-v="${lastThemI}" aria-label="🔊">🔊</button></div>` : ""}
+        ${lastMe ? `<p class="melast">${lastMe.how === "voice" ? "🎙️ " : ""}${esc(lastMe.text)}</p>` : ""}
+        ${!C.cam ? `<p class="muted small center">🔒 ${t("camNote")}</p>` : ""}
+      </main>${input}`;
     }
     return topBar({back:"convPause", title:`${cv.face} ${esc(cv.who)}`}) + `<main class="chat" id="chat">
       <p class="note small">${cv.icon} ${cv.role[L()]}</p>${bubbles}</main>${input}`;
@@ -1134,9 +1287,12 @@ const SCREENS = {
       <div class="card"><p class="q">🗣️ ${t("fluency")}</p>
         ${r.usedVoice && r.wpm ? `<p>${t("wpm",{n:r.wpm})}</p><p>${t("hes",{n:r.hes})}</p>` : `<p>${t("typedOnly")}</p>`}
         <p>${t("avgLen",{n:r.avg,m:r.target})}</p></div>
+      ${r.video ? `<div class="card"><p class="q">🎥 ${t("videoFb")}</p><p>${t("camPct",{n:r.camPct})}</p>
+        ${r.facePct !== null && r.facePct !== undefined ? `<p>${t("facePct",{n:r.facePct})}</p>` : `<p class="muted small">${t("faceNote")}</p>`}
+        <p class="small">💡 ${t("bodyTip")}</p></div>` : ""}
       <div class="card"><p class="q">🎯 ${t("goals")}</p><ol class="goals">${r.goals.map(g=>`<li>${t(g.k,{x:esc(g.x||"")})}</li>`).join("")}</ol></div>
       <details class="card"><summary class="q">💬 ${t("transcript")}</summary>${r.log.map(m=>`<p class="${m.who==="me"?"tme":"tthem"}"><b>${m.who==="me"?esc(S.profile?S.profile.name:"Me"):esc(cv.who)}:</b> ${esc(m.text)}</p>`).join("")}</details>
-      </main><div class="foot"><button class="btn ghost" data-a="startConvo" data-v="${r.id}">🔁 ${t("talkAgain")}</button><button class="btn primary" data-a="openTalk">${t("done2")}</button></div>`;
+      </main><div class="foot"><button class="btn ghost" data-a="chooseMode" data-v="${r.id}">🔁 ${t("talkAgain")}</button><button class="btn primary" data-a="openTalk">${t("done2")}</button></div>`;
   },
   drill(){
     const m = D.mk; let foot;
@@ -1172,6 +1328,7 @@ function render(){
     document.body.appendChild(d);
   }
   bindInputs();
+  if (S.screen === "convo") attachCam();
 }
 function bindInputs(){
   const name = document.getElementById("name");
@@ -1221,16 +1378,18 @@ const A = {
   recT(){ if (T.listening){ try { recog && recog.stop(); } catch(e){} } else { T.heard = ""; startRecog(); } },
   goResults(){ go("results"); },
   goReview(){ go("review"); },
-  openTalk(){ stopConvListen(); C = null; go("talk"); },
-  startConvo(v){ stopConvListen(); startConvo(v); S.screen = "convo"; save(); render(); scrollChat(); },
-  resumeConvo(){ C = JSON.parse(JSON.stringify(S.convo)); C.listening = false; S.screen = "convo"; save(); render(); scrollChat(); const last = C.log.filter(x => x.who === "them").slice(-1)[0]; if (last) convSay(last.text); },
+  openTalk(){ stopConvListen(); camOff(); try { speechSynthesis.cancel(); } catch(e){} C = null; sheet = null; go("talk"); },
+  chooseMode(v){ sheet = {q:t("modeQ"), buttons:`<button class="btn primary big" data-a="startConvo" data-v="${v}|video">🎥 ${t("modeVideo")}</button><button class="btn ghost big" data-a="startConvo" data-v="${v}|audio">🎧 ${t("modeAudio")}</button><p class="muted small">🔒 ${t("camNote")}</p><button class="linkbtn" data-a="closeSheet">${t("back")}</button>`}; render(); },
+  camToggle(){ if (C.cam){ camOff(); render(); } else camOn(); },
+  startConvo(v){ const [id, mode] = String(v).split("|"); sheet = null; stopConvListen(); camOff(); startConvo(id, mode || "audio"); S.screen = "convo"; save(); render(); scrollChat(); },
+  resumeConvo(){ C = JSON.parse(JSON.stringify(S.convo)); C.listening = false; C.cam = false; AV = {talking:false, smile:false, laugh:false, nod:false}; S.screen = "convo"; save(); render(); scrollChat(); const last = C.log.filter(x => x.who === "them").slice(-1)[0]; if (last) convSay(last.text); },
   convMic(){ if (C.listening){ try { convRec && convRec.stop(); } catch(e){} } else convListen(); },
   convType(){ C.mode = "typed"; render(); scrollChat(); const el = document.getElementById("cin"); if (el) el.focus(); },
   convVoice(){ C.mode = "voice"; render(); scrollChat(); },
   convSend(){ const el = document.getElementById("cin"); if (!el || !el.value.trim()) return; learnerSays(el.value, "typed"); render(); scrollChat(); const el2 = document.getElementById("cin"); if (el2) el2.focus(); },
   convHint(){ C.showHint = !C.showHint; render(); scrollChat(); },
   convEnd(){ if (!C) return; if (!C.log.some(x => x.who === "me")){ toast(t("sayFirst")); return; } finishConvo(); },
-  convPause(){ stopConvListen(); saveConvo(); C = null; go("talk"); toast(t("pauseNote")); },
+  convPause(){ stopConvListen(); camOff(); try { speechSynthesis.cancel(); } catch(e){} saveConvo(); C = null; go("talk"); toast(t("pauseNote")); },
   playLine(v){ const m = C && C.log[+v]; if (m) speak(m.text); },
   reportLine(){ toast(t("reported")); },
   viewReport(v){ S.lastReport = +v; go("feedback"); },
