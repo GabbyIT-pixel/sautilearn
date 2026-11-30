@@ -46,22 +46,27 @@ DISTRESS_REPLY = ("I'm really sorry you feel this way. You matter. Please talk t
 # ---------------------------------------------------------------- scenarios
 # Each scenario tells the AI who it is. The app sends only the scenario id,
 # never free instructions, so a learner cannot turn the AI into something else.
+# The learner picks a partner: Keza (a young woman) or Ganza (a young man). {name} and {title} are filled in.
+PARTNERS = {"f": {"name": "Keza", "desc": "a warm, cheerful young Rwandan woman"},
+            "m": {"name": "Ganza", "desc": "a friendly, confident young Rwandan man"}}
+TITLES = {"market": {"f": "Mama ", "m": "Papa "}, "opinion": {"f": "Ms ", "m": "Mr "}}
+
 SCENARIOS = {
     "free": {
-        "who": "Amani",
-        "role": "a friendly young English tutor from Kigali who loves football, music and cooking",
-        "goal": "have a relaxed everyday chat. Ask about the learner's day, hobbies, food, school, music, sport and dreams for the future",
-        "opening": "Hi! I'm Amani. It's nice to talk with you. How is your day going?",
+        "who": "{name}",
+        "role": "{desc} and an English practice partner from Kigali",
+        "goal": "have a relaxed, natural conversation about ANY topic the learner wants: follow their lead, show real interest, share a little about yourself and ask about their ideas and experiences. If they change topic, go with it",
+        "opening": "Hi! I'm {name}. It's nice to talk with you. How is your day going?",
     },
     "market": {
-        "who": "Mama Uwase",
-        "role": "a cheerful seller with a fruit and vegetable stall at the market",
+        "who": "{title}{name}",
+        "role": "{desc} with a fruit and vegetable stall at the market",
         "goal": "role-play buying food at a market. Offer items, give prices in Rwandan francs, let the learner ask questions and bargain politely",
         "opening": "Good morning! Welcome to my stall. I have fresh tomatoes, bananas and avocados today. What would you like?",
     },
     "opinion": {
-        "who": "Mr Habimana",
-        "role": "a debate club coach at a secondary school",
+        "who": "{title}{name}",
+        "role": "{desc} who coaches the debate club at a secondary school",
         "goal": "discuss one everyday topic at a time (for example phones at school, sport, learning online, keeping the camp clean). Ask the learner's opinion, ask for reasons and examples, and sometimes give a gentle opposite view",
         "opening": "Hello, welcome to debate club! Let's start with an easy question. Do you think students should be allowed to use phones at school? Why?",
     },
@@ -78,12 +83,29 @@ LEVEL_STYLE = {
 MAX_WORDS = {"A1": 16, "A2": 24, "B1": 36, "B2": 45, "C1": 55, "C2": 60}
 
 
-def system_prompt(scenario, level):
-    sc = SCENARIOS[scenario]
+def persona(scenario, partner):
+    p = PARTNERS.get(partner, PARTNERS["f"])
+    fill = {"name": p["name"], "desc": p["desc"], "title": TITLES.get(scenario, {}).get(partner if partner in PARTNERS else "f", "")}
+    return {k: v.format(**fill) for k, v in SCENARIOS[scenario].items()}
+
+
+TOPIC_OK = re.compile(r"^[\w ',.&-]{1,40}$", re.U)
+
+
+def clean_topic(topic):
+    topic = re.sub(r"\s+", " ", str(topic or "")).strip()[:40]
+    if not topic or not TOPIC_OK.match(topic) or UNSAFE.search(topic) or PRIVATE.search(topic) or DISTRESS.search(topic):
+        return ""
+    return topic
+
+
+def system_prompt(scenario, level, partner="f", topic=""):
+    sc = persona(scenario, partner)
+    about = (f"The learner chose to talk about: \"{topic}\". Start there, but they may move to any other topic.\n" if topic else "")
     return (
         f"You are {sc['who']}, {sc['role']}. You are talking with a young refugee in Rwanda who is learning English; "
         f"their first language is Kinyarwanda. Your task: {sc['goal']}.\n"
-        f"{LEVEL_STYLE[level]}\n"
+        f"{about}{LEVEL_STYLE[level]}\n"
         "Rules:\n"
         "- Reply in English only, as spoken conversation: no lists, no emojis, no markdown, no stage directions.\n"
         "- Stay in your role. Be warm, patient and encouraging, and keep the conversation going with a question.\n"
@@ -316,8 +338,11 @@ class Hub:
         level = body.get("level") if body.get("level") in LEVELS else "A2"
         history = body.get("history") if isinstance(body.get("history"), list) else []
         history = [h for h in history[-12:] if isinstance(h, dict) and h.get("who") in ("me", "them") and isinstance(h.get("text"), str)]
+        partner = body.get("partner") if body.get("partner") in PARTNERS else "f"
+        topic = clean_topic(body.get("topic"))
+        sc = persona(scenario, partner)
         if not history or history[-1]["who"] != "me":
-            return {"reply": SCENARIOS[scenario]["opening"], "source": "opening"}
+            return {"reply": sc["opening"], "source": "opening"}
         last = history[-1]["text"][:600]
         if DISTRESS.search(last):
             return {"reply": DISTRESS_REPLY, "source": "safety", "care": True}
@@ -325,15 +350,14 @@ class Hub:
             return {"reply": "Let's keep our conversation kind and about learning English. Can you tell me about something you enjoy?", "source": "safety"}
         if PRIVATE.search(last):
             return {"reply": "Please don't share phone numbers, emails or addresses here. Let's keep talking about something else.", "source": "safety"}
-        msgs = [{"role": "system", "content": system_prompt(scenario, level)},
-                {"role": "assistant", "content": SCENARIOS[scenario]["opening"]}]
+        msgs = [{"role": "system", "content": system_prompt(scenario, level, partner, topic)}]
+        if history[0]["who"] != "them":          # the app normally sends its opening line first
+            msgs.append({"role": "assistant", "content": sc["opening"]})
         for h in history:
             text = h["text"][:600]
             if UNSAFE.search(text) or PRIVATE.search(text):
                 continue
             msgs.append({"role": "user" if h["who"] == "me" else "assistant", "content": text})
-        if len(msgs) > 2 and msgs[2]["role"] == "assistant" and msgs[2]["content"] == msgs[1]["content"]:
-            msgs.pop(2)    # the app's log starts with the opening line too
         for attempt in range(2):
             reply = clean_reply(self.run(msgs, 120), level)
             if reply:

@@ -148,9 +148,9 @@ details.card summary{cursor:pointer}
 .vav.talking .mTalk{display:inline;animation:talk .17s infinite alternate}
 .vav.talking .mSmile{display:none}
 .vav .mSmile{transform-box:view-box;transform-origin:150px 186px;transition:transform .3s}
-.vav.smile .mSmile{transform:scale(1.25,1.5)}
+.vav.smile .mSmile{transform:scale(1.08,1.14)}
 .vav .cheek{opacity:0;transition:opacity .3s}
-.vav.smile .cheek,.vav.laugh .cheek{opacity:.45}
+.vav.smile .cheek,.vav.laugh .cheek{opacity:.2}
 .vav .brows{transform-box:view-box;transition:transform .3s}
 .vav.smile .brows,.vav.laugh .brows{transform:translateY(-4px)}
 .vav.laugh .mLaugh,.vav.laugh .eyesHappy{display:inline}
@@ -172,6 +172,12 @@ details.card summary{cursor:pointer}
 .livetext{min-height:90px;background:#fff;border:1.5px dashed var(--line);border-radius:14px;padding:12px;font-size:18px}
 textarea.tall{min-height:220px}.pt{margin:4px 0}.pt.ok{color:var(--good)}.pt.no{color:var(--almost)}.model{line-height:1.6}
 .applogo + .brandname{margin-top:4px}
+.partners{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.partner{display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 8px 12px;border-radius:20px;border:2.5px solid var(--line);background:#fff;cursor:pointer;font-family:inherit;color:var(--ink)}
+.partner.on{border-color:var(--brand);background:var(--brand-l);box-shadow:0 4px 14px rgba(15,118,110,.18)}
+.partner .pface{width:118px;height:126px;display:block}.partner .pface svg{width:100%;height:100%}.partner b{font-size:19px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 4px}.chipbtn{border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:7px 12px;font-size:15px;font-family:inherit;cursor:pointer;color:var(--ink)}
+.sheet input[type=text]{margin-top:6px}
 .aicard{border-color:var(--brand)}
 .vav.nod .head{animation:nod 1.3s infinite ease-in-out}
 @keyframes talk{from{transform:scaleY(.25)}to{transform:scaleY(1)}}
@@ -355,6 +361,11 @@ const TX = {
   g_task:["Answer every question your partner asks.","Subiza ibibazo byose mugenzi wawe akubaza."],
   g_keep:["Keep it up! Try a harder conversation next.","Komereza aho! Ubutaha gerageza ikiganiro gikomeye kurushaho."],
   aiPartner:["AI partner","Mugenzi wa AI"],
+  pickPartner:["Who do you want to talk with?","Urashaka kuganira na nde?"],
+  topicQ:["What do you want to talk about? Any topic is fine.","Urashaka kuganira ku ki? Ingingo iyo ari yo yose ni sawa."],
+  topicPh:["Type a topic, or pick one below","Andika ingingo, cyangwa uhitemo imwe hasi"],
+  topicNeed:["Type a topic or pick one first.","Banza wandike cyangwa uhitemo ingingo."],
+  topicBad:["Please choose a different topic.","Hitamo indi ngingo."],
   aiTitle:["Open conversations","Ibiganiro bifunguye"],
   aiIntro:["Talk about anything. Your partner answers what you really say, at your level ({lv}).","Ganira ku kintu cyose. Mugenzi wawe asubiza ibyo uvuze koko, ku rwego rwawe ({lv})."],
   aiNeedHub:["Open conversations work when your phone is on the camp's SautiLearn Hub Wi-Fi. The guided conversations below work anywhere.","Ibiganiro bifunguye bikora iyo telefone yawe iri kuri Wi-Fi ya SautiLearn Hub yo mu nkambi. Ibiganiro biyobowe biri hasi bikora aho ari ho hose."],
@@ -409,10 +420,20 @@ function overall(){ const r = scores(); return Math.round(SK.reduce((a,k)=>a+r[k
 function go(screen){ if (screen !== "convo" && camStream) camOff(); if (screen !== "lt" && typeof LT !== "undefined" && LT && LT.stage !== "done") ltAbort(); S.screen = screen; save(); render(); window.scrollTo(0,0); }
 let toastTimer;
 function toast(msg){ const el = document.getElementById("toast"); el.textContent = msg; el.classList.add("show"); clearTimeout(toastTimer); toastTimer = setTimeout(()=>el.classList.remove("show"), 3200); }
+// Use a woman's or a man's voice for the chosen partner when the phone has one.
+function partnerVoice(u){
+  if (!C || !C.partner || !("speechSynthesis" in window)) return;
+  const vs = speechSynthesis.getVoices().filter(v => /^en/i.test(v.lang));
+  const fem = /female|woman|samantha|victoria|karen|moira|tessa|fiona|serena|zira|susan|hazel|libby|sonia|jenny|aria|natasha|kate|emma|amy|joanna/i;
+  const mal = /\bmale\b|\bman\b|daniel|alex\b|fred|george|ryan|guy|david|mark|james|thomas|arthur|oliver|brian|matthew/i;
+  const want = C.partner === "m" ? vs.find(v => mal.test(v.name) && !fem.test(v.name)) : vs.find(v => fem.test(v.name));
+  if (want) u.voice = want;
+  u.pitch = C.partner === "m" ? 0.92 : 1.08;
+}
 function speak(text, rate){
   try {
     if (!("speechSynthesis" in window)) { toast(t("noAudio")); return; }
-    const u = new SpeechSynthesisUtterance(text); u.lang = "en-GB"; u.rate = rate || 0.85;
+    const u = new SpeechSynthesisUtterance(text); u.lang = "en-GB"; u.rate = rate || 0.85; if (S.screen === "convo") partnerVoice(u);
     speechSynthesis.cancel(); speechSynthesis.speak(u);
   } catch(e){ toast(t("noAudio")); }
 }
@@ -784,6 +805,20 @@ function lessonNext(){
 // Branching conversations that work on every phone. The real app adds an
 // on-device AI pack and Hub/online models for open conversation (FR 12.10-12.11).
 const CONVOS = [
+  {id:"any", lv:"A1", icon:"✨", who:"", face:"",
+    title:["Talk about anything","Ganira ku kintu icyo ari cyo cyose"], role:["You choose the topic. {who} wants to hear all about it.","Ni wowe uhitamo ingingo. {who} arashaka kumva byose kuri yo."],
+    words:[["passionate","loving something very much"],["experience","something that happened to you"],["recommend","to say something is good to try"],["inspire","to make someone want to do something"]],
+    steps:[
+      {say:"Hi {uname}! I'm {who}. Let's talk about {topic}! Why did you choose this topic?", slot:/\S+\s+\S+/, hint:["Try: I chose it because ...","Gerageza: I chose it because ... (Nayihisemo kubera ...)"]},
+      {say:"Interesting! What do you like most about {topic}?", slot:/\S+\s+\S+/, hint:["Try: What I like most is ...","Gerageza: What I like most is ..."]},
+      {say:"When did you first become interested in {topic}?", slot:/\S+\s+\S+/, hint:["Try: I became interested when I was ...","Gerageza: I became interested when ..."]},
+      {say:"Can you tell me about a special moment connected to {topic}?", slot:/\S+\s+\S+/, hint:["Try: One day, I ...","Gerageza: One day, I ... (Umunsi umwe, ...)"]},
+      {say:"Wow. How did you feel at that moment?", slot:/\S+\s+\S+/, hint:["Try: I felt ... because ...","Gerageza: I felt ... because ..."]},
+      {say:"Do your friends or family like {topic} too?", slot:/\S+\s+\S+/, hint:["Try: My friend ... likes it too, but ...","Gerageza: My friend ... likes it too."]},
+      {say:"What would you like to learn or do next with {topic}?", slot:/\S+\s+\S+/, hint:["Try: Next, I would like to ...","Gerageza: Next, I would like to ..."]},
+      {say:"If you could give one piece of advice about {topic}, what would it be?", slot:/\S+\s+\S+/, hint:["Try: My advice is to ... because ...","Gerageza: My advice is to ..."]},
+      {say:"Thank you, {uname}! I really enjoyed talking about {topic} with you. See you next time!", end:true}
+    ]},
   {id:"meet", lv:"A1", icon:"👋", who:"Ana", face:"👧🏾",
     title:["Meeting someone new","Kumenyana n'umuntu mushya"], role:["Ana is a new student at your school.","Ana ni umunyeshuri mushya ku ishuri ryawe."],
     words:[["hobby","something you enjoy doing in your free time"],["favourite","the one you like the most"],["subject","a lesson at school, like maths"],["weekend","Saturday and Sunday"]],
@@ -834,6 +869,7 @@ const CONVOS = [
 // Open conversations: a free AI model on the camp's SautiLearn Hub answers what the learner really says.
 // Openings must match hub/sautilearn_hub.py SCENARIOS.
 const AI_GOAL = 8;
+const TOPICS = [["music","🎵"],["football","⚽"],["food","🍲"],["family","👨‍👩‍👧"],["friendship","🤝"],["my dreams","🌟"],["school","📚"],["faith","🙏"],["movies","🎬"],["fashion","👗"],["technology","💻"],["business","💼"],["health","🩺"],["travel","✈️"],["Rwanda","🇷🇼"],["nature","🌳"]];
 const AI_CONVOS = [
   {id:"ai-free", ai:"free", lv:"A1", icon:"☀️", who:"Amani", face:"🧑🏾",
     title:["Chat about anything","Ganira ku kintu cyose"], role:["Amani is a friendly tutor. Talk about your day, hobbies, food, music or dreams.","Amani ni umwarimu w'inshuti. Muganire ku munsi wawe, ibyo ukunda, ibiryo, umuziki cyangwa inzozi."],
@@ -887,7 +923,7 @@ const FOLLOW = {
   B1:["Could you give me an example?","That's interesting. Could you tell me more about why?"]
 };
 FOLLOW.B2 = FOLLOW.C1 = FOLLOW.C2 = FOLLOW.B1;
-const UNSAFE = /\b(kill|stupid|idiot|hate you|shut up|sex|drugs?|gun|fuck|shit|bitch)\b/i;
+const UNSAFE = /\b(kill|stupid|idiot|hate you|shut up|sex|sexy|porn|naked|drugs?|gun|fuck|shit|bitch)\b/i;
 const DISTRESS = /\b(kill myself|suicide|want to die|end my life|hurt myself|self[- ]harm|someone hurt me|abuse[sd]?|rape[sd]?)\b/i;
 const CARE_REPLY = "I'm really sorry you feel this way. You matter. Please talk to someone you trust today, like a teacher, a camp social worker or a health worker. They can help you. We can stop now, or keep talking about something calm if you like.";
 const PRIVATE = /(\+?\d[\d\s-]{7,}\d)|@\w+\.\w+|\b(my address is|my number is|password)\b/i;
@@ -932,16 +968,35 @@ function findMistakes(text, typed){
 }
 
 let C = null; // live conversation (also saved in S.convo for pause and resume)
-const convoById = id => CONVOS.find(c => c.id === id) || AI_CONVOS.find(c => c.id === id);
+// The learner chooses who to talk with: Keza (a woman) or Ganza (a man). Every conversation uses that partner.
+const PARTNERS = {f:{name:"Keza", face:"👩🏾", label:["Woman","Umugore"]}, m:{name:"Ganza", face:"👨🏾", label:["Man","Umugabo"]}};
+const ROLE_NAMES = {meet:["Ana", "", ""], clinic:["Claire", "Nurse ", "Nurse "], interview:["Kamau", "Ms ", "Mr "], any:["", "", ""],
+  "ai-free":["Amani", "", ""], "ai-market":["Uwase", "Mama ", "Papa "], "ai-opinion":["Habimana", "Ms ", "Mr "]};
+const _cv = {};
+function personalize(base, g){
+  const r = ROLE_NAMES[base.id] || ["", "", ""], P = PARTNERS[g];
+  const who = r[g === "f" ? 1 : 2] + P.name;
+  const swap = x => r[0] ? x.replace(new RegExp("\\b(?:Mr |Ms |Mama |Nurse )?" + r[0] + "\\b", "g"), m => /^(Mr|Ms|Mama|Nurse) /.test(m) ? who : P.name) : x;
+  return Object.assign({}, base, {who, face:P.face, role:base.role.map(x => swap(x).split("{who}").join(P.name)),
+    steps:base.steps.map(st => Object.assign({}, st, {say:swap(st.say).split("{who}").join(P.name)}))});
+}
+const partnerOf = id => (C && C.id === id && C.partner) || S.partner || "f";
+const convoById = (id, g0) => {
+  const base = CONVOS.find(c => c.id === id) || AI_CONVOS.find(c => c.id === id);
+  if (!base) return base;
+  const g = g0 || partnerOf(id), k = id + g;
+  return _cv[k] || (_cv[k] = personalize(base, g));
+};
 const convLv = () => (C && C.lv) || convoById(C.id).lv;
 function convSay(text){ const cv = convoById(C.id); const rate = {A1:0.8, A2:0.85, B1:0.95}[convLv()] || 1; if (C.video) avatarSay(text, rate); else speak(text, rate); C.lastPartnerAt = Date.now(); C.lastPartnerWords = text.split(/\s+/).length; }
 function partnerLine(text){ C.log.push({who:"them", text}); convSay(text); }
-function fillName(s){ return s.split("{uname}").join(C.uname || (S.profile ? S.profile.name : "friend")); }
-function startConvo(id, mode){
+function fillName(s){ return s.split("{uname}").join(C.uname || (S.profile ? S.profile.name : "friend")).split("{topic}").join(C.topic || "anything you like"); }
+function startConvo(id, mode, opts){
   AV = {talking:false, smile:false, laugh:false, nod:false};
-  C = {video: mode === "video", cam:false, camSecs:0, faceSecs:0, activeSecs:0, id, step:0, log:[], slots:{}, followed:false, branched:false, done:false, uname:null, mode:"voice", lastPartnerAt:0, lastPartnerWords:0, hes:0, voiceWords:0, voiceMs:0};
+  C = {partner:S.partner || "f", topic:opts && opts.topic || "", video: mode === "video", cam:false, camSecs:0, faceSecs:0, activeSecs:0, id, step:0, log:[], slots:{}, followed:false, branched:false, done:false, uname:null, mode:"voice", lastPartnerAt:0, lastPartnerWords:0, hes:0, voiceWords:0, voiceMs:0};
   const cv0 = convoById(id); if (cv0.ai){ C.ai = cv0.ai; const lv = myLevel(); C.lv = LEVELS.indexOf(lv) < LEVELS.indexOf(cv0.lv) ? cv0.lv : lv; C.aiFails = 0; }
-  partnerLine(fillName(convoById(id).steps[0].say)); saveConvo();
+  const open = C.ai === "free" && C.topic ? `Hi! I'm ${PARTNERS[C.partner].name}. I'd love to talk about ${C.topic} with you. What would you like to tell me about it?` : convoById(id).steps[0].say;
+  partnerLine(fillName(open)); saveConvo();
 }
 function saveConvo(){ S.convo = C ? JSON.parse(JSON.stringify(C)) : null; save(); }
 function learnerSays(text, how, durMs){
@@ -977,7 +1032,7 @@ async function aiReply(){
   let reply = null, note = null;
   try {
     const hist = C.log.filter(x => !x.skip).slice(-12).map(x => ({who:x.who, text:x.text}));
-    const r = await hubPost("/api/chat", {scenario:cv.ai, level:C.lv, history:hist}, 75000);
+    const r = await hubPost("/api/chat", {scenario:cv.ai, level:C.lv, partner:C.partner, topic:C.topic || "", history:hist}, 75000);
     reply = r && r.reply; if (r && r.care) me.care = true;
   } catch(e){ note = e.message === "busy" ? "hubBusy" : "hubLost"; }
   if (C !== me) return;                       // learner left while waiting
@@ -1045,7 +1100,7 @@ function analyzeConvo(extra){
   if (C.video && camPct >= 70 && (facePct === null || facePct >= 70)) strengths.push("s_camera");
   if (C.video && (camPct < 50 || (facePct !== null && facePct < 60))) goals.splice(1, 0, {k:"g_camera"});
   const rc = rateCriteria({texts:mine.map(x => x.text), mode:"speak", wpm, pauses:C.hes, conf:C.confN ? C.confSum / C.confN : null, mistakes:mistakes.filter(m => m.key !== "capitals").length});
-  return {id:cv.id, lv, rc, care:!!C.care, ai:!!cv.ai, aiChecked:!!extra, aiStrengths:extra ? extra.strengths || [] : [], tip:extra ? extra.tip || "" : "", date:new Date().toISOString().slice(0, 10), turns:mine.length, video:!!C.video, camPct, facePct, words:words.length, avg, target, conns, wpm, hes:C.hes, usedVoice,
+  return {id:cv.id, partner:C.partner, topic:C.topic || "", lv, rc, care:!!C.care, ai:!!cv.ai, aiChecked:!!extra, aiStrengths:extra ? extra.strengths || [] : [], tip:extra ? extra.tip || "" : "", date:new Date().toISOString().slice(0, 10), turns:mine.length, video:!!C.video, camPct, facePct, words:words.length, avg, target, conns, wpm, hes:C.hes, usedVoice,
     answered, asked, mistakes, newWords, strengths, goals:goals.slice(0, 2), score, log:C.log};
 }
 async function finishConvo(){
@@ -1097,34 +1152,111 @@ const LOOKS = {
   "ai-market":{skin:"#8D5524", shirt:"#E76F51", hair:"short"},
   "ai-opinion":{skin:"#5C3A21", shirt:"#3B4A6B", hair:"crop", glasses:true}
 };
-function avatarSVG(id){
-  const P = LOOKS[id] || LOOKS.meet, dark = "#241710";
-  const hairTop = P.hair === "puffs" ? `<path d="M84 112 C86 58 214 58 216 112 C198 82 102 82 84 112Z" fill="${dark}"/>`
-    : P.hair === "short" ? `<path d="M82 122 C78 52 222 52 218 122 C205 86 95 86 82 122Z" fill="${dark}"/>`
-    : `<path d="M86 106 C94 60 206 60 214 106 C196 84 104 84 86 106Z" fill="${dark}"/>`;
-  return `<svg viewBox="0 0 300 320" class="avsvg" aria-hidden="true">
-    <circle cx="150" cy="165" r="150" fill="#fff" opacity=".55"/>
-    <path d="M38 320 C48 246 100 230 150 230 C200 230 252 246 262 320 Z" fill="${P.shirt}"/>
-    ${P.tie ? `<path d="M118 232 L150 256 L182 232" fill="none" stroke="#fff" stroke-width="7"/><path d="M150 254 l-10 12 l10 50 l10 -50 z" fill="var(--brand)"/>` : ""}
-    <rect x="131" y="196" width="38" height="42" rx="12" fill="${P.skin}"/>
+// Conversation partners: Keza (woman) and Ganza (man), illustrated young Rwandan adults.
+// Drawn in SVG so they animate (talk, smile, laugh, nod, blink) offline on any phone.
+// Keeps the class names the animation CSS uses: head, brows, eyes, eyesHappy, cheek, mSmile, mTalk, mLaugh.
+function avatarSVG(g){
+  g = g === "m" ? "m" : "f";
+  const W = g === "f";
+  const id = "pv" + g;
+  const skin = W ? ["#9A623F", "#7A4529", "#5E331D"] : ["#8A5536", "#6B3B22", "#4F2A17"];
+  const hair = "#140C08";
+  const face = W
+    ? "M150 60 C194 60 209 98 208 132 C207 164 195 192 168 205 C159 209 141 209 132 205 C105 192 93 164 92 132 C91 98 106 60 150 60 Z"
+    : "M150 58 C198 58 212 96 211 134 C210 172 198 198 176 210 C166 216 134 216 124 210 C102 198 90 172 89 134 C88 96 102 58 150 58 Z";
+  const defs = `<defs>
+    <radialGradient id="${id}bg" cx=".5" cy=".42" r=".6"><stop offset="0" stop-color="#FFF7E8"/><stop offset="1" stop-color="${W ? "#F6D9C4" : "#D6E7EE"}"/></radialGradient>
+    <radialGradient id="${id}sk" cx=".42" cy=".38" r=".7"><stop offset="0" stop-color="${skin[0]}"/><stop offset=".65" stop-color="${skin[1]}"/><stop offset="1" stop-color="${skin[2]}"/></radialGradient>
+    <linearGradient id="${id}nk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${skin[2]}"/><stop offset=".45" stop-color="${skin[1]}"/></linearGradient>
+    <linearGradient id="${id}hr" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3A2418"/><stop offset=".4" stop-color="${hair}"/><stop offset="1" stop-color="#050302"/></linearGradient>
+    <linearGradient id="${id}lp" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${W ? "#9E3448" : "#6E3A2C"}"/><stop offset="1" stop-color="${W ? "#6E1F30" : "#4E281F"}"/></linearGradient>
+    <linearGradient id="${id}cl" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${W ? "#12A08F" : "#2A3B5F"}"/><stop offset="1" stop-color="${W ? "#0B5E57" : "#18233D"}"/></linearGradient>
+    <linearGradient id="${id}gd" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#F7E7B5"/><stop offset=".5" stop-color="#E8C56A"/><stop offset="1" stop-color="#F7E7B5"/></linearGradient>
+    <clipPath id="${id}fc"><path d="${face}"/></clipPath>
+  </defs>`;
+
+  // ---------------- body and clothes ----------------
+  const body = W
+    ? `<path d="M30 320 C40 258 92 232 150 230 C208 232 260 258 270 320 Z" fill="url(#${id}cl)"/>
+       <path d="M108 240 C130 262 170 262 192 240 C176 238 124 238 108 240 Z" fill="${skin[1]}"/>
+       <path d="M206 242 C232 252 252 272 262 320 L196 320 C186 296 150 272 112 262 C150 262 182 254 206 242 Z" fill="url(#${id}gd)"/>
+       <g stroke="#C99A3B" stroke-width="2" fill="none" opacity=".8"><path d="M200 252 C214 270 224 292 228 320"/><path d="M188 258 C202 276 210 298 212 320"/><path d="M216 248 C232 268 242 292 246 320"/></g>
+       <path d="M128 246 Q150 262 172 246" fill="none" stroke="url(#${id}gd)" stroke-width="3"/><circle cx="150" cy="256" r="4" fill="#E8C56A"/>`
+    : `<path d="M24 320 C34 258 90 236 150 234 C210 236 266 258 276 320 Z" fill="url(#${id}cl)"/>
+       <path d="M122 234 L150 276 L178 234 Z" fill="#F5F7FA"/>
+       <path d="M122 234 L138 266 L150 276 L130 280 L108 246 Z" fill="#E6EAF0"/><path d="M178 234 L162 266 L150 276 L170 280 L192 246 Z" fill="#E6EAF0"/>
+       <path d="M108 246 L150 320 L96 320 L84 262 Z" fill="#22314F"/><path d="M192 246 L150 320 L204 320 L216 262 Z" fill="#22314F"/>
+       <path d="M206 280 l16 -4 l2 8 l-16 4 z" fill="#14B8A6"/>`;
+  const neck = `<path d="M128 190 L128 242 C140 252 160 252 172 242 L172 190 Z" fill="url(#${id}nk)"/>`;
+
+  // ---------------- hair behind the head ----------------
+  const hairBack = W
+    ? `<path d="M88 120 C84 60 118 36 150 36 C182 36 216 60 212 120 C214 170 220 220 236 262 C214 270 198 262 188 240 C196 200 198 170 196 140 L104 140 C102 170 104 200 112 240 C102 262 86 270 64 262 C80 220 86 170 88 120 Z" fill="url(#${id}hr)"/>
+       <g stroke="#2E1D14" stroke-width="2.2" fill="none" opacity=".9">${[0,1,2,3,4].map(i => `<path d="M${96 + i * 3} 150 C${92 + i * 2} 190 ${84 + i * 3} 226 ${72 + i * 6} 258"/><path d="M${204 - i * 3} 150 C${208 - i * 2} 190 ${216 - i * 3} 226 ${228 - i * 6} 258"/>`).join("")}</g>
+       ${[[74,258],[86,262],[98,256],[214,256],[226,262],[238,256]].map(p => `<circle cx="${p[0]}" cy="${p[1]}" r="3.6" fill="#E8C56A"/>`).join("")}`
+    : "";
+
+  // ---------------- face ----------------
+  const ears = `<path d="M${W ? 95 : 91} 128 C${W ? 82 : 78} 124 ${W ? 80 : 76} 148 ${W ? 96 : 92} 156" fill="${skin[1]}"/><path d="M${W ? 205 : 209} 128 C${W ? 218 : 222} 124 ${W ? 220 : 224} 148 ${W ? 204 : 208} 156" fill="${skin[1]}"/>`;
+  const earrings = W ? `<circle cx="88" cy="160" r="7" fill="none" stroke="#E8C56A" stroke-width="2.6"/><circle cx="212" cy="160" r="7" fill="none" stroke="#E8C56A" stroke-width="2.6"/>` : "";
+  const shade = `<g clip-path="url(#${id}fc)"><ellipse cx="150" cy="232" rx="70" ry="30" fill="${skin[2]}" opacity=".35"/><ellipse cx="${W ? 120 : 118}" cy="104" rx="26" ry="14" fill="#fff" opacity=".07"/></g>`;
+  const hairFront = W
+    ? `<path d="M92 124 C88 66 120 44 150 44 C180 44 212 66 208 124 C202 96 186 76 154 72 C152 72 150 76 149 80 C146 76 142 73 138 73 C112 76 98 96 92 124 Z" fill="url(#${id}hr)"/>
+       <path d="M149 50 L149 80" stroke="#3A2418" stroke-width="1.5" opacity=".6"/>
+       <path d="M110 70 C120 56 136 50 146 50 M190 70 C180 56 164 50 154 50" stroke="#6B4A36" stroke-width="2.4" fill="none" opacity=".55" stroke-linecap="round"/>
+       <path d="M100 100 C104 84 114 74 126 70 M200 100 C196 84 186 74 174 70" stroke="#6B4A36" stroke-width="1.6" fill="none" opacity=".4" stroke-linecap="round"/>`
+    : `<path d="M94 118 C90 80 110 46 150 44 C190 46 210 80 206 118 C204 104 200 96 194 92 C188 84 176 82 150 82 C124 82 112 84 106 92 C100 96 96 104 94 118 Z" fill="url(#${id}hr)"/>
+       <path d="M106 92 C118 84 182 84 194 92" fill="none" stroke="#000" stroke-width="1.2" opacity=".5"/>
+       <path d="M96 118 C95 104 98 96 104 92 L106 124 Z" fill="${hair}" opacity=".55"/><path d="M204 118 C205 104 202 96 196 92 L194 124 Z" fill="${hair}" opacity=".55"/>
+       <path d="M118 56 C136 48 164 48 182 56" stroke="#4A3226" stroke-width="2" fill="none" opacity=".6"/>`;
+  const brows = W
+    ? `<g class="brows" fill="${hair}"><path d="M107 112 C116 102 132 101 140 106 C131 106 119 108 108 115 Z"/><path d="M193 112 C184 102 168 101 160 106 C169 106 181 108 192 115 Z"/></g>`
+    : `<g class="brows" fill="${hair}"><path d="M104 111 C114 103 132 102 142 106 L141 112 C130 109 116 110 105 116 Z"/><path d="M196 111 C186 103 168 102 158 106 L159 112 C170 109 184 110 195 116 Z"/></g>`;
+  const eye = (cx, dir) => {
+    const o = Math.sign(cx - 150);
+    return `${W ? `<path d="M${cx - 18} 128 C${cx - 10} 113 ${cx + 10} 113 ${cx + 18} 127 C${cx + 10} 121 ${cx - 10} 121 ${cx - 18} 128 Z" fill="#7A3F55" opacity=".35"/>` : ""}
+      <path d="M${cx - 16} 130 C${cx - 9} 119 ${cx + 9} 119 ${cx + 16} 129.5 C${cx + 9} 137.5 ${cx - 9} 137.5 ${cx - 16} 130 Z" fill="#FBF7F2"/>
+      <circle cx="${cx + dir}" cy="129.2" r="7.4" fill="#5A3320"/><circle cx="${cx + dir}" cy="129.2" r="7.4" fill="none" stroke="#2A1509" stroke-width="1.2"/><circle cx="${cx + dir}" cy="129.2" r="3.6" fill="#0E0704"/>
+      <circle cx="${cx + dir + 2.6}" cy="126.6" r="2.1" fill="#fff"/><circle cx="${cx + dir - 2.2}" cy="132" r="1" fill="#fff" opacity=".7"/>
+      <path d="M${cx - 17} 130.5 C${cx - 9} 118.5 ${cx + 9} 118.5 ${cx + 17} 129" fill="none" stroke="#0E0704" stroke-width="${W ? 3.2 : 2.2}" stroke-linecap="round"/>
+      ${W ? `<path d="M${cx + 16 * o} 128.5 l${6 * o} -3.5 M${cx + 13 * o} 124.5 l${5 * o} -5 M${cx + 8 * o} 121.5 l${3 * o} -5.5 M${cx + 3 * o} 120.3 l${1 * o} -5" stroke="#0E0704" stroke-width="1.8" stroke-linecap="round"/>` : ""}
+      <path d="M${cx - 12} 138.5 C${cx - 4} 141.5 ${cx + 4} 141.5 ${cx + 12} 138.5" fill="none" stroke="${skin[2]}" stroke-width="1.4" opacity=".55"/>`;
+  };
+  const eyes = `<g class="eyes">${eye(124, 1)}${eye(176, -1)}</g>
+    <g class="eyesHappy" stroke="#120906" stroke-width="3.2" fill="none" stroke-linecap="round"><path d="M110 131 q14 -11 28 0"/><path d="M162 131 q14 -11 28 0"/></g>`;
+  const nose = `<path d="M146 136 C145 148 141 156 139 162" fill="none" stroke="${skin[2]}" stroke-width="1.6" opacity=".45"/>
+    <path d="M152 140 C153 150 156 154 157 158" fill="none" stroke="#fff" stroke-width="2.4" opacity=".09"/>
+    <path d="M137 164 C134 170 140 174 145 171 C147 174 153 174 155 171 C160 174 166 170 163 164 C160 160 156 162 154 165 L146 165 C144 162 140 160 137 164 Z" fill="${skin[2]}" opacity=".55"/>
+    <path d="M141 168 q3 -2 5 0 M154 168 q3 -2 5 0" stroke="#2A140B" stroke-width="1.8" fill="none" stroke-linecap="round"/>`;
+  const cheeks = `<ellipse class="cheek" cx="112" cy="160" rx="13" ry="8" fill="#C04A4A"/><ellipse class="cheek" cx="188" cy="160" rx="13" ry="8" fill="#C04A4A"/>`;
+  const beard = W ? "" : `<path d="M90 140 C92 176 104 200 124 210 C134 216 166 216 176 210 C196 200 208 176 210 140 C206 150 204 168 196 180 C188 192 174 200 168 198 C164 190 158 186 150 186 C142 186 136 190 132 198 C126 200 112 192 104 180 C96 168 94 150 90 140 Z" fill="${hair}" opacity=".88"/>
+    <path d="M130 180 C138 173 162 173 170 180 C164 178 158 177 150 178 C142 177 136 178 130 180 Z" fill="${hair}"/>
+    <path d="M140 204 C146 208 154 208 160 204" stroke="${hair}" stroke-width="4" stroke-linecap="round"/>`;
+  const lipsClosed = `<g class="mSmile">
+      <path d="M125 180.5 C134 178 142 175 147 178.8 C149 178.6 151 178.6 153 179.5 C158 175 166 178 175 180.5 C166 184.5 158 185.5 150 185.5 C142 185.5 134 184.5 126 181 Z" fill="url(#${id}lp)"/>
+      <path d="M126 181 C132 198.5 168 198.5 174 181 C166 186 158 187 150 187 C142 187 134 186 126 181 Z" fill="url(#${id}lp)"/>
+      <path d="M124 180 C136 187.5 164 187.5 176 180" fill="none" stroke="#3A1218" stroke-width="1.7" stroke-linecap="round"/>
+      <path d="M122.5 178.5 q2 2.6 4 2.2 M177.5 178.5 q-2 2.6 -4 2.2" stroke="${skin[2]}" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+      <path d="M140 190.5 C146 192.8 154 192.8 160 190.5" stroke="#fff" stroke-width="2" opacity="${W ? .28 : .12}" stroke-linecap="round"/></g>`;
+  const mouthTalk = `<g class="mTalk"><ellipse cx="150" cy="187" rx="16" ry="9.5" fill="#3A1218"/><path d="M137 182 C145 180 155 180 163 182 L161 185.5 C154 184.5 146 184.5 139 185.5 Z" fill="#F4F1EC"/>
+      <ellipse cx="150" cy="187" rx="17" ry="10.5" fill="none" stroke="url(#${id}lp)" stroke-width="4.5"/></g>`;
+  const mouthLaugh = `<g class="mLaugh"><path d="M124 181 C134 211 166 211 176 181 C160 185 140 185 124 181 Z" fill="#3A1218"/>
+      <path d="M128 182.5 C142 186 158 186 172 182.5 L170 189 C157 192 143 192 130 189 Z" fill="#F4F1EC"/>
+      <path d="M140 201 C146 197 154 197 160 201 C155 205 145 205 140 201 Z" fill="#B8404F"/>
+      <path d="M122 180.5 C136 186 164 186 178 180.5 C170 214 130 214 122 180.5 Z" fill="none" stroke="url(#${id}lp)" stroke-width="4"/></g>`;
+  const necklace = W ? `<path d="M130 226 Q150 240 170 226" fill="none" stroke="#E8C56A" stroke-width="1.8"/><circle cx="150" cy="234" r="3" fill="#E8C56A"/>` : "";
+
+  return `<svg viewBox="0 0 300 320" class="avsvg" aria-hidden="true">${defs}
+    <circle cx="150" cy="160" r="152" fill="url(#${id}bg)"/>
+    ${hairBack}${body}${neck}${necklace}
     <g class="head">
-      ${P.hair === "puffs" ? `<circle cx="86" cy="72" r="34" fill="${dark}"/><circle cx="214" cy="72" r="34" fill="${dark}"/>` : ""}
-      <ellipse cx="82" cy="142" rx="12" ry="18" fill="${P.skin}"/><ellipse cx="218" cy="142" rx="12" ry="18" fill="${P.skin}"/>
-      <ellipse cx="150" cy="136" rx="68" ry="82" fill="${P.skin}"/>
-      ${hairTop}
-      ${P.cap ? `<path d="M104 74 L196 74 L186 44 L114 44 Z" fill="#fff" stroke="#d9d9d9" stroke-width="2"/><rect x="145" y="48" width="10" height="22" fill="var(--brand)"/><rect x="139" y="54" width="22" height="10" fill="var(--brand)"/>` : ""}
-      <g class="brows" stroke="${dark}" stroke-width="5" stroke-linecap="round" fill="none"><path d="M108 108 q14 -8 28 0"/><path d="M164 108 q14 -8 28 0"/></g>
-      <g class="eyes"><ellipse cx="122" cy="128" rx="11" ry="12" fill="#fff"/><ellipse cx="178" cy="128" rx="11" ry="12" fill="#fff"/>
-        <circle cx="123" cy="130" r="6" fill="#2b1a10"/><circle cx="179" cy="130" r="6" fill="#2b1a10"/><circle cx="125" cy="127" r="2" fill="#fff"/><circle cx="181" cy="127" r="2" fill="#fff"/></g>
-      <g class="eyesHappy" stroke="${dark}" stroke-width="5" fill="none" stroke-linecap="round"><path d="M110 132 q12 -12 24 0"/><path d="M166 132 q12 -12 24 0"/></g>
-      ${P.glasses ? `<g fill="none" stroke="#111" stroke-width="3"><circle cx="122" cy="128" r="18"/><circle cx="178" cy="128" r="18"/><path d="M140 128 h20"/></g>` : ""}
-      <path d="M150 142 q-6 16 0 20 q6 2 8 -2" fill="none" stroke="rgba(0,0,0,.35)" stroke-width="3" stroke-linecap="round"/>
-      <circle class="cheek" cx="106" cy="162" r="11" fill="#E26D6D"/><circle class="cheek" cx="194" cy="162" r="11" fill="#E26D6D"/>
-      <path class="mSmile" d="M126 182 q24 18 48 0" fill="none" stroke="#5a1f1a" stroke-width="5" stroke-linecap="round"/>
-      <ellipse class="mTalk" cx="150" cy="187" rx="17" ry="11" fill="#5a1f1a"/>
-      <g class="mLaugh"><path d="M118 176 q32 44 64 0 z" fill="#5a1f1a"/><path d="M122 178 q28 9 56 0 l-2 7 q-26 6 -52 0z" fill="#fff"/></g>
+      ${W ? "" : ""}${ears}${earrings}
+      <path d="${face}" fill="url(#${id}sk)"/>${shade}
+      ${beard}${hairFront}${brows}${eyes}${nose}${cheeks}
+      ${lipsClosed}${mouthTalk}${mouthLaugh}
     </g></svg>`;
 }
+
 let AV = {talking:false, smile:false, laugh:false, nod:false};
 const avClass = () => Object.keys(AV).filter(k => AV[k]).join(" ");
 function setAv(k, v){ AV[k] = v; const el = document.getElementById("av"); if (el) el.classList.toggle(k, v); }
@@ -1140,7 +1272,7 @@ function avatarSay(text, rate){
   setAv("talking", true);
   try {
     if (!("speechSynthesis" in window)) throw new Error("no tts");
-    const u = new SpeechSynthesisUtterance(text); u.lang = "en-GB"; u.rate = rate;
+    const u = new SpeechSynthesisUtterance(text); u.lang = "en-GB"; u.rate = rate; partnerVoice(u);
     u.onend = done; u.onerror = done; speechSynthesis.cancel(); speechSynthesis.speak(u);
     setTimeout(done, words * 450 / rate + 1500);   // safety net if the voice never ends
   } catch(e){ setTimeout(done, words * 380); }
@@ -1215,12 +1347,10 @@ function speakUI(sentence, self){
 // ---------- Screens ----------
 const SCREENS = {
   lang(){
-    return `<main><div class="hero"><div class="applogo" aria-hidden="true">${APP_ICON}</div><div class="brandname">SautiLearn</div>
-      <p class="muted">Find your voice in English<br>Ijwi ryawe mu Cyongereza</p></div>
+    return `<main><div class="hero"><div class="applogo" aria-hidden="true">${APP_ICON}</div><div class="brandname">SautiLearn</div></div>
       <p class="q center">Hitamo ururimi · Choose your language</p>
       <button class="btn primary big" data-a="setLang" data-v="rw">🇷🇼 Ikinyarwanda</button>
-      <button class="btn ghost big" data-a="setLang" data-v="en">🇬🇧 English</button>
-      <p class="note">Trial version · Verisiyo y'igerageza</p></main>`;
+      <button class="btn ghost big" data-a="setLang" data-v="en">🇬🇧 English</button></main>`;
   },
   profile(){
     const p = S.draft || {name:"", av:null};
@@ -1361,14 +1491,17 @@ const SCREENS = {
     const reps = S.talkReports || [];
     return topBar({title:t("talk")}) + `<main>
       <h2>${t("talkTitle")}</h2><p class="muted">${t("talkIntro")}</p>
+      <p class="q">${t("pickPartner")}</p>
+      <div class="partners">${["f","m"].map(g => `<button class="partner ${ (S.partner || "f") === g ? "on" : ""}" data-a="setPartner" data-v="${g}" aria-pressed="${(S.partner || "f") === g}">
+        <span class="pface vav smile">${avatarSVG(g)}</span><b>${PARTNERS[g].name}</b><span class="muted small">${PARTNERS[g].label[L()]}</span></button>`).join("")}</div>
       ${resume ? `<button class="btn sunbtn big" data-a="resumeConvo">▶ ${t("resume")}<br><span class="small">${resume.icon} ${resume.title[L()]}</span></button>` : ""}
       ${HUB.ai ? `<p class="q">✨ ${t("aiTitle")}</p><p class="muted small">${t("aiIntro",{lv:myLevel()})}</p>
-        ${AI_CONVOS.filter(c => LEVELS.indexOf(c.lv) <= Math.max(LEVELS.indexOf(myLevel()), 1)).map(c=>`<button class="convcard aicard" data-a="chooseMode" data-v="${c.id}">
+        ${AI_CONVOS.filter(c => LEVELS.indexOf(c.lv) <= Math.max(LEVELS.indexOf(myLevel()), 1)).map(c => convoById(c.id)).map(c=>`<button class="convcard aicard" data-a="chooseMode" data-v="${c.id}">
           <span class="face">${c.face}</span>
           <span class="grow"><span class="chip">🤖 ${t("aiOpen")}</span><b class="ctitle">${c.icon} ${c.title[L()]}</b><span class="muted small">${c.role[L()]}</span></span>
           <span class="go">›</span></button>`).join("")}<p class="q">📘 ${t("guidedTitle")}</p>`
         : `<p class="note small">📶 ${t("aiNeedHub")}</p>`}
-      ${CONVOS.map(c=>`<button class="convcard" data-a="chooseMode" data-v="${c.id}">
+      ${CONVOS.map(c => convoById(c.id)).map(c=>`<button class="convcard" data-a="chooseMode" data-v="${c.id}">
         <span class="face">${c.face}</span>
         <span class="grow"><span class="chip">${c.lv}+</span><b class="ctitle">${c.icon} ${c.title[L()]}</b><span class="muted small">${c.role[L()]}</span><span class="muted small">⏱ ${t("mins10")}</span></span>
         <span class="go">›</span></button>`).join("")}
@@ -1406,7 +1539,7 @@ const SCREENS = {
       const lastThemI = C.log.map(x => x.who).lastIndexOf("them"), lastMe = C.log.filter(x => x.who === "me").slice(-1)[0];
       return topBar({back:"convPause", title:`🎥 ${esc(cv.who)}`}) + `<main class="vmain">
         <div class="stage"><span class="aibadge">🤖 ${esc(cv.who)} · ${t("aiPartner")}</span>
-          <div id="av" class="vav ${avClass()}">${avatarSVG(cv.id)}</div>
+          <div id="av" class="vav ${avClass()}">${avatarSVG(C.partner)}</div>
           <div class="pip">${C.cam ? `<video id="selfcam" autoplay playsinline muted></video>` : `<span>${S.profile ? S.profile.av : "🙂"}<br>${t("camOffLbl")}</span>`}</div>
         </div>
         ${lastThemI >= 0 ? `<div class="subs"><span>${esc(C.log[lastThemI].text)}</span><button class="mini" data-a="playLine" data-v="${lastThemI}" aria-label="🔊">🔊</button></div>` : ""}
@@ -1419,7 +1552,7 @@ const SCREENS = {
   },
   feedback(){
     const r = (S.talkReports || [])[S.lastReport || 0]; if (!r) return SCREENS.talk();
-    const cv = convoById(r.id);
+    const cv = convoById(r.id, r.partner);
     return topBar({back:"openTalk", title:t("fbTitle")}) + `<main>
       <div class="overall"><span>${cv.icon} ${cv.title[L()]}</span><span class="small">${t("convScore")}</span><span class="num">${r.score}%</span>${bar(r.score)}
         <span class="small">${t("answers",{n:r.turns})} · ${t("wordsN",{n:r.words})} · ${r.answered}/${r.asked} ✓</span></div>
@@ -1533,9 +1666,21 @@ const A = {
   goResults(){ go("results"); },
   goReview(){ go("review"); },
   openTalk(){ stopConvListen(); camOff(); try { speechSynthesis.cancel(); } catch(e){} C = null; sheet = null; go("talk"); checkHub().then(() => { if (S.screen === "talk") render(); }); },
-  chooseMode(v){ sheet = {q:t("modeQ"), buttons:`<button class="btn primary big" data-a="startConvo" data-v="${v}|video">🎥 ${t("modeVideo")}</button><button class="btn ghost big" data-a="startConvo" data-v="${v}|audio">🎧 ${t("modeAudio")}</button><p class="muted small">🔒 ${t("camNote")}</p><button class="linkbtn" data-a="closeSheet">${t("back")}</button>`}; render(); },
+  chooseMode(v){ const topical = v === "any" || v === "ai-free";
+    sheet = {q:t("modeQ"), buttons:`${topical ? `<label class="small" for="topicIn"><b>${t("topicQ")}</b></label><input id="topicIn" type="text" maxlength="40" autocomplete="off" placeholder="${t("topicPh")}" value="${esc(S.lastTopic || "")}">
+      <div class="chips">${TOPICS.map(x => `<button class="chipbtn" data-a="topicPick" data-v="${x[0]}">${x[1]} ${x[0]}</button>`).join("")}</div>` : ""}<button class="btn primary big" data-a="startConvo" data-v="${v}|video">🎥 ${t("modeVideo")}</button><button class="btn ghost big" data-a="startConvo" data-v="${v}|audio">🎧 ${t("modeAudio")}</button><p class="muted small">🔒 ${t("camNote")}</p><button class="linkbtn" data-a="closeSheet">${t("back")}</button>`}; render(); },
   camToggle(){ if (C.cam){ camOff(); render(); } else camOn(); },
-  startConvo(v){ const [id, mode] = String(v).split("|"); sheet = null; stopConvListen(); camOff(); startConvo(id, mode || "audio"); S.screen = "convo"; save(); render(); scrollChat(); },
+  topicPick(v){ const el = document.getElementById("topicIn"); if (el){ el.value = v; el.focus(); } },
+  setPartner(v){ S.partner = v === "m" ? "m" : "f"; save(); render(); },
+  startConvo(v){ const [id, mode] = String(v).split("|");
+    const tin = document.getElementById("topicIn"); let topic = "";
+    if (tin){
+      topic = tin.value.replace(/[^\p{L}\p{N} '&,.-]/gu, " ").replace(/\s+/g, " ").trim().slice(0, 40);
+      if (topic && (UNSAFE.test(topic) || PRIVATE.test(topic) || DISTRESS.test(topic))){ toast(t("topicBad")); return; }
+      if (!topic && id === "any"){ toast(t("topicNeed")); tin.focus(); return; }
+      S.lastTopic = topic;
+    }
+    sheet = null; stopConvListen(); camOff(); startConvo(id, mode || "audio", {topic}); S.screen = "convo"; save(); render(); scrollChat(); },
   resumeConvo(){ C = JSON.parse(JSON.stringify(S.convo)); C.listening = false; C.cam = false; AV = {talking:false, smile:false, laugh:false, nod:false}; S.screen = "convo"; save(); render(); scrollChat(); const last = C.log.filter(x => x.who === "them").slice(-1)[0]; if (C.ai){ C.thinking = false; C.ending = false; } const lastAny = C.log.slice(-1)[0]; if (C.ai && lastAny && lastAny.who === "me") aiReply(); else if (last) convSay(last.text); },
   convMic(){ if (C.listening){ try { convRec && convRec.stop(); } catch(e){} } else convListen(); },
   convType(){ C.mode = "typed"; render(); scrollChat(); const el = document.getElementById("cin"); if (el) el.focus(); },

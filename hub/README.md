@@ -43,9 +43,11 @@ To copy the setup to another camp without internet, copy Ollama's installer, the
 1. Join the room's Wi-Fi.
 2. Open the address on the poster in the phone's browser (Chrome works best). Phones can "Add to home screen".
 3. In **Talk**, the new **Open conversations** appear:
-   - ☀️ **Chat about anything** with Amani (all levels)
-   - 🥑 **At the market** with Mama Uwase (all levels)
-   - 🗣️ **Debate club** with Mr Habimana (B1 and above)
+   - ☀️ **Chat about anything**: the learner types or picks any topic and can change topic at any time (all levels)
+   - 🥑 **At the market** (all levels)
+   - 🗣️ **Debate club** (B1 and above)
+
+   Learners choose their partner on the Talk screen: **Keza** (a woman) or **Ganza** (a man).
 4. Choose 🎥 video or 🎧 audio, then speak or type. The partner answers what the learner really said, at the learner's level from the level check.
 5. Tap **End and get feedback** at any time. The Hub's AI teacher reads the learner's sentences and adds corrections, new words, praise and a tip to the phone's own feedback. Every AI correction must quote a sentence the learner really said, or it is thrown away.
 
