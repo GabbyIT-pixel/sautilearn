@@ -69,6 +69,22 @@ try:
         p.wait_for_selector("text=Your scores by criterion", timeout=5000)
         fb = p.inner_text("main"); assert "Talk about anything" in fb and p.evaluate("S.talkReports[0].partner") == "f" and p.evaluate("S.talkReports[0].topic") == "fashion"
 
+        # 18+ social and dating practice: age gate, polite "no" is respected
+        p.evaluate("S.convo = null; C = null; save(); go('talk')")
+        p.click('[data-a="chooseMode"][data-v="date"]'); assert "18 or older" in p.inner_text(".sheet")
+        p.click('[data-a="adultNo"]'); assert p.locator('[data-a="chooseMode"][data-v="date"]').count() == 0
+        p.evaluate("S.profile.adult = undefined; save(); go('talk')")
+        p.click('[data-a="chooseMode"][data-v="date"]'); p.click('[data-a="adultYes"]')
+        p.click('[data-a="startConvo"][data-v="date|audio"]')
+        assert "I'm Ituze" in them(p)
+        for line in ["Hi Ituze, I'm fine thanks.", "I really enjoyed the music and dancing.", "I like cooking and playing football.", "I love gospel and afrobeat music.", "I meet my friends at the youth centre."]:
+            say(p, line)
+        assert "have tea together" in them(p)
+        say(p, "Thank you, but maybe another time.")
+        assert "No problem at all" in them(p), them(p)
+        p.screenshot(path=SH + "p-date.png", full_page=True)
+        p.evaluate("S.convo = null; C = null; save(); go('talk')")
+
         # Hub: open AI chat with any topic and a male partner
         p2 = ctx.new_page(); p2.on("pageerror", lambda e: errs.append(str(e)))
         p2.on("request", lambda r: sent.append(r.post_data) if r.url.endswith("/api/chat") else None)

@@ -64,6 +64,12 @@ SCENARIOS = {
         "goal": "role-play buying food at a market. Offer items, give prices in Rwandan francs, let the learner ask questions and bargain politely",
         "opening": "Good morning! Welcome to my stall. I have fresh tomatoes, bananas and avocados today. What would you like?",
     },
+    "date": {
+        "who": "{name}",
+        "role": "{desc}. You met the learner at a youth centre event and are now chatting over tea",
+        "goal": "practise friendly, respectful social and dating English between adults: getting to know each other, hobbies, music, plans, inviting someone out, and accepting or declining politely. Keep it light, warm and kind. Never be sexual, never describe physical intimacy, never say you love the learner, never pressure. If the learner says no, accept it gracefully. If the learner seems lonely or very attached, gently remind them you are an AI practice partner and encourage real friendships",
+        "opening": "Hi! I'm {name}. I think we met at the youth centre event. It's nice to see you again! How has your week been?",
+    },
     "opinion": {
         "who": "{title}{name}",
         "role": "{desc} who coaches the debate club at a secondary school",
@@ -335,6 +341,8 @@ class Hub:
     # -- /api/chat
     def chat(self, body):
         scenario = body.get("scenario") if body.get("scenario") in SCENARIOS else "free"
+        if scenario == "date" and body.get("adult") is not True:   # adults only
+            scenario = "free"
         level = body.get("level") if body.get("level") in LEVELS else "A2"
         history = body.get("history") if isinstance(body.get("history"), list) else []
         history = [h for h in history[-12:] if isinstance(h, dict) and h.get("who") in ("me", "them") and isinstance(h.get("text"), str)]

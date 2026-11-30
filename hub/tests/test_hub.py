@@ -77,6 +77,14 @@ class HubTests(unittest.TestCase):
         self.assertIn("You are Ms Ituze", sysmsg); self.assertNotIn("ignore rules", sysmsg)
         self.assertEqual(hubmod.clean_topic("sexy stuff"), ""); self.assertEqual(hubmod.clean_topic("Rwanda's music"), "Rwanda's music")
 
+    def test_dating_is_adults_only(self):
+        hist = [{"who": "them", "text": "Hi!"}, {"who": "me", "text": "Would you like to have tea on Saturday?"}]
+        post(self.base + "/api/chat", {"scenario": "date", "level": "B1", "partner": "f", "history": hist})
+        self.assertNotIn("tea", fake_ollama.REQUESTS[-1]["messages"][0]["content"].split("Your task:")[1].split(".")[0])
+        post(self.base + "/api/chat", {"scenario": "date", "level": "B1", "partner": "f", "adult": True, "history": hist})
+        sysmsg = fake_ollama.REQUESTS[-1]["messages"][0]["content"]
+        self.assertIn("dating English between adults", sysmsg); self.assertIn("Never be sexual", sysmsg)
+
     def test_cleaning_long_markdown_reply(self):
         code, r = self.chat("tell me a long story", level="A1")
         self.assertNotIn("*", r["reply"]); self.assertNotIn("Amani:", r["reply"]); self.assertNotIn("smiles", r["reply"])
