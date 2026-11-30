@@ -43,7 +43,7 @@ try:
         # switch to Rugwiro
         p.click('.partner[data-v="m"]')
         assert "on" in p.get_attribute('.partner[data-v="m"]', "class") and p.evaluate("S.partner") == "m"
-        assert "👨🏾" in p.inner_text(".convcard >> nth=0") and "Rugwiro wants" in p.inner_text(".convcard >> nth=0")
+        assert p.evaluate("document.querySelector('.convcard .fimg').src === PARTNER_PHOTO.m") and "Rugwiro wants" in p.inner_text(".convcard >> nth=0")
         p.click('[data-a="chooseMode"][data-v="interview"]'); p.click('[data-a="startConvo"][data-v="interview|video"]')
         assert p.evaluate("document.querySelector('#av img.pphoto').src === PARTNER_PHOTO.m") and "Mr Rugwiro" in p.inner_text("main")
         p.wait_for_timeout(400); p.screenshot(path=SH + "p-ganza.png")
