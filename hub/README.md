@@ -47,7 +47,7 @@ To copy the setup to another camp without internet, copy Ollama's installer, the
    - 🥑 **At the market** (all levels)
    - 🗣️ **Debate club** (B1 and above)
 
-   Learners choose their partner on the Talk screen: **Ituze** (a woman) or **Rugwiro** (a man).
+   Learners choose their partner on the Talk screen: **Talia** (a woman) or **Rowan** (a man).
 4. Choose 🎥 video or 🎧 audio, then speak or type. The partner answers what the learner really said, at the learner's level from the level check.
 5. Tap **End and get feedback** at any time. The Hub's AI teacher reads the learner's sentences and adds corrections, new words, praise and a tip to the phone's own feedback. Every AI correction must quote a sentence the learner really said, or it is thrown away.
 
