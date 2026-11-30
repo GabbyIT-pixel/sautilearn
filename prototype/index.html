@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0F766E">
+<title>SautiLearn prototype</title>
+<style>
+:root{
+  --brand:#0F766E; --brand-d:#0B5D57; --brand-l:#E3F2EF;
+  --sun:#F59E0B; --sun-l:#FEF3C7;
+  --ink:#1F2937; --muted:#5B6472; --bg:#FFFBF5; --card:#FFFFFF; --line:#E7E1D8;
+  --good:#15803D; --good-l:#DCFCE7; --almost:#B45309; --almost-l:#FFEDD5;
+}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans",sans-serif;background:#EDE7DE;color:var(--ink);font-size:18px;line-height:1.45;-webkit-tap-highlight-color:transparent}
+.phone{max-width:440px;min-height:100vh;margin:0 auto;background:var(--bg);display:flex;flex-direction:column;position:relative}
+@media(min-width:520px){body{padding:24px 0}.phone{min-height:calc(100vh - 48px);border-radius:28px;box-shadow:0 10px 40px rgba(0,0,0,.12);overflow:hidden}}
+.top{display:flex;align-items:center;gap:8px;padding:10px 12px;min-height:68px}
+.top .title{font-size:17px;font-weight:700;flex:1;text-align:center}
+.iconbtn{min-width:48px;height:48px;border-radius:14px;border:0;background:transparent;font-size:24px;display:grid;place-items:center;cursor:pointer;color:var(--ink);padding:0 8px}
+.lang{font-size:14px;font-weight:700;border:1.5px solid var(--line);background:#fff}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+main{flex:1;padding:4px 20px 20px;display:flex;flex-direction:column;gap:16px}
+.foot{padding:12px 20px 22px;display:flex;flex-direction:column;gap:10px}
+h2{font-size:26px;line-height:1.2;margin:4px 0 0}
+p{margin:0}
+.muted{color:var(--muted)}
+.small{font-size:15px}
+.btn{min-height:58px;border-radius:16px;border:0;font-size:18px;font-weight:700;padding:0 20px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px;width:100%;font-family:inherit}
+.primary{background:var(--brand);color:#fff}
+.primary:active{background:var(--brand-d)}
+.ghost{background:#fff;color:var(--ink);border:1.5px solid var(--line)}
+.sunbtn{background:var(--sun);color:#1F2937}
+.big{min-height:84px;font-size:23px;border-radius:22px}
+.btn[disabled]{opacity:.4;cursor:default}
+.card{background:var(--card);border:1.5px solid var(--line);border-radius:20px;padding:16px}
+.hero{display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px;padding:28px 0 8px}
+.logo{width:96px;height:96px;border-radius:28px;background:var(--brand);display:grid;place-items:center;font-size:52px;color:#fff;box-shadow:0 6px 18px rgba(15,118,110,.3)}
+.brandname{font-size:32px;font-weight:800;letter-spacing:-.5px}
+.note{font-size:14px;color:var(--muted);background:var(--sun-l);border-radius:12px;padding:8px 12px;text-align:center}
+input[type=text],textarea{width:100%;font-size:20px;padding:14px 16px;border-radius:14px;border:1.5px solid var(--line);background:#fff;font-family:inherit;color:var(--ink)}
+textarea{min-height:120px;resize:vertical}
+.avatars{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.av{height:72px;font-size:38px;border-radius:18px;border:2px solid var(--line);background:#fff;cursor:pointer}
+.av.on{border-color:var(--brand);background:var(--brand-l);box-shadow:0 0 0 2px var(--brand) inset}
+.instr{display:flex;align-items:center;gap:10px;font-weight:600}
+.instr span{flex:1}
+.say{width:48px;height:48px;border-radius:50%;border:0;background:var(--brand-l);font-size:22px;cursor:pointer;flex:none}
+.chip{display:inline-flex;align-items:center;gap:6px;background:var(--brand-l);color:var(--brand-d);font-weight:700;font-size:15px;border-radius:999px;padding:6px 12px;align-self:flex-start}
+.bar{height:10px;background:var(--line);border-radius:999px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--brand);border-radius:999px}
+.play{min-height:96px;font-size:22px;border-radius:22px;background:var(--brand-l);color:var(--brand-d);border:2px solid var(--brand)}
+.passage{font-size:19px;background:#fff;border-left:5px solid var(--sun);border-radius:12px;padding:14px 16px}
+.q{font-size:20px;font-weight:700}
+.opts{display:flex;flex-direction:column;gap:10px}
+.opt{min-height:62px;border-radius:16px;border:2px solid var(--line);background:#fff;font-size:20px;text-align:left;padding:10px 16px;cursor:pointer;font-family:inherit;color:var(--ink)}
+.opt.on{border-color:var(--brand);background:var(--brand-l)}
+.opts.emoji{flex-direction:row}
+.opts.emoji .opt{flex:1;font-size:44px;text-align:center;min-height:96px}
+.words{display:flex;flex-wrap:wrap;gap:10px;min-height:62px}
+.word{min-height:52px;padding:0 18px;border-radius:14px;border:2px solid var(--line);background:#fff;font-size:20px;cursor:pointer;font-family:inherit}
+.answerline{border-bottom:2px dashed var(--line);padding-bottom:10px}
+.rec{width:112px;height:112px;border-radius:50%;border:0;font-size:46px;cursor:pointer;background:var(--sun);align-self:center;box-shadow:0 6px 18px rgba(245,158,11,.35)}
+.rec.live{background:#EF7F1A;animation:pulse 1s infinite}
+@keyframes pulse{50%{transform:scale(1.06)}}
+.center{text-align:center}
+.fb{position:sticky;bottom:0;padding:16px 20px 22px;display:flex;flex-direction:column;gap:12px;border-top:3px solid}
+.fb.good{background:var(--good-l);border-color:var(--good)}
+.fb.almost{background:var(--almost-l);border-color:var(--almost)}
+.fb .msg{font-size:21px;font-weight:800}
+.fb.good .msg{color:var(--good)}
+.fb.almost .msg{color:var(--almost)}
+.skills{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.skill{background:#fff;border:1.5px solid var(--line);border-radius:18px;padding:14px;display:flex;flex-direction:column;gap:6px;text-align:left;font-family:inherit;color:var(--ink);font-size:16px;cursor:pointer}
+.skill .ico{font-size:28px}
+.skill .lv{font-size:20px;font-weight:800}
+.overall{background:var(--brand);color:#fff;border-radius:22px;padding:18px;display:flex;flex-direction:column;gap:8px}
+.overall .num{font-size:40px;font-weight:800;line-height:1.1}
+.overall .bar{background:rgba(255,255,255,.3)}
+.overall .bar i{background:var(--sun)}
+.bands{display:grid;grid-template-columns:repeat(6,1fr);gap:3px;font-size:12px;text-align:center}
+.bands div{background:var(--brand-l);border-radius:6px;padding:4px 0;color:var(--brand-d);font-weight:700}
+.bands div.on{background:var(--sun);color:#1F2937}
+.nav{display:grid;grid-template-columns:repeat(3,1fr);border-top:1.5px solid var(--line);background:#fff;position:sticky;bottom:0}
+.nav button{min-height:66px;border:0;background:transparent;font-size:13px;font-weight:700;color:var(--muted);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer;font-family:inherit}
+.nav button b{font-size:24px}
+.nav button.on{color:var(--brand)}
+.row{display:flex;align-items:center;gap:12px}
+.row .grow{flex:1}
+.sheet{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center;z-index:10}
+.sheet .in{background:var(--bg);width:100%;max-width:440px;border-radius:24px 24px 0 0;padding:22px 20px 26px;display:flex;flex-direction:column;gap:12px}
+#toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:#1F2937;color:#fff;padding:12px 18px;border-radius:14px;font-size:15px;max-width:90%;text-align:center;opacity:0;pointer-events:none;transition:opacity .2s;z-index:20}
+#toast.show{opacity:1}
+.confetti{font-size:72px;text-align:center}
+</style>
+</head>
+<body>
+<div class="phone" id="app" aria-live="polite"></div>
+<div id="toast" role="status"></div>
+<script>
+/* SautiLearn clickable prototype (Phase 0).
+   One offline page. Kinyarwanda text needs review by a native speaker. */
+
+// ---------- Text (English / Kinyarwanda) ----------
+const TX = {
+  tag:["Find your voice in English","Ijwi ryawe mu Cyongereza"],
+  proto:["Trial version for testing, not the final app","Iyi ni verisiyo y'igerageza, si porogaramu ya nyuma"],
+  chooseLang:["Choose your language","Hitamo ururimi"],
+  yourName:["What is your name?","Witwa nde?"],
+  namePh:["Your name","Izina ryawe"],
+  pickPic:["Choose a picture","Hitamo ishusho"],
+  cont:["Continue","Komeza"],
+  back:["Back","Subira inyuma"],
+  checkFirst:["Do you want to check your English level first?","Urashaka kubanza kumenya urwego rwawe mu Cyongereza?"],
+  checkWhy:["A short test finds your level in each skill, so you start in the right place.","Ikizamini gito kigaragaza urwego rwawe muri buri bumenyi, kugira ngo utangirire aho bikwiye."],
+  yesTest:["Yes, check my level","Yego, reba urwego rwanjye"],
+  noA1:["No, start from A1","Oya, tangirira kuri A1"],
+  later:["You can take the test later, at any time.","Ushobora gukora ikizamini nyuma, igihe icyo ari cyo cyose."],
+  testIntro:["Level check","Isuzuma ry'urwego"],
+  parts:["4 parts: listening, reading, writing and speaking.","Ibice 4: kumva, gusoma, kwandika no kuvuga."],
+  noFail:["There is no pass or fail. Just do your best.","Nta gutsinda cyangwa gutsindwa. Kora uko ushoboye."],
+  quiet:["Find a quiet place for the speaking part.","Shaka ahantu hatuje ku gice cyo kuvuga."],
+  start:["Start","Tangira"],
+  listen:["Listening","Kumva"], read:["Reading","Gusoma"], write:["Writing","Kwandika"], speak:["Speaking","Kuvuga"],
+  i_listen:["Listen and choose the answer.","Umva, hanyuma uhitemo igisubizo."],
+  i_read:["Read and choose the answer.","Soma, hanyuma uhitemo igisubizo."],
+  i_write:["Type your answer in English.","Andika igisubizo cyawe mu Cyongereza."],
+  i_speak:["Listen, then say the sentence.","Umva, hanyuma uvuge interuro."],
+  play:["Play","Umva"],
+  playAgain:["Play again","Ongera wumve"],
+  next:["Next","Komeza"],
+  check:["Check","Reba"],
+  typeHere:["Type here","Andika hano"],
+  record:["Tap and speak","Kanda uvuge"],
+  stop:["Tap to stop","Kanda uhagarike"],
+  hearMe:["Listen to yourself","Iyumve"],
+  didAll:["Did you say every word?","Wavuze amagambo yose?"],
+  sYes:["Yes, every word","Yego, yose"],
+  sSome:["Some words","Amwe muri yo"],
+  sNo:["I could not","Sinabishoboye"],
+  autoNote:["In the real app, the phone checks your speaking automatically.","Muri porogaramu ya nyuma, telefone izasuzuma ubwayo uko uvuga."],
+  micNo:["The microphone is not available here. In the real app, you will record your voice.","Mikoro ntiboneka hano. Muri porogaramu ya nyuma, uzafata ijwi ryawe."],
+  noAudio:["Sound is not available on this device.","Ijwi ntiriboneka kuri iki gikoresho."],
+  results:["Your results","Ibisubizo byawe"],
+  overall:["Your English","Icyongereza cyawe"],
+  plan:["Your plan","Gahunda yawe"],
+  planTxt:["Your strongest skill is {best}. Practise {weak} the most. You will start at {lvl}, with extra {weak} practice in your lessons.","Ubumenyi ufitemo imbaraga ni {best}. Itoze cyane {weak}. Uzatangirira kuri {lvl}, kandi amasomo yawe azaguha imyitozo y'inyongera muri {weak}."],
+  startLearn:["Start learning","Tangira kwiga"],
+  hello:["Hello, {name}!","Muraho, {name}!"],
+  today:["Today's lesson","Isomo ry'uyu munsi"],
+  lessonName:["Unit 1 · Greetings","Igice cya 1 · Kuramukanya"],
+  mins:["About 10 minutes","Iminota nka 10"],
+  home:["Home","Ahabanza"], learn:["Learn","Iga"], progress:["Progress","Aho ugeze"],
+  good:["Great job!","Ni byiza cyane!"],
+  almost:["Almost! Try again.","Hafi! Ongera ugerageze."],
+  answerIs:["The answer is:","Igisubizo ni:"],
+  tryAgain:["Try again","Ongera ugerageze"],
+  order:["Tap the words in the right order.","Kanda amagambo uko akurikirana."],
+  gap:["Choose the missing word.","Hitamo ijambo ribura."],
+  meaning:["What does this mean in English?","Bisobanura iki mu Cyongereza?"],
+  sayIt:["Listen, then say it with your own name.","Umva, hanyuma ubivuge ukoresheje izina ryawe."],
+  done:["Lesson complete!","Warangije isomo!"],
+  doneTxt:["Your score went up. Come back tomorrow for the next lesson.","Amanota yawe yazamutse. Garuka ejo ku isomo rikurikira."],
+  levelCheck:["Take a level check","Kora isuzuma ry'urwego"],
+  newLearner:["New learner on this phone","Undi munyeshuri kuri iyi telefone"],
+  bandsNote:["Each level has its own band out of 100%.","Buri rwego rufite igice cyarwo kuri 100%."],
+  rwAudio:["In the real app, a Kinyarwanda speaker will read this aloud.","Muri porogaramu ya nyuma, umuntu uvuga Ikinyarwanda azabisoma mu ijwi."],
+  leaveQ:["Leave the test? Your answers will not be saved.","Urava mu kizamini? Ibisubizo byawe ntibizabikwa."],
+  stay:["Stay","Guma"], leave:["Leave","Sohoka"],
+  newQ:["Start again for a new learner? This learner's progress on this phone will be removed.","Gutangira bundi bushya ku wundi munyeshuri? Aho uyu munyeshuri ageze kuri iyi telefone bizasibwa."],
+  yes:["Yes","Yego"], no:["No","Oya"],
+  of:["{a} of {b}","{a} kuri {b}"],
+  notTested:["Not tested yet","Ntirarageragezwa"]
+};
+const SK = ["listen","read","write","speak"];
+const SKI = {listen:"🎧",read:"📖",write:"✍️",speak:"🗣️"};
+const BANDS = [["A1",0,16],["A2",17,33],["B1",34,50],["B2",51,67],["C1",68,84],["C2",85,100]];
+const AVATARS = ["🦁","🐘","🦒","🌻","⭐","🌍","📚","⚽"];
+
+// ---------- Saved state ----------
+const KEY = "sautilearn-prototype-v1";
+function load(){ try { return JSON.parse(localStorage.getItem(KEY)); } catch(e){ return null; } }
+function save(){ try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e){} }
+let S = load() || {lang:null, profile:null, results:null, lessons:0, screen:"lang"};
+if (["test","testIntro","lesson","done"].includes(S.screen)) S.screen = S.profile ? "home" : "lang";
+
+// ---------- Helpers ----------
+const L = () => (S.lang === "rw" ? 1 : 0);
+function t(k, vars){ const e = TX[k]; let s = e ? e[L()] : k; if (vars) for (const v in vars) s = s.split("{"+v+"}").join(vars[v]); return s; }
+function esc(s){ return String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+function levelOf(p){ for (const b of BANDS) if (p <= b[2]) return b[0]; return "C2"; }
+function scores(){ return S.results || {listen:0,read:0,write:0,speak:0}; }
+function overall(){ const r = scores(); return Math.round(SK.reduce((a,k)=>a+r[k],0)/4); }
+function go(screen){ S.screen = screen; save(); render(); window.scrollTo(0,0); }
+let toastTimer;
+function toast(msg){ const el = document.getElementById("toast"); el.textContent = msg; el.classList.add("show"); clearTimeout(toastTimer); toastTimer = setTimeout(()=>el.classList.remove("show"), 3200); }
+function speak(text){
+  try {
+    if (!("speechSynthesis" in window)) { toast(t("noAudio")); return; }
+    const u = new SpeechSynthesisUtterance(text); u.lang = "en-GB"; u.rate = 0.85;
+    speechSynthesis.cancel(); speechSynthesis.speak(u);
+  } catch(e){ toast(t("noAudio")); }
+}
+function sayInstr(key){ if (S.lang === "rw") toast(t("rwAudio")); else speak(t(key)); }
+function shuffle(a){ const b = a.slice(); for (let i=b.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [b[i],b[j]]=[b[j],b[i]]; } return b; }
+
+// ---------- Recorder ----------
+const Rec = { mr:null, chunks:[], url:null, live:false, failed:false,
+  async start(onStop){
+    try {
+      const st = await navigator.mediaDevices.getUserMedia({audio:true});
+      this.chunks = []; this.mr = new MediaRecorder(st);
+      this.mr.ondataavailable = e => this.chunks.push(e.data);
+      this.mr.onstop = () => { st.getTracks().forEach(x=>x.stop()); if (this.url) URL.revokeObjectURL(this.url); this.url = URL.createObjectURL(new Blob(this.chunks)); this.live = false; onStop(); };
+      this.mr.start(); this.live = true; return true;
+    } catch(e){ this.live = false; this.failed = true; return false; }
+  },
+  stop(){ if (this.mr && this.mr.state !== "inactive") this.mr.stop(); },
+  play(){ if (this.url) new Audio(this.url).play().catch(()=>{}); },
+  reset(){ this.stop(); this.live = false; this.failed = false; if (this.url) URL.revokeObjectURL(this.url); this.url = null; }
+};
+
+// ---------- Placement test (adaptive: 2 questions per skill) ----------
+const PQ = {
+  listen:{
+    a:{kind:"choice",audio:"I have two brothers.",q:"How many brothers does the speaker have?",opts:["One","Two","Three"],ans:1},
+    easy:{kind:"choice",audio:"Hello.",q:"What did you hear?",opts:["Hotel","Yellow","Hello"],ans:2},
+    hard:{kind:"choice",audio:"The clinic opens at eight, but on Saturday it opens later, at ten.",q:"When does the clinic open on Saturday?",opts:["At eight","At ten","It is closed"],ans:1}},
+  read:{
+    a:{kind:"choice",text:"Amani is a student. She is nineteen years old.",q:"How old is Amani?",opts:["9","19","90"],ans:1},
+    easy:{kind:"choice",text:"This is a book.",q:"Which picture is it?",opts:["📖","🍎","🚗"],ans:0,emoji:true},
+    hard:{kind:"choice",text:"The scholarship is open to students who have finished secondary school. Applications must arrive before 15 March. Late applications will not be accepted.",q:"What happens to an application that arrives on 20 March?",opts:["It is accepted","It is not accepted","It is sent back for changes"],ans:1}},
+  write:{
+    a:{kind:"type",q:"Complete the sentence:  My ____ is Amani.",check:s=>/^name\.?$/i.test(s.trim())},
+    easy:{kind:"type",q:"Type this word:  water 💧",check:s=>/^water\.?$/i.test(s.trim())},
+    hard:{kind:"type",multi:true,q:"Write two sentences: where you live, and what you want to study.",check:s=>{const w=s.trim().split(/\s+/).filter(Boolean).length; return /\blive\b/i.test(s) && /\b(study|learn)\b/i.test(s) && w>=8;}}},
+  speak:{
+    a:{kind:"speak",say:"Good morning."},
+    easy:{kind:"speak",say:"Hi."},
+    hard:{kind:"speak",say:"I would like to study nursing because I want to help people."}}
+};
+// Score per skill from the two answers (0-100%, bands: A1 0-16, A2 17-33, B1 34-50 ...)
+function skillScore(first, second){ if (!first) return second ? 12 : 6; return second ? 42 : 25; }
+
+let T = null; // test state
+function newTest(){ T = {i:0, step:0, first:false, cur:PQ.listen.a, sel:null, typed:"", self:null, res:{}}; Rec.reset(); }
+function answeredOK(q, st){
+  if (q.kind === "choice") return st.sel === q.ans;
+  if (q.kind === "type") return q.check(st.typed);
+  return st.self === "yes";
+}
+function canGo(q, st){
+  if (q.kind === "choice") return st.sel !== null;
+  if (q.kind === "type") return st.typed.trim().length > 0;
+  return st.self !== null;
+}
+function testNext(){
+  const ok = answeredOK(T.cur, T); const skill = SK[T.i];
+  if (T.step === 0){ T.first = ok; T.step = 1; T.cur = ok ? PQ[skill].hard : PQ[skill].easy; }
+  else {
+    T.res[skill] = skillScore(T.first, ok); T.i++; T.step = 0;
+    if (T.i >= SK.length){ S.results = T.res; T = null; go("results"); return; }
+    T.cur = PQ[SK[T.i]].a;
+  }
+  T.sel = null; T.typed = ""; T.self = null; Rec.reset(); render(); window.scrollTo(0,0);
+}
+
+// ---------- Lesson: A1 Unit 1, Greetings ----------
+const LESSON = [
+  {kind:"choice",instr:"i_listen",audio:"Good morning.",opts:["☀️ Good morning","🌙 Good night","🙏 Thank you"],ans:0},
+  {kind:"choice",instr:"meaning",text:"Murakoze",opts:["Hello","Thank you","Sorry"],ans:1},
+  {kind:"order",instr:"order",words:["name","My","Amani.","is"],target:"My name is Amani."},
+  {kind:"choice",instr:"gap",text:"Nice to ____ you.",opts:["meet","eat","sit"],ans:0},
+  {kind:"speak",instr:"sayIt",say:"Hello, my name is {name}."}
+];
+let Ls = null; // lesson state
+function newLesson(){ Ls = {i:0, tries:0, sel:null, picked:[], pool:null, self:null, fb:null}; Rec.reset(); prepAct(); }
+function prepAct(){ const a = LESSON[Ls.i]; Ls.sel = null; Ls.picked = []; Ls.self = null; Ls.fb = null; Ls.tries = 0; Ls.pool = a.kind === "order" ? shuffle(a.words.map((w,i)=>i)) : null; Rec.reset(); }
+function lessonCheck(){
+  const a = LESSON[Ls.i]; let ok;
+  if (a.kind === "choice") ok = Ls.sel === a.ans;
+  else if (a.kind === "order") ok = Ls.picked.map(i=>a.words[i]).join(" ") === a.target;
+  else ok = Ls.self === "yes" || Ls.self === "some";
+  if (ok) Ls.fb = "good"; else { Ls.tries++; Ls.fb = Ls.tries >= 2 ? "reveal" : "almost"; }
+  render();
+}
+function lessonAnswerText(a){
+  if (a.kind === "choice") return a.opts[a.ans];
+  if (a.kind === "order") return a.target;
+  return a.say.replace("{name}", S.profile ? S.profile.name : "Amani");
+}
+function lessonNext(){
+  Ls.i++;
+  if (Ls.i >= LESSON.length){
+    const r = Object.assign({listen:0,read:0,write:0,speak:0}, S.results || {});
+    SK.forEach(k => r[k] = Math.min(100, r[k] + 2));
+    S.results = r; S.lessons = (S.lessons||0) + 1; Ls = null; go("done"); return;
+  }
+  prepAct(); render(); window.scrollTo(0,0);
+}
+
+// ---------- Pieces ----------
+function topBar(opts){
+  opts = opts || {};
+  return `<div class="top">
+    ${opts.back ? `<button class="iconbtn" data-a="${opts.back}" aria-label="${t("back")}">←</button>` : `<span style="width:48px"></span>`}
+    <div class="title">${opts.title || ""}</div>
+    <button class="iconbtn lang" data-a="toggleLang" aria-label="Language">${S.lang === "rw" ? "EN" : "RW"}</button>
+  </div>`;
+}
+function instr(key){ return `<div class="instr"><span>${t(key)}</span><button class="say" data-a="sayInstr" data-v="${key}" aria-label="🔊">🔊</button></div>`; }
+function bar(p){ return `<div class="bar"><i style="width:${Math.max(2,p)}%"></i></div>`; }
+function bandsRow(p){ const lv = levelOf(p); return `<div class="bands">${BANDS.map(b=>`<div class="${b[0]===lv?"on":""}">${b[0]}<br>${b[1]}-${b[2]}</div>`).join("")}</div>`; }
+function skillCards(){
+  const r = scores();
+  return `<div class="skills">${SK.map(k=>`<button class="skill" data-a="goProgress">
+    <span class="ico">${SKI[k]}</span><span>${t(k)}</span>
+    <span class="lv">${levelOf(r[k])} · ${r[k]}%</span>${bar(r[k])}</button>`).join("")}</div>`;
+}
+function nav(on){
+  const it = [["home","🏠","goHome"],["learn","📘","startLesson"],["progress","📈","goProgress"]];
+  return `<nav class="nav">${it.map(x=>`<button class="${on===x[0]?"on":""}" data-a="${x[2]}"><b>${x[1]}</b>${t(x[0])}</button>`).join("")}</nav>`;
+}
+function speakUI(sentence, self){
+  const micOK = !!(navigator.mediaDevices && window.MediaRecorder) && !Rec.failed;
+  return `
+    <button class="btn play" data-a="play" data-v="${esc(sentence)}">🔊 ${t("play")}</button>
+    <div class="passage center">${esc(sentence)}</div>
+    ${micOK ? `<button class="rec ${Rec.live?"live":""}" data-a="rec" aria-label="${t("record")}">${Rec.live?"⏹":"🎙️"}</button>
+      <p class="center muted small">${Rec.live ? t("stop") : t("record")}</p>
+      ${Rec.url ? `<button class="btn ghost" data-a="hearMe">▶ ${t("hearMe")}</button>` : ""}`
+    : `<p class="note">${t("micNo")}</p>`}
+    ${(Rec.url || !micOK) ? `<p class="q">${t("didAll")}</p>
+      <div class="opts">${[["yes","sYes"],["some","sSome"],["no","sNo"]].map(o=>`<button class="opt ${self===o[0]?"on":""}" data-a="self" data-v="${o[0]}">${t(o[1])}</button>`).join("")}</div>` : ""}
+    <p class="note">${t("autoNote")}</p>`;
+}
+
+// ---------- Screens ----------
+const SCREENS = {
+  lang(){
+    return `<main><div class="hero"><div class="logo">🗣️</div><div class="brandname">SautiLearn</div>
+      <p class="muted">Find your voice in English<br>Ijwi ryawe mu Cyongereza</p></div>
+      <p class="q center">Hitamo ururimi · Choose your language</p>
+      <button class="btn primary big" data-a="setLang" data-v="rw">🇷🇼 Ikinyarwanda</button>
+      <button class="btn ghost big" data-a="setLang" data-v="en">🇬🇧 English</button>
+      <p class="note">Trial version · Verisiyo y'igerageza</p></main>`;
+  },
+  profile(){
+    const p = S.draft || {name:"", av:null};
+    return topBar({back:"goLang"}) + `<main>
+      <h2>${t("yourName")}</h2>
+      <input type="text" id="name" maxlength="20" placeholder="${t("namePh")}" value="${esc(p.name)}" autocomplete="off">
+      <p class="q">${t("pickPic")}</p>
+      <div class="avatars">${AVATARS.map(a=>`<button class="av ${p.av===a?"on":""}" data-a="pickAv" data-v="${a}" aria-label="${a}">${a}</button>`).join("")}</div>
+      </main><div class="foot"><button class="btn primary" data-a="saveProfile" ${p.name.trim() && p.av ? "" : "disabled"}>${t("cont")} →</button></div>`;
+  },
+  choice(){
+    return topBar({back:"goProfile"}) + `<main>
+      <div class="hero"><div class="logo" style="background:var(--sun)">🎯</div></div>
+      <h2 class="center">${t("checkFirst")}</h2>
+      <p class="muted center">${t("checkWhy")}</p></main>
+      <div class="foot">
+        <button class="btn primary big" data-a="testIntro">✅ ${t("yesTest")}</button>
+        <button class="btn ghost" data-a="skipTest">${t("noA1")}</button>
+        <p class="muted small center">${t("later")}</p></div>`;
+  },
+  testIntro(){
+    return topBar({back:"goChoice", title:t("testIntro")}) + `<main>
+      <div class="hero"><div class="logo">📝</div></div>
+      <div class="card"><div class="opts">
+        ${SK.map(k=>`<div class="row"><span style="font-size:28px">${SKI[k]}</span><b class="grow">${t(k)}</b></div>`).join("")}
+      </div></div>
+      <p>${t("parts")}</p><p><b>${t("noFail")}</b></p><p class="note">🤫 ${t("quiet")}</p></main>
+      <div class="foot"><button class="btn primary big" data-a="startTest">${t("start")} →</button></div>`;
+  },
+  test(){
+    const q = T.cur, skill = SK[T.i], n = T.i*2 + T.step + 1;
+    let body = "";
+    if (q.kind === "choice"){
+      body += q.audio ? `<button class="btn play" data-a="play" data-v="${esc(q.audio)}">🔊 ${t("play")}</button>` : "";
+      body += q.text ? `<div class="passage">${esc(q.text)}</div>` : "";
+      body += `<p class="q">${esc(q.q)}</p><div class="opts ${q.emoji?"emoji":""}">${q.opts.map((o,i)=>`<button class="opt ${T.sel===i?"on":""}" data-a="tsel" data-v="${i}">${esc(o)}</button>`).join("")}</div>`;
+    } else if (q.kind === "type"){
+      body += `<p class="q">${esc(q.q)}</p>` + (q.multi
+        ? `<textarea id="typed" placeholder="${t("typeHere")}">${esc(T.typed)}</textarea>`
+        : `<input type="text" id="typed" placeholder="${t("typeHere")}" value="${esc(T.typed)}" autocomplete="off" autocapitalize="off">`);
+    } else body += speakUI(q.say, T.self);
+    return topBar({back:"askLeave", title:t("of",{a:n,b:8})}) + `<main>
+      ${bar(n/8*100)}
+      <span class="chip">${SKI[skill]} ${t(skill)}</span>
+      ${instr("i_"+skill)}${body}</main>
+      <div class="foot"><button class="btn primary" data-a="testNext" ${canGo(q,T)?"":"disabled"}>${t("next")} →</button></div>`;
+  },
+  results(){
+    const r = scores(), o = overall();
+    const sorted = SK.slice().sort((a,b)=>r[a]-r[b]);
+    const weak = sorted[0], best = sorted[sorted.length-1];
+    const lw = s => S.lang === "rw" ? t(s).toLowerCase() : t(s).toLowerCase();
+    return topBar({title:t("results")}) + `<main>
+      <div class="overall"><span>${t("overall")}</span>
+        <span class="num">${levelOf(o)} · ${o}%</span>${bar(o)}</div>
+      ${bandsRow(o)}<p class="muted small">${t("bandsNote")}</p>
+      ${skillCards()}
+      <div class="card"><p class="q">🧭 ${t("plan")}</p>
+        <p>${t("planTxt",{best:lw(best),weak:lw(weak),lvl:levelOf(o)})}</p></div></main>
+      <div class="foot"><button class="btn primary big" data-a="goHome">${t("startLearn")} →</button></div>`;
+  },
+  home(){
+    const o = overall(), p = S.profile;
+    return topBar({title:`${p.av} ${esc(p.name)}`}) + `<main>
+      <h2>${t("hello",{name:esc(p.name)})}</h2>
+      <div class="overall"><span>${t("overall")}</span><span class="num">${levelOf(o)} · ${o}%</span>${bar(o)}</div>
+      <div class="card"><p class="muted small">${t("today")}</p><p class="q">${t("lessonName")}</p><p class="muted small">⏱ ${t("mins")}</p></div>
+      <button class="btn sunbtn big" data-a="startLesson">▶ ${t("cont")}</button>
+      ${skillCards()}</main>${nav("home")}`;
+  },
+  lesson(){
+    const a = LESSON[Ls.i];
+    let body = "";
+    if (a.kind === "choice"){
+      body += a.audio ? `<button class="btn play" data-a="play" data-v="${esc(a.audio)}">🔊 ${t("play")}</button>` : "";
+      body += a.text ? `<div class="passage center" style="font-size:24px;font-weight:700">${esc(a.text)}</div>` : "";
+      body += `<div class="opts">${a.opts.map((o,i)=>`<button class="opt ${Ls.sel===i?"on":""}" data-a="lsel" data-v="${i}" ${Ls.fb?"disabled":""}>${esc(o)}</button>`).join("")}</div>`;
+    } else if (a.kind === "order"){
+      body += `<div class="words answerline">${Ls.picked.map((wi,pos)=>`<button class="word" data-a="unpick" data-v="${pos}" ${Ls.fb?"disabled":""}>${esc(a.words[wi])}</button>`).join("")}</div>
+        <div class="words">${Ls.pool.filter(wi=>!Ls.picked.includes(wi)).map(wi=>`<button class="word" data-a="pick" data-v="${wi}" ${Ls.fb?"disabled":""}>${esc(a.words[wi])}</button>`).join("")}</div>`;
+    } else body += speakUI(a.say.replace("{name}", S.profile.name), Ls.self);
+    const ready = a.kind === "choice" ? Ls.sel !== null : a.kind === "order" ? Ls.picked.length === a.words.length : Ls.self !== null;
+    let foot;
+    if (!Ls.fb) foot = `<div class="foot"><button class="btn primary" data-a="lcheck" ${ready?"":"disabled"}>${t("check")}</button></div>`;
+    else if (Ls.fb === "good") foot = `<div class="fb good"><span class="msg">🎉 ${t("good")}</span><button class="btn primary" data-a="lnext">${t("cont")} →</button></div>`;
+    else if (Ls.fb === "almost") foot = `<div class="fb almost"><span class="msg">💪 ${t("almost")}</span><button class="btn sunbtn" data-a="lretry">${t("tryAgain")}</button></div>`;
+    else foot = `<div class="fb almost"><span class="msg">💡 ${t("answerIs")}</span><p class="q">${esc(lessonAnswerText(a))}</p><button class="btn primary" data-a="lnext">${t("cont")} →</button></div>`;
+    return topBar({back:"goHome", title:t("of",{a:Ls.i+1,b:LESSON.length})}) + `<main>${bar((Ls.i)/LESSON.length*100)}${instr(a.instr)}${body}</main>${foot}`;
+  },
+  done(){
+    const o = overall();
+    return topBar({}) + `<main><div class="confetti">🎉</div><h2 class="center">${t("done")}</h2>
+      <p class="center muted">${t("doneTxt")}</p>
+      <div class="overall"><span>${t("overall")}</span><span class="num">${levelOf(o)} · ${o}%</span>${bar(o)}</div>
+      ${skillCards()}</main><div class="foot"><button class="btn primary big" data-a="goHome">${t("cont")} →</button></div>`;
+  },
+  progress(){
+    const o = overall();
+    return topBar({title:t("progress")}) + `<main>
+      <div class="overall"><span>${t("overall")}</span><span class="num">${levelOf(o)} · ${o}%</span>${bar(o)}</div>
+      ${bandsRow(o)}<p class="muted small">${t("bandsNote")}</p>
+      ${SK.map(k=>{const p=scores()[k];return `<div class="card"><div class="row"><span style="font-size:28px">${SKI[k]}</span><b class="grow">${t(k)}</b><b>${levelOf(p)} · ${p}%</b></div><div style="margin-top:10px">${bar(p)}</div></div>`;}).join("")}
+      <button class="btn ghost" data-a="testIntro">📝 ${t("levelCheck")}</button>
+      <button class="btn ghost" data-a="askNew">👥 ${t("newLearner")}</button></main>${nav("progress")}`;
+  }
+};
+SCREENS.goChoice = SCREENS.choice;
+
+let sheet = null;
+function render(){
+  const app = document.getElementById("app");
+  const fn = SCREENS[S.screen] || SCREENS.lang;
+  app.innerHTML = fn();
+  document.querySelectorAll(".sheet").forEach(x=>x.remove());
+  if (sheet){
+    const d = document.createElement("div"); d.className = "sheet";
+    d.innerHTML = `<div class="in"><p class="q">${sheet.q}</p>${sheet.buttons}</div>`;
+    document.body.appendChild(d);
+  }
+  bindInputs();
+}
+function bindInputs(){
+  const name = document.getElementById("name");
+  if (name) name.addEventListener("input", e => { S.draft = S.draft || {name:"",av:null}; S.draft.name = e.target.value; const b = document.querySelector('[data-a="saveProfile"]'); if (b) b.disabled = !(S.draft.name.trim() && S.draft.av); });
+  const typed = document.getElementById("typed");
+  if (typed) typed.addEventListener("input", e => { T.typed = e.target.value; const b = document.querySelector('[data-a="testNext"]'); if (b) b.disabled = !canGo(T.cur, T); });
+}
+
+// ---------- Actions ----------
+const A = {
+  setLang(v){ S.lang = v; go(S.profile ? "home" : "profile"); },
+  toggleLang(){ S.lang = S.lang === "rw" ? "en" : "rw"; save(); render(); },
+  goLang(){ go("lang"); },
+  goProfile(){ go("profile"); },
+  goChoice(){ go("choice"); },
+  pickAv(v){ S.draft = S.draft || {name:"",av:null}; S.draft.av = v; render(); },
+  saveProfile(){ const d = S.draft; if (!d || !d.name.trim() || !d.av) return; S.profile = {name:d.name.trim(), av:d.av}; delete S.draft; go(S.results ? "home" : "choice"); },
+  testIntro(){ go("testIntro"); },
+  skipTest(){ S.results = {listen:0,read:0,write:0,speak:0}; go("home"); },
+  startTest(){ newTest(); S.screen = "test"; render(); window.scrollTo(0,0); },
+  tsel(v){ T.sel = +v; render(); },
+  testNext(){ testNext(); },
+  askLeave(){ sheet = {q:t("leaveQ"), buttons:`<button class="btn primary" data-a="closeSheet">${t("stay")}</button><button class="btn ghost" data-a="leaveTest">${t("leave")}</button>`}; render(); },
+  closeSheet(){ sheet = null; render(); },
+  leaveTest(){ sheet = null; T = null; Rec.reset(); go(S.results ? "home" : "choice"); },
+  play(v){ speak(v); },
+  sayInstr(v){ sayInstr(v); },
+  async rec(){
+    if (Rec.live){ Rec.stop(); return; }
+    const ok = await Rec.start(() => render());
+    if (!ok) toast(t("micNo"));
+    render();
+  },
+  hearMe(){ Rec.play(); },
+  self(v){ if (S.screen === "test") T.self = v; else Ls.self = v; render(); },
+  goHome(){ Ls = null; Rec.reset(); go(S.profile ? "home" : "lang"); },
+  goProgress(){ go("progress"); },
+  startLesson(){ newLesson(); S.screen = "lesson"; render(); window.scrollTo(0,0); },
+  lsel(v){ Ls.sel = +v; render(); },
+  pick(v){ Ls.picked.push(+v); render(); },
+  unpick(v){ Ls.picked.splice(+v,1); render(); },
+  lcheck(){ lessonCheck(); },
+  lretry(){ Ls.fb = null; Ls.sel = null; Ls.picked = []; Ls.self = null; Rec.reset(); render(); },
+  lnext(){ lessonNext(); },
+  askNew(){ sheet = {q:t("newQ"), buttons:`<button class="btn ghost" data-a="closeSheet">${t("no")}</button><button class="btn primary" data-a="newLearner">${t("yes")}</button>`}; render(); },
+  newLearner(){ sheet = null; const lang = S.lang; S = {lang, profile:null, results:null, lessons:0, screen:"profile"}; save(); render(); }
+};
+document.addEventListener("click", e => {
+  const el = e.target.closest("[data-a]");
+  if (!el || el.disabled) return;
+  const fn = A[el.dataset.a];
+  if (fn) fn(el.dataset.v, el);
+});
+render();
+</script>
+</body>
+</html>
