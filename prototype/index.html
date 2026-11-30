@@ -94,6 +94,18 @@ textarea{min-height:120px;resize:vertical}
 #toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:#1F2937;color:#fff;padding:12px 18px;border-radius:14px;font-size:15px;max-width:90%;text-align:center;opacity:0;pointer-events:none;transition:opacity .2s;z-index:20}
 #toast.show{opacity:1}
 .confetti{font-size:72px;text-align:center}
+.ctext{font-size:20px;line-height:2.3}
+.ct{font-size:19px;padding:1px 2px;font-family:ui-monospace,Menlo,Consolas,monospace;border:0;border-bottom:2px solid var(--brand);border-radius:6px 6px 0 0;background:var(--brand-l);font-family:inherit;color:var(--ink);width:auto;max-width:9em}
+.word.on{border-color:var(--brand);background:var(--brand-l)}
+.wc{font-size:14px;color:var(--muted);text-align:right;margin-top:-8px}
+.rangeTxt{font-size:13px;color:var(--muted)}
+.mark{font-size:14px;font-weight:800;border-radius:999px;padding:4px 10px}
+.mark.good{background:var(--good-l);color:var(--good)}
+.mark.mid{background:var(--sun-l);color:#92400E}
+.mark.no{background:var(--almost-l);color:var(--almost)}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.tag{font-size:14px;border-radius:999px;padding:4px 10px;background:var(--good-l);color:var(--good);font-weight:600}
+.tag.f{background:var(--almost-l);color:var(--almost)}
 </style>
 </head>
 <body>
@@ -172,7 +184,42 @@ const TX = {
   newQ:["Start again for a new learner? This learner's progress on this phone will be removed.","Gutangira bundi bushya ku wundi munyeshuri? Aho uyu munyeshuri ageze kuri iyi telefone bizasibwa."],
   yes:["Yes","Yego"], no:["No","Oya"],
   of:["{a} of {b}","{a} kuri {b}"],
-  notTested:["Not tested yet","Ntirarageragezwa"]
+  notTested:["Not tested yet","Ntirarageragezwa"],
+  testLen:["22 questions · about 20 minutes","Ibibazo 22 · iminota nka 20"],
+  adapt:["Questions get harder or easier to match your level, from A1 to C2.","Ibibazo bigenda bikomera cyangwa byoroha bijyanye n'urwego rwawe, kuva kuri A1 kugeza kuri C2."],
+  it_lc:["Listen and choose the answer.","Umva, hanyuma uhitemo igisubizo."],
+  it_dict:["Listen and type exactly what you hear.","Umva, hanyuma wandike neza ibyo wumvise."],
+  it_rc:["Read and choose the answer.","Soma, hanyuma uhitemo igisubizo."],
+  it_ctest:["Complete the words by typing the missing letters.","Uzuza amagambo wandika inyuguti zibura."],
+  it_words:["Tap every real English word.","Kanda ku magambo yose y'ukuri y'Icyongereza."],
+  it_build:["Tap the words to build a correct sentence.","Kanda amagambo ukore interuro iboneye."],
+  it_fix:["Correct the mistake and type the sentence again.","Kosora ikosa, hanyuma wongere wandike interuro."],
+  it_free:["Write your answer in English.","Andika igisubizo cyawe mu Cyongereza."],
+  it_repeat:["Listen, then repeat the sentence exactly.","Umva, hanyuma usubiremo interuro uko yakabaye."],
+  it_aloud:["Read the sentence aloud.","Soma interuro mu ijwi riranguruye."],
+  it_describe:["Speak about the topic. Say as much as you can.","Vuga kuri iyi ngingo. Vuga uko ushoboye kose."],
+  playsLeft:["Plays left: {n}","Inshuro zisigaye: {n}"],
+  aim:["Aim for about {n} words.","Gerageza kwandika amagambo nka {n}."],
+  wordsN:["{n} words","Amagambo {n}"],
+  noText:["The sentence is hidden. Listen carefully.","Interuro irahishwe. Umva neza."],
+  speakLong:["Speak for about {n} seconds.","Vuga nk'amasegonda {n}."],
+  listeningNow:["Listening… tap to stop","Ndumva… kanda uhagarike"],
+  heard:["We heard:","Twumvise:"],
+  howMuch:["How much did you say?","Wavuze bingana iki?"],
+  sYesD:["I spoke for the whole time","Navuze igihe cyose"],
+  sSomeD:["I said a few sentences","Navuze interuro nke"],
+  sNoD:["I could not","Sinabishoboye"],
+  range:["Likely range: {a}–{b}%","Birashoboka hagati ya {a}–{b}%"],
+  estimated:["Estimate from your self-check","Ikigereranyo gishingiye ku isuzuma ryawe bwite"],
+  strong:["You did well in","Wakoze neza muri"],
+  focus:["Practise next","Itoze ibi bikurikira"],
+  balanced:["Your four skills are at a similar level. You will start at {lvl} and practise all four skills equally.","Ubumenyi bwawe bune buri ku rwego rumwe. Uzatangirira kuri {lvl} kandi uzitoza ubumenyi bwose bune kimwe."],
+  review:["Review your answers","Reba ibisubizo byawe"],
+  yourAns:["Your answer","Igisubizo cyawe"],
+  correct:["Correct answer","Igisubizo nyacyo"],
+  model:["Example of a strong answer","Urugero rw'igisubizo cyiza"],
+  rvGood:["Correct","Ni byo"], rvMid:["Partly right","Ni byo igice"], rvNo:["Practise this","Itoze iki"],
+  lastReport:["See my last test report","Reba raporo y'ikizamini giheruka"]
 };
 const SK = ["listen","read","write","speak"];
 const SKI = {listen:"🎧",read:"📖",write:"✍️",speak:"🗣️"};
@@ -180,7 +227,7 @@ const BANDS = [["A1",0,16],["A2",17,33],["B1",34,50],["B2",51,67],["C1",68,84],[
 const AVATARS = ["🦁","🐘","🦒","🌻","⭐","🌍","📚","⚽"];
 
 // ---------- Saved state ----------
-const KEY = "sautilearn-prototype-v1";
+const KEY = "sautilearn-prototype-v2";
 function load(){ try { return JSON.parse(localStorage.getItem(KEY)); } catch(e){ return null; } }
 function save(){ try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e){} }
 let S = load() || {lang:null, profile:null, results:null, lessons:0, screen:"lang"};
@@ -222,49 +269,315 @@ const Rec = { mr:null, chunks:[], url:null, live:false, failed:false,
   reset(){ this.stop(); this.live = false; this.failed = false; if (this.url) URL.revokeObjectURL(this.url); this.url = null; }
 };
 
-// ---------- Placement test (adaptive: 2 questions per skill) ----------
-const PQ = {
-  listen:{
-    a:{kind:"choice",audio:"I have two brothers.",q:"How many brothers does the speaker have?",opts:["One","Two","Three"],ans:1},
-    easy:{kind:"choice",audio:"Hello.",q:"What did you hear?",opts:["Hotel","Yellow","Hello"],ans:2},
-    hard:{kind:"choice",audio:"The clinic opens at eight, but on Saturday it opens later, at ten.",q:"When does the clinic open on Saturday?",opts:["At eight","At ten","It is closed"],ans:1}},
-  read:{
-    a:{kind:"choice",text:"Amani is a student. She is nineteen years old.",q:"How old is Amani?",opts:["9","19","90"],ans:1},
-    easy:{kind:"choice",text:"This is a book.",q:"Which picture is it?",opts:["📖","🍎","🚗"],ans:0,emoji:true},
-    hard:{kind:"choice",text:"The scholarship is open to students who have finished secondary school. Applications must arrive before 15 March. Late applications will not be accepted.",q:"What happens to an application that arrives on 20 March?",opts:["It is accepted","It is not accepted","It is sent back for changes"],ans:1}},
-  write:{
-    a:{kind:"type",q:"Complete the sentence:  My ____ is Amani.",check:s=>/^name\.?$/i.test(s.trim())},
-    easy:{kind:"type",q:"Type this word:  water 💧",check:s=>/^water\.?$/i.test(s.trim())},
-    hard:{kind:"type",multi:true,q:"Write two sentences: where you live, and what you want to study.",check:s=>{const w=s.trim().split(/\s+/).filter(Boolean).length; return /\blive\b/i.test(s) && /\b(study|learn)\b/i.test(s) && w>=8;}}},
-  speak:{
-    a:{kind:"speak",say:"Good morning."},
-    easy:{kind:"speak",say:"Hi."},
-    hard:{kind:"speak",say:"I would like to study nursing because I want to help people."}}
+// ---------- Level check: adaptive A1 to C2 test ----------
+// Each question has a difficulty (b) on a Rasch scale. After every answer the
+// learner's ability (theta) is re-estimated and the closest unused question is
+// asked next. Theta -3..+3 maps to 0..100%, so each CEFR band is one unit wide.
+const LV_B = {A1:-2.5, A2:-1.5, B1:-0.5, B2:0.5, C1:1.5, C2:2.5};
+const PER_SKILL = {listen:6, read:6, write:5, speak:5};
+const TOTAL_Q = 22;
+const BANK = [
+  // Listening
+  {sk:"listen",t:"lc",lv:"A1",tag:"details",audio:"My name is David. I am from Kenya.",q:"Where is David from?",opts:["Kenya","Rwanda","Uganda"],ans:0},
+  {sk:"listen",t:"dict",lv:"A1",tag:"dict",audio:"I like rice."},
+  {sk:"listen",t:"lc",lv:"A1",tag:"details",audio:"The bus comes at nine o'clock.",q:"When does the bus come?",opts:["At nine o'clock","At five o'clock","At twelve o'clock"],ans:0},
+  {sk:"listen",t:"lc",lv:"A2",tag:"main",audio:"I usually walk to school, but today it is raining, so I am taking the bus.",q:"How is the speaker going to school today?",opts:["By bus","On foot","By bicycle"],ans:0},
+  {sk:"listen",t:"dict",lv:"A2",tag:"dict",audio:"We are going to the market tomorrow."},
+  {sk:"listen",t:"lc",lv:"A2",tag:"details",audio:"The shop is next to the hospital, opposite the church.",q:"Where is the shop?",opts:["Next to the hospital","Behind the school","Next to the church"],ans:0},
+  {sk:"listen",t:"lc",lv:"B1",tag:"details",audio:"The clinic opens at eight, but on Saturday it opens later, at ten.",q:"When does the clinic open on Saturday?",opts:["At ten","At eight","It is closed"],ans:0},
+  {sk:"listen",t:"dict",lv:"B1",tag:"dict",audio:"If it rains this afternoon, the football match will be cancelled."},
+  {sk:"listen",t:"lc",lv:"B1",tag:"main",audio:"I was going to apply for the job, but I missed the deadline because nobody told me about it.",q:"Why didn't the speaker apply for the job?",opts:["Nobody told them about the deadline","They did not want the job","The job was already taken"],ans:0},
+  {sk:"listen",t:"lc",lv:"B2",tag:"main",audio:"Although the new road has reduced travel time, many residents complain that it has made the area much noisier.",q:"What do many residents complain about?",opts:["The noise","The travel time","The price of transport"],ans:0},
+  {sk:"listen",t:"dict",lv:"B2",tag:"dict",audio:"The committee has decided to postpone the meeting until further notice."},
+  {sk:"listen",t:"lc",lv:"B2",tag:"details",audio:"Applicants who have not received a reply within two weeks should assume that their application was unsuccessful.",q:"What does it mean if you get no reply after two weeks?",opts:["Your application was not successful","Your application is still being checked","You should send it again"],ans:0},
+  {sk:"listen",t:"lc",lv:"C1",tag:"main",audio:"Far from discouraging students, the stricter entry requirements appear to have attracted more ambitious applicants.",q:"What effect did the stricter requirements have?",opts:["More ambitious students applied","Fewer students applied","Students felt discouraged"],ans:0},
+  {sk:"listen",t:"dict",lv:"C1",tag:"dict",audio:"Despite considerable progress, significant challenges remain in ensuring equal access to education."},
+  {sk:"listen",t:"lc",lv:"C2",tag:"main",audio:"Had the authorities heeded the early warnings, the flooding might have been contained before it reached the lower valley.",q:"What is the speaker suggesting?",opts:["The flooding could have been limited if the warnings had been followed","The early warnings were wrong","The lower valley was never flooded"],ans:0},
+  {sk:"listen",t:"dict",lv:"C2",tag:"dict",audio:"The findings, while preliminary, call into question several long-held assumptions about language learning."},
+  // Reading
+  {sk:"read",t:"rc",lv:"A1",tag:"comp",text:"Hello! I am Grace. I have one sister and two brothers.",q:"How many brothers does Grace have?",opts:["Two","One","Three"],ans:0},
+  {sk:"read",t:"ctest",lv:"A1",tag:"wordform",text:"I {li|ve} in a {sm|all} house with my {fam|ily}."},
+  {sk:"read",t:"words",lv:"A1",tag:"vocab",opts:["water","blonk","house","tarfle"],real:[0,2]},
+  {sk:"read",t:"rc",lv:"A2",tag:"comp",text:"Library opening hours: Monday to Friday, 8:00 to 17:00. Saturday, 9:00 to 12:00. Closed on Sunday.",q:"Can you visit the library on Saturday afternoon?",opts:["No","Yes","Only after 17:00"],ans:0},
+  {sk:"read",t:"ctest",lv:"A2",tag:"wordform",text:"Yesterday we {wa|lked} to the {mar|ket} and {bou|ght} some {vege|tables}."},
+  {sk:"read",t:"words",lv:"A2",tag:"vocab",opts:["teacher","plorn","kitchen","wendle"],real:[0,2]},
+  {sk:"read",t:"rc",lv:"B1",tag:"comp",text:"The scholarship is open to students who have finished secondary school. Applications must arrive before 15 March. Late applications will not be accepted.",q:"What happens to an application that arrives on 20 March?",opts:["It is not accepted","It is accepted","It is sent back for changes"],ans:0},
+  {sk:"read",t:"ctest",lv:"B1",tag:"wordform",text:"Many young people {wa|nt} to study {abr|oad}, but the {co|st} of {educ|ation} is often too {hi|gh}."},
+  {sk:"read",t:"words",lv:"B1",tag:"vocab",opts:["improve","frastle","opinion","glentify"],real:[0,2]},
+  {sk:"read",t:"rc",lv:"B2",tag:"comp",text:"Mobile phones have changed how farmers get information. Instead of waiting for a monthly visit from an adviser, they can now receive weather alerts and market prices instantly. However, poor network coverage still limits these benefits in remote areas.",q:"What still limits the benefits?",opts:["Weak network coverage in remote areas","Monthly visits from advisers","The cost of weather alerts"],ans:0},
+  {sk:"read",t:"ctest",lv:"B2",tag:"wordform",text:"The {gove|rnment} has {intro|duced} new {meas|ures} to {red|uce} {unemp|loyment} among {gradu|ates}."},
+  {sk:"read",t:"words",lv:"B2",tag:"vocab",opts:["reluctant","plimsorate","consequence","vorbish"],real:[0,2]},
+  {sk:"read",t:"rc",lv:"C1",tag:"comp",text:"Critics argue that standardized tests measure little more than a student's ability to take tests. Supporters counter that, whatever their flaws, such tests provide a common yardstick that grades from different schools cannot.",q:"What do supporters value about standardized tests?",opts:["They allow fair comparison between schools","They measure creativity well","They have no flaws"],ans:0},
+  {sk:"read",t:"ctest",lv:"C1",tag:"wordform",text:"Their {fin|dings} {chal|lenge} the {wid|ely} held {assu|mption} that {bilin|gualism} {del|ays} {lang|uage} {devel|opment}."},
+  {sk:"read",t:"words",lv:"C1",tag:"vocab",opts:["ubiquitous","flendrous","mitigate","sporicate"],real:[0,2]},
+  {sk:"read",t:"rc",lv:"C2",tag:"comp",text:"The report's authors are at pains to stress that correlation is not causation; nonetheless, the sheer consistency of the pattern across regions makes a purely coincidental explanation increasingly hard to sustain.",q:"What is the authors' position?",opts:["They have not proved the cause, but coincidence seems unlikely","They have proved what causes the pattern","They believe the pattern is a coincidence"],ans:0},
+  {sk:"read",t:"ctest",lv:"C2",tag:"wordform",text:"The {con|cept}, {thou|gh} {elu|sive}, has {pro|ved} {rema|rkably} {resil|ient} in {scho|larly} {deb|ate}."},
+  {sk:"read",t:"words",lv:"C2",tag:"vocab",opts:["obfuscate","crandulent","quintessential","morbistic"],real:[0,2]},
+  // Writing
+  {sk:"write",t:"build",lv:"A1",tag:"order",words:["is","This","my","friend."],target:"This is my friend."},
+  {sk:"write",t:"fix",lv:"A1",tag:"present",wrong:"She have a dog.",answers:["She has a dog."]},
+  {sk:"write",t:"free",lv:"A1",tag:"writing",prompt:"Write one or two sentences about your family.",target:8,keys:"family|mother|father|sister|brother|parent|children|son|daughter",model:"I live with my mother and my two sisters. My father is a farmer."},
+  {sk:"write",t:"build",lv:"A2",tag:"order",words:["went","Yesterday","I","to","the","market."],target:"Yesterday I went to the market."},
+  {sk:"write",t:"fix",lv:"A2",tag:"past",wrong:"I didn't went to school yesterday.",answers:["I didn't go to school yesterday.","I did not go to school yesterday."]},
+  {sk:"write",t:"free",lv:"A2",tag:"writing",prompt:"Describe your normal day in three sentences.",target:25,model:"I wake up at six o'clock and help my mother at home. Then I walk to school with my friends. In the evening, I study and listen to the radio."},
+  {sk:"write",t:"build",lv:"B1",tag:"perfect",words:["have","since","I","here","lived","2019."],target:"I have lived here since 2019."},
+  {sk:"write",t:"fix",lv:"B1",tag:"cond",wrong:"If I will have time, I will help you.",answers:["If I have time, I will help you."]},
+  {sk:"write",t:"free",lv:"B1",tag:"writing",prompt:"Why do you want to learn English? Write four or five sentences.",target:50,keys:"english|learn|study|job|school|university|speak",model:"I want to learn English because it opens many doors. At school, most of our lessons are in English, so I need it to understand my teachers. I also hope to win a scholarship to study at university. Finally, English will help me speak with people from other countries."},
+  {sk:"write",t:"build",lv:"B2",tag:"passive",words:["been","The","has","postponed","meeting","until","Monday."],target:"The meeting has been postponed until Monday."},
+  {sk:"write",t:"fix",lv:"B2",tag:"prep",wrong:"Despite of the rain, we continued working.",answers:["Despite the rain, we continued working.","In spite of the rain, we continued working."]},
+  {sk:"write",t:"free",lv:"B2",tag:"writing",prompt:"Some people think every child should learn English at primary school. Do you agree? Give your reasons.",target:80,keys:"english|child|school|agree|disagree|primary",model:"I agree that children should start learning English at primary school. Young children learn languages quickly, and an early start gives them more time to become confident. In Rwanda, English is used in secondary school and at university, so learning it early prevents many students from falling behind. However, schools also need trained teachers; otherwise, early lessons may not be effective."},
+  {sk:"write",t:"build",lv:"C1",tag:"inversion",words:["Had","I","known,","I","would","have","come."],target:"Had I known, I would have come."},
+  {sk:"write",t:"fix",lv:"C1",tag:"inversion",wrong:"Hardly I had arrived when the phone rang.",answers:["Hardly had I arrived when the phone rang."]},
+  {sk:"write",t:"free",lv:"C1",tag:"writing",prompt:"Discuss one advantage and one disadvantage of learning online. Write a short paragraph.",target:110,model:"One clear advantage of learning online is flexibility: learners can study whenever and wherever they have a device, which matters greatly for people who work or care for their families. Moreover, digital courses can offer materials that local schools simply cannot provide. However, online learning also has a significant drawback. Without a teacher or classmates nearby, many learners struggle to stay motivated, and those with weak internet connections may be left behind altogether. Therefore, online courses work best when they are designed for offline use and combined with some form of personal support."},
+  {sk:"write",t:"fix",lv:"C2",tag:"agree",wrong:"The number of refugees have increased dramatically, which raise serious questions.",answers:["The number of refugees has increased dramatically, which raises serious questions."]},
+  {sk:"write",t:"free",lv:"C2",tag:"writing",prompt:"\"Education is the most powerful tool for changing a community.\" Evaluate this statement, using examples.",target:140,model:"There is considerable truth in the claim that education is the most powerful tool for changing a community, although it is rarely sufficient on its own. Education equips individuals with the knowledge and confidence to improve their own lives, and those benefits spread outward: an educated mother, for instance, is more likely to keep her children healthy and in school, while a trained nurse or teacher serves hundreds of neighbours. Nevertheless, education achieves lasting change only when other conditions are in place. Graduates need jobs, schools need qualified teachers, and learners need peace and security in order to study at all. In refugee camps, for example, students who complete secondary school often find that a lack of scholarships prevents them from going further. Education, then, is arguably the foundation of community development, but it delivers its full power only when combined with opportunity."},
+  // Speaking
+  {sk:"speak",t:"repeat",lv:"A1",tag:"pron",say:"Good morning."},
+  {sk:"speak",t:"aloud",lv:"A1",tag:"pron",say:"My name is Grace."},
+  {sk:"speak",t:"repeat",lv:"A2",tag:"pron",say:"I go to school every day."},
+  {sk:"speak",t:"aloud",lv:"A2",tag:"fluency",say:"We live near the market."},
+  {sk:"speak",t:"repeat",lv:"B1",tag:"fluency",say:"I would like to study nursing because I want to help people."},
+  {sk:"speak",t:"aloud",lv:"B1",tag:"fluency",say:"Last year, I started learning English on my phone."},
+  {sk:"speak",t:"repeat",lv:"B2",tag:"fluency",say:"The meeting has been moved to Thursday because the manager is travelling."},
+  {sk:"speak",t:"describe",lv:"B2",tag:"talk",prompt:"Talk about your favourite place in your community and why you like it.",target:40,model:"My favourite place is the football field near our school. In the evening, young people meet there to play and talk. I like it because it is the only place where I can relax and forget my worries."},
+  {sk:"speak",t:"repeat",lv:"C1",tag:"fluency",say:"Although the results were encouraging, the researchers warned that more evidence was needed."},
+  {sk:"speak",t:"aloud",lv:"C1",tag:"pron",say:"Access to reliable information can transform the opportunities available to young people."},
+  {sk:"speak",t:"repeat",lv:"C2",tag:"fluency",say:"Had the warnings been taken seriously, much of the damage could arguably have been avoided."},
+  {sk:"speak",t:"describe",lv:"C2",tag:"talk",prompt:"Should refugee children first learn in their home language or in English? Give your opinion and explain why.",target:70,model:"In my opinion, children should begin learning in their home language and then move gradually into English. When young children first learn to read in a language they already speak, they understand far more and build confidence. Once they have strong foundations, learning English becomes much easier. However, refugee children also need English early, because it is the language of secondary school and of most opportunities, so both languages should be taught side by side."}
+];
+BANK.forEach((it, i) => { it.id = i; it.b = LV_B[it.lv]; });
+
+const TAGS = {
+  details:["listening for details","kumva ibisobanuro birambuye"],
+  main:["understanding the main idea","gusobanukirwa igitekerezo nyamukuru"],
+  dict:["listening and spelling","kumva no kwandika neza"],
+  comp:["reading for meaning","gusoma usobanukirwa"],
+  wordform:["completing words","kuzuza amagambo"],
+  vocab:["vocabulary","amagambo y'Icyongereza"],
+  order:["word order","uko amagambo akurikirana"],
+  present:["present tense (has / have)","igihe cy'ubu (present tense)"],
+  past:["past tense","igihe cyashize (past tense)"],
+  perfect:["present perfect (have lived)","present perfect (have lived)"],
+  cond:["sentences with 'if'","interuro zifite 'if'"],
+  passive:["passive voice","passive voice"],
+  prep:["prepositions and linking words","amagambo ahuza (prepositions)"],
+  inversion:["advanced sentence order","imiterere y'interuro igoye"],
+  agree:["subject and verb agreement","guhuza inshinga n'uwukora"],
+  writing:["writing longer texts","kwandika inyandiko ndende"],
+  pron:["clear pronunciation","imivugire isobanutse"],
+  fluency:["speaking smoothly","kuvuga udategwa"],
+  talk:["speaking at length","kuvuga igihe kirekire"]
 };
-// Score per skill from the two answers (0-100%, bands: A1 0-16, A2 17-33, B1 34-50 ...)
-function skillScore(first, second){ if (!first) return second ? 12 : 6; return second ? 42 : 25; }
+const tagName = k => (TAGS[k] || [k, k])[L()];
+
+// Text helpers
+const norm = s => String(s).toLowerCase().replace(/[’']/g, "'").replace(/[^a-z0-9' ]+/g, " ").replace(/\s+/g, " ").trim();
+const wordsOf = s => norm(s).split(" ").filter(Boolean);
+function lcs(a, b){
+  const n = b.length; if (!a.length || !n) return 0;
+  const d = new Array(n + 1).fill(0);
+  for (let i = 1; i <= a.length; i++){ let prev = 0; for (let j = 1; j <= n; j++){ const tmp = d[j]; d[j] = a[i-1] === b[j-1] ? prev + 1 : Math.max(d[j], d[j-1]); prev = tmp; } }
+  return d[n];
+}
+function ctParts(text){
+  const parts = []; const re = /\{([^|}]*)\|([^}]*)\}/g; let last = 0, m;
+  while ((m = re.exec(text))){ parts.push({txt:text.slice(last, m.index)}); parts.push({shown:m[1], miss:m[2]}); last = re.lastIndex; }
+  parts.push({txt:text.slice(last)}); return parts;
+}
+const CONNECT = /\b(because|so|but|however|although|therefore|moreover|while|whereas|despite|unless|furthermore|nevertheless|consequently|otherwise|for example|for instance|on the other hand|in addition)\b/gi;
+const LONG_EXP = {A1:0.05, A2:0.08, B1:0.12, B2:0.16, C1:0.2, C2:0.24};
+function scoreFree(text, it){
+  const w = text.trim().split(/\s+/).filter(Boolean); const wc = w.length; if (!wc) return 0;
+  const len = Math.min(1, wc / it.target);
+  const uniq = new Set(w.map(norm)).size / wc;
+  const longW = w.filter(x => norm(x).length >= 7).length / wc;
+  const rich = 0.4 * Math.min(1, uniq / 0.55) + 0.6 * Math.min(1, longW / LONG_EXP[it.lv]);
+  const basic = it.lv === "A1" || it.lv === "A2";
+  const conn = basic ? 1 : Math.min(1, (text.match(CONNECT) || []).length / Math.max(1, it.target / 30));
+  const sents = text.split(/[.!?]+/).map(s => s.trim()).filter(Boolean);
+  const caps = sents.length ? sents.filter(s => /^["'(]?[A-Z0-9]/.test(s)).length / sents.length : 0;
+  const ends = /[.!?]["')]?\s*$/.test(text.trim()) ? 1 : 0;
+  const iLower = /(^|\s)i(\s|')/.test(text) ? 0 : 1;
+  const mech = (caps + ends + iLower) / 3;
+  const rel = it.keys ? (new RegExp("\\b(" + it.keys + ")", "i").test(text) ? 1 : 0.3) : 1;
+  let s = 0.45 * len + 0.2 * rich + 0.15 * conn + 0.1 * mech + 0.1 * rel;
+  if (wc < 0.5 * it.target) s *= wc / (0.5 * it.target);   // far too short for the task
+  return Math.max(0, Math.min(1, s));
+}
+
+// Rasch ability estimate (expected a posteriori) with partial credit
+const GRID = Array.from({length:81}, (_, i) => -4 + i * 0.1);
+function estimate(resps){
+  let post = GRID.map(th => Math.exp(-Math.pow(th + 0.5, 2) / (2 * 2 * 2)));   // wide starting assumption around B1
+  for (const r of resps){
+    post = post.map((v, k) => { const p = 1 / (1 + Math.exp(-(GRID[k] - r.b))); return v * Math.pow(p, r.s) * Math.pow(1 - p, 1 - r.s); });
+  }
+  const tot = post.reduce((a, v) => a + v, 0);
+  const mean = post.reduce((a, v, k) => a + v * GRID[k], 0) / tot;
+  const sd = Math.sqrt(post.reduce((a, v, k) => a + v * Math.pow(GRID[k] - mean, 2), 0) / tot);
+  return {th:mean, sd};
+}
+const pctOf = th => Math.max(0, Math.min(100, Math.round((th + 3) / 6 * 100)));
+
+// Speech recognition (on the device where the browser supports it)
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+let recog = null;
+function stopRecog(){ try { if (recog) recog.abort(); } catch(e){} recog = null; if (T) T.listening = false; }
+function startRecog(){
+  if (!SR){ T.speechFail = true; render(); return; }
+  try {
+    const r = new SR(); recog = r; r.lang = "en-GB"; r.continuous = true; r.interimResults = false;
+    let txt = "";
+    r.onresult = e => { for (let i = e.resultIndex; i < e.results.length; i++) if (e.results[i].isFinal) txt += e.results[i][0].transcript + " "; };
+    r.onerror = () => { if (!T) return; T.speechFail = true; T.listening = false; render(); };
+    r.onend = () => { if (!T || recog !== r) return; T.listening = false; if (txt.trim()) T.heard = txt.trim(); else if (!T.heard) T.speechFail = true; render(); };
+    r.start(); T.listening = true; render();
+  } catch(e){ T.speechFail = true; render(); }
+}
 
 let T = null; // test state
-function newTest(){ T = {i:0, step:0, first:false, cur:PQ.listen.a, sel:null, typed:"", self:null, res:{}}; Rec.reset(); }
-function answeredOK(q, st){
-  if (q.kind === "choice") return st.sel === q.ans;
-  if (q.kind === "type") return q.check(st.typed);
-  return st.self === "yes";
+function newTest(){ T = {si:0, done:0, resp:{listen:[], read:[], write:[], speak:[]}, selfEst:false}; setItem(pickNext("listen")); }
+function pickNext(sk){
+  const used = new Set(T.resp[sk].map(r => r.id)); const est = estimate(T.resp[sk]);
+  let best = null, bd = 1e9;
+  for (const it of BANK){
+    if (it.sk !== sk || used.has(it.id)) continue;
+    const aim = T.resp[sk].length ? est.th + 0.5 : -1;   // start gently (A2/B1), then aim slightly above the estimate
+    const d = Math.abs(it.b - aim) + Math.random() * 0.05;
+    if (d < bd){ bd = d; best = it; }
+  }
+  return best;
 }
-function canGo(q, st){
-  if (q.kind === "choice") return st.sel !== null;
-  if (q.kind === "type") return st.typed.trim().length > 0;
-  return st.self !== null;
+function setItem(it){
+  stopRecog();
+  T.cur = it; T.order = it.opts ? shuffle(it.opts.map((_, i) => i)) : null;
+  T.sel = null; T.multi = []; T.typed = it.t === "fix" ? it.wrong : ""; T.ct = [];
+  T.picked = []; T.pool = it.t === "build" ? shuffle(it.words.map((_, i) => i)) : null;
+  T.plays = 0; T.heard = ""; T.self = null; T.speechFail = false; T.listening = false;
+}
+const isSpeak = it => it.sk === "speak";
+function canGoT(){
+  const it = T.cur;
+  if (it.t === "lc" || it.t === "rc") return T.sel !== null;
+  if (it.t === "dict" || it.t === "free" || it.t === "fix") return T.typed.trim().length > 0;
+  if (it.t === "ctest") return T.ct.some(x => x && x.trim());
+  if (it.t === "words") return T.multi.length > 0;
+  if (it.t === "build") return T.picked.length === it.words.length;
+  return !!T.heard || T.self !== null;
+}
+function scoreItem(it){
+  switch (it.t){
+    case "lc": case "rc": return {s: T.sel === it.ans ? 1 : 0, ans: it.opts[T.sel]};
+    case "dict": { const a = wordsOf(T.typed), b = wordsOf(it.audio); return {s: lcs(a, b) / Math.max(a.length, b.length), ans: T.typed}; }
+    case "ctest": {
+      const blanks = ctParts(it.text).filter(p => p.miss !== undefined);
+      const s = blanks.reduce((a, p, i) => a + (norm(T.ct[i] || "") === norm(p.miss) ? 1 : 0), 0) / blanks.length;
+      return {s, ans: blanks.map((p, i) => p.shown + (T.ct[i] || "_")).join(" ")};
+    }
+    case "words": {
+      const hits = T.multi.filter(i => it.real.includes(i)).length, wrong = T.multi.length - hits;
+      return {s: Math.max(0, (hits - wrong) / it.real.length), ans: T.multi.map(i => it.opts[i]).join(", ")};
+    }
+    case "build": {
+      const said = T.picked.map(i => it.words[i]).join(" ");
+      const s = said === it.target ? 1 : 0.3 * lcs(wordsOf(said), wordsOf(it.target)) / wordsOf(it.target).length;
+      return {s, ans: said};
+    }
+    case "fix": {
+      const n = norm(T.typed); let s;
+      if (it.answers.some(a => norm(a) === n)) s = 1;
+      else if (n === norm(it.wrong)) s = 0;
+      else { const a = wordsOf(T.typed), b = wordsOf(it.answers[0]); s = 0.3 * lcs(a, b) / Math.max(a.length, b.length); }
+      return {s, ans: T.typed};
+    }
+    case "free": return {s: scoreFree(T.typed, it), ans: T.typed};
+    default: { // speaking
+      if (T.heard){
+        if (it.t === "describe"){ const w = wordsOf(T.heard); const s = w.length ? 0.7 * Math.min(1, w.length / it.target) + 0.3 * (new Set(w).size / w.length) : 0; return {s, ans: T.heard}; }
+        return {s: lcs(wordsOf(T.heard), wordsOf(it.say)) / wordsOf(it.say).length, ans: T.heard};
+      }
+      T.selfEst = true;
+      const map = {yes:0.85, some:0.45, no:0.05};
+      const lab = {yes:"sYes", some:"sSome", no:"sNo"}[T.self] + (it.t === "describe" ? "D" : "");
+      return {s: map[T.self], ans: "(" + t(lab) + ")"};
+    }
+  }
 }
 function testNext(){
-  const ok = answeredOK(T.cur, T); const skill = SK[T.i];
-  if (T.step === 0){ T.first = ok; T.step = 1; T.cur = ok ? PQ[skill].hard : PQ[skill].easy; }
-  else {
-    T.res[skill] = skillScore(T.first, ok); T.i++; T.step = 0;
-    if (T.i >= SK.length){ S.results = T.res; T = null; go("results"); return; }
-    T.cur = PQ[SK[T.i]].a;
+  const it = T.cur, sk = SK[T.si];
+  const r = scoreItem(it);
+  T.resp[sk].push({id:it.id, b:it.b, s:Math.max(0, Math.min(1, r.s)), ans:r.ans});
+  T.done++;
+  if (T.resp[sk].length >= PER_SKILL[sk]){
+    T.si++;
+    if (T.si >= SK.length){ finishTest(); return; }
   }
-  T.sel = null; T.typed = ""; T.self = null; Rec.reset(); render(); window.scrollTo(0,0);
+  setItem(pickNext(SK[T.si])); render(); window.scrollTo(0, 0);
+}
+function finishTest(){
+  stopRecog();
+  const results = {}, detail = {}, review = [];
+  for (const sk of SK){
+    const resp = T.resp[sk]; const e = estimate(resp);
+    results[sk] = pctOf(e.th);
+    const byTag = {};
+    resp.forEach(r => { const g = BANK[r.id].tag; (byTag[g] = byTag[g] || []).push(r.s); });
+    const avg = a => a.reduce((x, y) => x + y, 0) / a.length;
+    const strong = Object.keys(byTag).filter(g => avg(byTag[g]) >= 0.7);
+    const focus = Object.keys(byTag).filter(g => avg(byTag[g]) < 0.7).sort((a, b) => avg(byTag[a]) - avg(byTag[b]));
+    detail[sk] = {lo:pctOf(e.th - e.sd), hi:pctOf(e.th + e.sd), focus, strong, self: sk === "speak" && T.selfEst};
+    resp.forEach(r => review.push({id:r.id, s:Math.round(r.s * 100) / 100, ans:r.ans}));
+  }
+  S.results = results; S.detail = detail; S.review = review; T = null;
+  go("results");
+}
+function qText(it){
+  switch (it.t){
+    case "lc": return "🔊 “" + it.audio + "” — " + it.q;
+    case "dict": return "🔊 “" + it.audio + "”";
+    case "rc": return it.q;
+    case "ctest": return ctParts(it.text).map(p => p.txt !== undefined ? p.txt : p.shown + "…").join("");
+    case "words": return it.opts.join(" · ");
+    case "build": return it.words.join(" / ");
+    case "fix": return it.wrong;
+    case "free": case "describe": return it.prompt;
+    default: return it.say;
+  }
+}
+function correctText(it){
+  switch (it.t){
+    case "lc": case "rc": return it.opts[it.ans];
+    case "dict": return it.audio;
+    case "ctest": return ctParts(it.text).map(p => p.txt !== undefined ? p.txt : p.shown + p.miss).join("");
+    case "words": return it.real.map(i => it.opts[i]).join(", ");
+    case "build": return it.target;
+    case "fix": return it.answers[0];
+    case "free": case "describe": return it.model;
+    default: return it.say;
+  }
+}
+function planText(){
+  const r = scores(); const sorted = SK.slice().sort((a, b) => r[a] - r[b]);
+  const weak = sorted[0], best = sorted[sorted.length - 1], lvl = levelOf(overall());
+  if (r[best] - r[weak] < 6) return t("balanced", {lvl});
+  return t("planTxt", {best:t(best).toLowerCase(), weak:t(weak).toLowerCase(), lvl});
+}
+
+function speakTestUI(it){
+  let h = "";
+  if (it.t === "repeat") h += `<button class="btn play" data-a="play" data-v="${esc(it.say)}">🔊 ${t("play")}</button><p class="muted small center">${t("noText")}</p>`;
+  else if (it.t === "aloud") h += `<div class="passage center" style="font-size:22px">${esc(it.say)}</div>`;
+  else h += `<p class="q">${esc(it.prompt)}</p><p class="muted small">${t("speakLong",{n:Math.round(it.target * 0.6)})}</p>`;
+  if (!T.speechFail){
+    h += `<button class="rec ${T.listening?"live":""}" data-a="recT" aria-label="${t("record")}">${T.listening?"⏹":"🎙️"}</button>
+      <p class="center muted small">${T.listening ? t("listeningNow") : t("record")}</p>`;
+    if (T.heard) h += `<div class="card"><p class="muted small">${t("heard")}</p><p>${esc(T.heard)}</p></div>`;
+  } else {
+    const d = it.t === "describe" ? "D" : "";
+    h += `<p class="note">${t("micNo")}</p><p class="q">${t(d ? "howMuch" : "didAll")}</p>
+      <div class="opts">${[["yes","sYes"],["some","sSome"],["no","sNo"]].map(o=>`<button class="opt ${T.self===o[0]?"on":""}" data-a="self" data-v="${o[0]}">${t(o[1] + d)}</button>`).join("")}</div>`;
+  }
+  return h;
 }
 
 // ---------- Lesson: A1 Unit 1, Greetings ----------
@@ -367,45 +680,82 @@ const SCREENS = {
         <p class="muted small center">${t("later")}</p></div>`;
   },
   testIntro(){
-    return topBar({back:"goChoice", title:t("testIntro")}) + `<main>
+    return topBar({back:S.results ? "goProgress" : "goChoice", title:t("testIntro")}) + `<main>
       <div class="hero"><div class="logo">📝</div></div>
       <div class="card"><div class="opts">
-        ${SK.map(k=>`<div class="row"><span style="font-size:28px">${SKI[k]}</span><b class="grow">${t(k)}</b></div>`).join("")}
+        ${SK.map(k=>`<div class="row"><span style="font-size:28px">${SKI[k]}</span><b class="grow">${t(k)}</b><span class="muted small">${PER_SKILL[k]}</span></div>`).join("")}
       </div></div>
-      <p>${t("parts")}</p><p><b>${t("noFail")}</b></p><p class="note">🤫 ${t("quiet")}</p></main>
+      <p><b>${t("testLen")}</b></p><p>${t("adapt")}</p><p>${t("noFail")}</p><p class="note">🤫 ${t("quiet")}</p></main>
       <div class="foot"><button class="btn primary big" data-a="startTest">${t("start")} →</button></div>`;
   },
   test(){
-    const q = T.cur, skill = SK[T.i], n = T.i*2 + T.step + 1;
+    const it = T.cur, skill = SK[T.si], n = T.done + 1;
+    const optsHtml = () => `<div class="opts">${T.order.map(i=>`<button class="opt ${T.sel===i?"on":""}" data-a="tsel" data-v="${i}">${esc(it.opts[i])}</button>`).join("")}</div>`;
     let body = "";
-    if (q.kind === "choice"){
-      body += q.audio ? `<button class="btn play" data-a="play" data-v="${esc(q.audio)}">🔊 ${t("play")}</button>` : "";
-      body += q.text ? `<div class="passage">${esc(q.text)}</div>` : "";
-      body += `<p class="q">${esc(q.q)}</p><div class="opts ${q.emoji?"emoji":""}">${q.opts.map((o,i)=>`<button class="opt ${T.sel===i?"on":""}" data-a="tsel" data-v="${i}">${esc(o)}</button>`).join("")}</div>`;
-    } else if (q.kind === "type"){
-      body += `<p class="q">${esc(q.q)}</p>` + (q.multi
-        ? `<textarea id="typed" placeholder="${t("typeHere")}">${esc(T.typed)}</textarea>`
-        : `<input type="text" id="typed" placeholder="${t("typeHere")}" value="${esc(T.typed)}" autocomplete="off" autocapitalize="off">`);
-    } else body += speakUI(q.say, T.self);
-    return topBar({back:"askLeave", title:t("of",{a:n,b:8})}) + `<main>
-      ${bar(n/8*100)}
+    if (it.t === "lc") body = `<button class="btn play" data-a="play" data-v="${esc(it.audio)}">🔊 ${t("play")}</button><p class="q">${esc(it.q)}</p>${optsHtml()}`;
+    else if (it.t === "rc") body = `<div class="passage">${esc(it.text)}</div><p class="q">${esc(it.q)}</p>${optsHtml()}`;
+    else if (it.t === "dict"){
+      const left = 3 - T.plays;
+      body = `<button class="btn play" data-a="tplay" ${left<=0?"disabled":""}>🔊 ${t("play")}</button>
+        <p class="muted small center">${t("playsLeft",{n:left})}</p>
+        <input type="text" data-in="typed" placeholder="${t("typeHere")}" value="${esc(T.typed)}" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">`;
+    }
+    else if (it.t === "ctest"){
+      let bi = 0;
+      body = `<div class="passage ctext">${ctParts(it.text).map(p => {
+        if (p.txt !== undefined) return esc(p.txt);
+        const i = bi++;
+        return `${esc(p.shown)}<input class="ct" data-ct="${i}" value="${esc(T.ct[i]||"")}" style="width:${p.miss.length + 1.5}ch" maxlength="${p.miss.length + 3}" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="${esc(p.shown)}">`;
+      }).join("")}</div>`;
+    }
+    else if (it.t === "words") body = `<div class="words">${T.order.map(i=>`<button class="word ${T.multi.includes(i)?"on":""}" data-a="tmulti" data-v="${i}">${esc(it.opts[i])}</button>`).join("")}</div>`;
+    else if (it.t === "build") body = `<div class="words answerline">${T.picked.map((wi,pos)=>`<button class="word" data-a="tunpick" data-v="${pos}">${esc(it.words[wi])}</button>`).join("")}</div>
+        <div class="words">${T.pool.map((wi,k)=>T.picked.includes(wi) ? "" : `<button class="word" data-a="tpick" data-v="${wi}">${esc(it.words[wi])}</button>`).join("")}</div>`;
+    else if (it.t === "fix") body = `<div class="passage">${esc(it.wrong)}</div><textarea data-in="typed" autocapitalize="sentences" autocorrect="off" spellcheck="false">${esc(T.typed)}</textarea>`;
+    else if (it.t === "free"){
+      const wc = T.typed.trim().split(/\s+/).filter(Boolean).length;
+      body = `<p class="q">${esc(it.prompt)}</p><p class="muted small">${t("aim",{n:it.target})}</p>
+        <textarea data-in="typed" placeholder="${t("typeHere")}" autocorrect="off" spellcheck="false">${esc(T.typed)}</textarea><p class="wc" id="wc">${t("wordsN",{n:wc})}</p>`;
+    }
+    else body = speakTestUI(it);
+    return topBar({back:"askLeave", title:t("of",{a:n,b:TOTAL_Q})}) + `<main>
+      ${bar(n/TOTAL_Q*100)}
       <span class="chip">${SKI[skill]} ${t(skill)}</span>
-      ${instr("i_"+skill)}${body}</main>
-      <div class="foot"><button class="btn primary" data-a="testNext" ${canGo(q,T)?"":"disabled"}>${t("next")} →</button></div>`;
+      ${instr("it_"+it.t)}${body}</main>
+      <div class="foot"><button class="btn primary" data-a="testNext" ${canGoT()?"":"disabled"}>${t("next")} →</button></div>`;
   },
   results(){
-    const r = scores(), o = overall();
-    const sorted = SK.slice().sort((a,b)=>r[a]-r[b]);
-    const weak = sorted[0], best = sorted[sorted.length-1];
-    const lw = s => S.lang === "rw" ? t(s).toLowerCase() : t(s).toLowerCase();
-    return topBar({title:t("results")}) + `<main>
-      <div class="overall"><span>${t("overall")}</span>
-        <span class="num">${levelOf(o)} · ${o}%</span>${bar(o)}</div>
+    const r = scores(), o = overall(), D = S.detail || {};
+    const cards = `<div class="skills">${SK.map(k=>{ const d = D[k]; return `<div class="skill">
+      <span class="ico">${SKI[k]}</span><span>${t(k)}</span>
+      <span class="lv">${levelOf(r[k])} · ${r[k]}%</span>${bar(r[k])}
+      ${d ? `<span class="rangeTxt">${t("range",{a:d.lo,b:d.hi})}</span>` : ""}
+      ${d && d.self ? `<span class="rangeTxt">⚠ ${t("estimated")}</span>` : ""}</div>`; }).join("")}</div>`;
+    const report = SK.map(k => { const d = D[k]; if (!d) return "";
+      return `<div class="card"><p class="q">${SKI[k]} ${t(k)}</p>
+        ${d.strong.length ? `<p class="small muted">${t("strong")}</p><div class="tags">${d.strong.map(x=>`<span class="tag">✓ ${esc(tagName(x))}</span>`).join("")}</div>` : ""}
+        ${d.focus.length ? `<p class="small muted" style="margin-top:8px">${t("focus")}</p><div class="tags">${d.focus.map(x=>`<span class="tag f">→ ${esc(tagName(x))}</span>`).join("")}</div>` : ""}
+      </div>`; }).join("");
+    return topBar({back:"goHome", title:t("results")}) + `<main>
+      <div class="overall"><span>${t("overall")}</span><span class="num">${levelOf(o)} · ${o}%</span>${bar(o)}</div>
       ${bandsRow(o)}<p class="muted small">${t("bandsNote")}</p>
-      ${skillCards()}
-      <div class="card"><p class="q">🧭 ${t("plan")}</p>
-        <p>${t("planTxt",{best:lw(best),weak:lw(weak),lvl:levelOf(o)})}</p></div></main>
-      <div class="foot"><button class="btn primary big" data-a="goHome">${t("startLearn")} →</button></div>`;
+      ${cards}
+      <div class="card"><p class="q">🧭 ${t("plan")}</p><p>${planText()}</p></div>
+      ${report}</main>
+      <div class="foot">
+        ${S.review ? `<button class="btn ghost" data-a="goReview">📋 ${t("review")}</button>` : ""}
+        <button class="btn primary big" data-a="goHome">${t("startLearn")} →</button></div>`;
+  },
+  review(){
+    const items = S.review || [];
+    return topBar({back:"goResults", title:t("review")}) + `<main>${items.map(r => {
+      const it = BANK[r.id]; if (!it) return "";
+      const m = r.s >= 0.8 ? ["good","✓",t("rvGood")] : r.s >= 0.4 ? ["mid","◐",t("rvMid")] : ["no","→",t("rvNo")];
+      return `<div class="card"><div class="row"><span class="chip">${SKI[it.sk]} ${it.lv}</span><span class="grow"></span><span class="mark ${m[0]}">${m[1]} ${m[2]}</span></div>
+        <p class="q" style="margin-top:10px">${esc(qText(it))}</p>
+        <p class="small muted" style="margin-top:8px">${t("yourAns")}</p><p>${esc(r.ans || "—")}</p>
+        <p class="small muted" style="margin-top:8px">${(it.t==="free"||it.t==="describe") ? t("model") : t("correct")}</p><p>${esc(correctText(it))}</p></div>`;
+    }).join("")}</main><div class="foot"><button class="btn primary" data-a="goResults">${t("back")}</button></div>`;
   },
   home(){
     const o = overall(), p = S.profile;
@@ -448,6 +798,7 @@ const SCREENS = {
       <div class="overall"><span>${t("overall")}</span><span class="num">${levelOf(o)} · ${o}%</span>${bar(o)}</div>
       ${bandsRow(o)}<p class="muted small">${t("bandsNote")}</p>
       ${SK.map(k=>{const p=scores()[k];return `<div class="card"><div class="row"><span style="font-size:28px">${SKI[k]}</span><b class="grow">${t(k)}</b><b>${levelOf(p)} · ${p}%</b></div><div style="margin-top:10px">${bar(p)}</div></div>`;}).join("")}
+      ${S.detail ? `<button class="btn ghost" data-a="goResults">📊 ${t("lastReport")}</button>` : ""}
       <button class="btn ghost" data-a="testIntro">📝 ${t("levelCheck")}</button>
       <button class="btn ghost" data-a="askNew">👥 ${t("newLearner")}</button></main>${nav("progress")}`;
   }
@@ -470,8 +821,6 @@ function render(){
 function bindInputs(){
   const name = document.getElementById("name");
   if (name) name.addEventListener("input", e => { S.draft = S.draft || {name:"",av:null}; S.draft.name = e.target.value; const b = document.querySelector('[data-a="saveProfile"]'); if (b) b.disabled = !(S.draft.name.trim() && S.draft.av); });
-  const typed = document.getElementById("typed");
-  if (typed) typed.addEventListener("input", e => { T.typed = e.target.value; const b = document.querySelector('[data-a="testNext"]'); if (b) b.disabled = !canGo(T.cur, T); });
 }
 
 // ---------- Actions ----------
@@ -490,7 +839,7 @@ const A = {
   testNext(){ testNext(); },
   askLeave(){ sheet = {q:t("leaveQ"), buttons:`<button class="btn primary" data-a="closeSheet">${t("stay")}</button><button class="btn ghost" data-a="leaveTest">${t("leave")}</button>`}; render(); },
   closeSheet(){ sheet = null; render(); },
-  leaveTest(){ sheet = null; T = null; Rec.reset(); go(S.results ? "home" : "choice"); },
+  leaveTest(){ sheet = null; stopRecog(); T = null; Rec.reset(); go(S.results ? "home" : "choice"); },
   play(v){ speak(v); },
   sayInstr(v){ sayInstr(v); },
   async rec(){
@@ -510,9 +859,25 @@ const A = {
   lcheck(){ lessonCheck(); },
   lretry(){ Ls.fb = null; Ls.sel = null; Ls.picked = []; Ls.self = null; Rec.reset(); render(); },
   lnext(){ lessonNext(); },
+  tmulti(v){ const i = +v; T.multi = T.multi.includes(i) ? T.multi.filter(x => x !== i) : T.multi.concat(i); render(); },
+  tpick(v){ T.picked.push(+v); render(); },
+  tunpick(v){ T.picked.splice(+v, 1); render(); },
+  tplay(){ if (T.plays >= 3) return; T.plays++; speak(T.cur.audio); render(); },
+  recT(){ if (T.listening){ try { recog && recog.stop(); } catch(e){} } else { T.heard = ""; startRecog(); } },
+  goResults(){ go("results"); },
+  goReview(){ go("review"); },
   askNew(){ sheet = {q:t("newQ"), buttons:`<button class="btn ghost" data-a="closeSheet">${t("no")}</button><button class="btn primary" data-a="newLearner">${t("yes")}</button>`}; render(); },
   newLearner(){ sheet = null; const lang = S.lang; S = {lang, profile:null, results:null, lessons:0, screen:"profile"}; save(); render(); }
 };
+document.addEventListener("input", e => {
+  const el = e.target; if (!T || S.screen !== "test") return;
+  if (el.dataset.in === "typed"){
+    T.typed = el.value;
+    const wc = document.getElementById("wc"); if (wc) wc.textContent = t("wordsN",{n:el.value.trim().split(/\s+/).filter(Boolean).length});
+  } else if (el.dataset.ct !== undefined) T.ct[+el.dataset.ct] = el.value;
+  else return;
+  const b = document.querySelector('[data-a="testNext"]'); if (b) b.disabled = !canGoT();
+});
 document.addEventListener("click", e => {
   const el = e.target.closest("[data-a]");
   if (!el || el.disabled) return;
