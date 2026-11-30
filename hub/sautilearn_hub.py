@@ -352,6 +352,10 @@ class Hub:
         return clean_feedback(raw, lines)
 
 
+STATIC = {"/manifest.webmanifest": "application/manifest+json", "/icon.svg": "image/svg+xml",
+          "/icon-192.png": "image/png", "/icon-512.png": "image/png", "/apple-touch-icon.png": "image/png"}
+
+
 def make_handler(hub):
     class Handler(BaseHTTPRequestHandler):
         server_version = "SautiLearnHub/" + VERSION
@@ -381,6 +385,12 @@ def make_handler(hub):
                         return self.send(200, f.read(), "text/html; charset=utf-8")
                 except OSError:
                     return self.send(404, {"error": "app not found"})
+            if path in STATIC:                      # fixed list only: no paths from the request reach the disk
+                try:
+                    with open(os.path.join(hub.app_dir, path[1:]), "rb") as f:
+                        return self.send(200, f.read(), STATIC[path])
+                except OSError:
+                    pass
             return self.send(404, {"error": "not found"})
 
         def do_POST(self):

@@ -28,7 +28,7 @@ class HubTests(unittest.TestCase):
     def setUpClass(cls):
         cls.ollama = fake_ollama.start()
         url = "http://127.0.0.1:%d" % cls.ollama.server_address[1]
-        cls.hub = hubmod.Hub(hubmod.OllamaBackend(url, "gemma3:4b", 10), hubmod.DEFAULT_APP)
+        cls.hub = hubmod.Hub(hubmod.OllamaBackend(url, "gemma4:e2b", 10), hubmod.DEFAULT_APP)
         cls.srv = ThreadingHTTPServer(("127.0.0.1", 0), hubmod.make_handler(cls.hub))
         threading.Thread(target=cls.srv.serve_forever, daemon=True).start()
         cls.base = "http://127.0.0.1:%d" % cls.srv.server_address[1]
@@ -47,6 +47,11 @@ class HubTests(unittest.TestCase):
         self.assertTrue(s["ok"]); self.assertTrue(s["ai"]); self.assertEqual(s["backend"], "ollama")
         with urllib.request.urlopen(self.base + "/") as r:
             self.assertIn(b"SautiLearn", r.read())
+
+    def test_icons_and_manifest(self):
+        for path, kind in (("/manifest.webmanifest", "manifest"), ("/icon-192.png", "image/png"), ("/icon.svg", "svg")):
+            with urllib.request.urlopen(self.base + path) as r:
+                self.assertIn(kind, r.headers["Content-Type"]); self.assertGreater(len(r.read()), 100)
 
     def test_no_path_traversal(self):
         for p in ("/../hub/sautilearn_hub.py", "/README.md", "/%2e%2e/LICENSE"):

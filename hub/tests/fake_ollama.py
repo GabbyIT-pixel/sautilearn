@@ -55,7 +55,7 @@ class H(BaseHTTPRequestHandler):
 
     def do_GET(self):
         if self.path == "/api/tags":
-            return self._send({"models": [{"name": "gemma3:4b"}]})
+            return self._send({"models": [{"name": "gemma4:e2b"}]})
         self.send_response(404); self.end_headers()
 
     def do_POST(self):
