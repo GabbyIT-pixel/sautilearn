@@ -47,3 +47,15 @@ A trial version of SautiLearn to test with learners in Nyabiheke **before** buil
 - Do they understand the score (for example, "A2 · 26%") and the plan?
 - Do they feel comfortable speaking and recording?
 - Which words or buttons confuse them?
+
+## Exam skills (new)
+
+Home → **Exam skills** prepares learners for the tests universities and scholarships ask for:
+
+- **Build a sentence**: adaptive word-order tasks, A1 to C1.
+- **Speak for 2 minutes**: a topic card, 1 minute to plan, up to 2 minutes of speech, then scores on four criteria (flow and ideas, range of words, grammar, clear speech), points covered, speed and mistakes.
+- **Write a message**: emails and discussion posts with points to cover, checked for every point, greeting, closing and register, with a model answer.
+- **Exam readiness**: each skill's CEFR level with an approximate IELTS band and TOEFL iBT 1–6 score, labelled as an estimate.
+
+Conversation feedback now shows the same four criteria.
+
