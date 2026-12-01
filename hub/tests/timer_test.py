@@ -1,0 +1,70 @@
+"""Every part has a time limit: level-check sections and skills practice end when time runs out."""
+import os, subprocess, time, sys
+from playwright.sync_api import sync_playwright
+
+ROOT = os.path.join(os.path.dirname(__file__), "..", "..", "prototype")
+PORT = 8798
+CHROME = os.environ.get("CHROME", "/usr/bin/google-chrome")
+
+def main():
+    srv = subprocess.Popen([sys.executable, "-m", "http.server", str(PORT), "--directory", ROOT], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    time.sleep(1)
+    errs = []
+    try:
+        with sync_playwright() as pw:
+            b = pw.chromium.launch(executable_path=CHROME)
+            p = b.new_page(viewport={"width": 400, "height": 860})
+            p.on("pageerror", lambda e: errs.append(str(e)))
+            p.goto(f"http://127.0.0.1:{PORT}/index.html"); p.wait_for_timeout(300)
+            p.evaluate("S.profile={name:'G',av:'🦁'}; S.screen='testIntro'; render()")
+            assert "min" in p.inner_text("main") and "IELTS" in p.inner_text("main")
+            p.click('[data-a="startTest"]'); p.wait_for_timeout(300)
+            assert p.locator("#tclock").count() == 1, "clock not shown in level check"
+            print("level check clock:", p.inner_text("#tclock"))
+            # listening: answer one question, then let time run out
+            p.evaluate("T.sel = T.order[0]; testNext()")
+            p.evaluate("T.secEnd = Date.now() + 1200"); p.wait_for_timeout(2600)
+            assert p.evaluate("T.si") == 1, p.evaluate("T.si")
+            assert p.evaluate("T.resp.listen.length") == 2
+            assert p.locator("#tclock").count() == 1
+            # run out of time in every other section, with nothing answered
+            for k in range(3):
+                p.evaluate("T.secEnd = Date.now() - 10"); p.wait_for_timeout(1300)
+            assert p.evaluate("S.screen") in ("results", "review"), p.evaluate("S.screen")
+            res = p.evaluate("S.results"); print("results after time-outs:", res)
+            assert all(v == v and v is not None for v in res.values())
+            assert res["speak"] <= 30 and res["write"] <= 30, res
+
+            # practice: writing ends when time is up and the text written so far is marked
+            p.evaluate("S.screen='home'; render(); prxStart('write','B')"); p.wait_for_timeout(200)
+            assert p.locator("#prxclock").count() == 1
+            assert "20:00" in p.inner_text("#prxclock") or "19:5" in p.inner_text("#prxclock"), p.inner_text("#prxclock")
+            p.fill("#prxtext", "I think young people should learn English because it helps them find work")
+            p.evaluate("PRX.end = Date.now() + 1100"); p.wait_for_timeout(1500)
+            assert p.locator("#prxclock.warn").count() == 1   # last minute turns red
+            p.wait_for_timeout(1200)
+            assert p.evaluate("S.screen") == "prxDone", p.evaluate("S.screen")
+            txt = p.inner_text("main"); assert "Time ran out" in txt, txt[:300]
+            print("writing time-up ok, score", p.evaluate("PRX.pct"))
+            # practice: reading with nothing answered
+            p.evaluate("prxStart('read','A')"); p.wait_for_timeout(200)
+            p.evaluate("PRX.end = Date.now() - 10"); p.wait_for_timeout(1300)
+            assert p.evaluate("S.screen") == "prxDone" and p.evaluate("PRX.extra.right") == 0
+            # practice: listening finished in time shows the time used
+            p.evaluate("prxStart('listen','A')"); p.wait_for_timeout(200)
+            p.evaluate("PRX.end -= 65000; prxFinish()"); p.wait_for_timeout(200)
+            assert "You finished in 1:0" in p.inner_text("main"), p.inner_text("main")[:300]
+            # speaking practice is timed too, leaving stops the clock
+            p.evaluate("prxStart('speak','B')"); p.wait_for_timeout(200)
+            assert p.locator("#prxclock").count() == 1
+            p.click('[data-a="openSkills"]') if p.locator('[data-a="openSkills"]').count() else p.evaluate("A.openSkills()")
+            p.wait_for_timeout(1300); assert p.evaluate("S.screen") == "skills"
+            p.screenshot(path="/tmp/timer.png")
+            b.close()
+        assert not errs, errs
+        print("TIMER CHECKS PASSED")
+    finally:
+        srv.terminate()
+
+if __name__ == "__main__":
+    main()
