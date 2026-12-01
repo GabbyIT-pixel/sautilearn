@@ -8,6 +8,7 @@ with sync_playwright() as pw:
   def say(t):
     p.evaluate("t => learnerSays(t, 'typed')", t); p.wait_for_timeout(200); return p.evaluate("C.log[C.log.length-1].text")
   print("A", say("Can you give me advice on how to get a job?"))
+  r = say("I want you to advice me on how could I get a girl friend"); assert "becoming real friends" in r, r
   print("B", say("What is the capital of Japan?"))
   print("step", p.evaluate("C.step"))
   # simulate the on-phone AI

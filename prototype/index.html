@@ -1128,7 +1128,7 @@ function learnerSays(text, how, durMs){
   if (how === "voice"){ const n = text.split(/\s+/).length; C.voiceWords += n; C.voiceMs += Math.max(1500, n * 300, durMs || 0); }   // never above about 200 words per minute
   if (cv.ai){ saveConvo(); aiReply(); return; }
   const chat = smallTalk(text, cv);
-  if (!chat && aiAvailable() && !(st.slot && st.slot.test(text) && cv.id !== "any") && /\?\s*$|\b(give me (some |an )?advice|any advice|advise me|how (can|do|should) i|what should i|help me|tell me about|explain)\b/i.test(text)){
+  if (!chat && aiAvailable() && (/\?\s*$/.test(text) || (ASKING.test(text) && !/\bmy advice\b/i.test(text)))){
     C.thinking = true; if (C.video) flashAv("thinking", 1800); render(); scrollChat();
     const me = C;
     askAside(text).then(r => {
@@ -1179,11 +1179,12 @@ function smallTalk(text, cv){
     return {reply:"No problem, let me say it again more slowly.", mood:"warm", joiner:""};
   const ask = x.match(/\bwhat (?:does|is) ["']?([a-z' -]{2,25}?)["']? mean\b/);
   if (ask){ const w = (cv.words || []).find(w => w[0] === ask[1].trim()); return {reply: w ? `"${w[0]}" means ${w[1]}.` : `Good question! "${ask[1].trim()}" is a word I can explain after our chat in your feedback.`, mood:"thinking"}; }
-  const st = cv.steps[C.step], answers = st && st.slot && st.slot.test(text) && !/\?\s*$/.test(text);
-  if (aiAvailable() || answers || (st && st.slot && st.slot.test(text) && cv.id !== "any")) return null;   // a normal answer, or the AI answers it
+  const asking = /\?\s*$/.test(text) || (ASKING.test(x) && !/\bmy advice\b/.test(x));
+  const st = cv.steps[C.step], answers = st && st.slot && st.slot.test(text) && !asking;
+  if (aiAvailable() || answers || (!asking && st && st.slot && st.slot.test(text) && cv.id !== "any")) return null;   // a normal answer, or the AI answers it
   const adv = adviceFor(x); if (adv) return {reply:adv, mood:"warm"};
   if (/\?\s*$/.test(text) && /\b(you|your)\b/.test(x)) return {reply:"Good question! I'd say it depends, but I'm more curious about you.", mood:"thinking"};
-  if (/\?\s*$/.test(text) || /\b(give me (some )?advice|any advice|help me|tell me about|explain)\b/.test(x))
+  if (/\?\s*$/.test(text) || (ASKING.test(x) && !/\bmy advice\b/.test(x)))
     return {reply:"That's a great question! I'm the simple offline version, so I can only answer some questions. Turn on smart conversations on the Talk screen, or use the camp Hub, and I can answer anything.", mood:"thinking"};
   return null;
 }
@@ -2463,11 +2464,12 @@ const ADVICE = [
   [/\b(sad|stress|stressed|worried|anxious|lonely|depress)\b/, "I'm sorry you feel this way. Talking helps: please speak to someone you trust, like a friend, a teacher or a camp counsellor. Rest, move your body a little, and be kind to yourself."],
   [/\b(sick|ill|pain|fever|headache|health|doctor)\b/, "Please visit the health centre and tell the nurse how you feel. Drink clean water, rest, and do not take medicine without advice from a health worker."],
   [/\b(sleep|tired)\b/, "Try to sleep at the same time every night, stop using your phone 30 minutes before bed, and avoid tea or coffee in the evening."],
-  [/\b(girl ?friend|boy ?friend|love|relationship|crush|marry|wife|husband)\b/, "Be yourself, be respectful and take time to become friends first. Talk honestly, listen well, and remember that a good relationship makes both people feel safe and happy."],
+  [/\b(girl ?friend|boy ?friend|love|relationship|crush|marry|wife|husband|date|dating)\b/, "Good question! Start by becoming real friends: be kind, smile, and ask about her interests, then really listen. Take care of yourself, be honest and confident, and spend time together at events, church or clubs. If she says no, respect it kindly. The right person will like you for who you are."],
   [/\b(friend|friends|shy|confidence|confident)\b/, "Start with small steps: smile, say hello and ask one question about the other person. Join a club, a sport or a choir; it is easier to make friends when you do something together."]
 ];
+const ASKING = /\b(advi[cs]e|advices|suggest|recommend|tips?|help me|teach me|show me how|how (can|could|do|should|would|will) i|how to|what (can|should|could) i do|should i|is it (good|ok|okay|bad)|tell me about|explain)\b/i;
 function adviceFor(x){
-  if (!/\b(give me (some |an )?advice|any advice|advice (on|about|for)|advise me|how (can|do|should) i|what should i|help me|tips? (for|on|to|about)|how to|should i)\b/.test(x)) return null;
+  if (!ASKING.test(x) || /\bmy advice\b/.test(x)) return null;
   const hit = ADVICE.find(a => a[0].test(x));
   return hit ? hit[1] : null;
 }
