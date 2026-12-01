@@ -1128,7 +1128,7 @@ function learnerSays(text, how, durMs){
   if (how === "voice"){ const n = text.split(/\s+/).length; C.voiceWords += n; C.voiceMs += Math.max(1500, n * 300, durMs || 0); }   // never above about 200 words per minute
   if (cv.ai){ saveConvo(); aiReply(); return; }
   const chat = smallTalk(text, cv);
-  if (!chat && aiAvailable() && (/\?\s*$/.test(text) || (ASKING.test(text) && !/\bmy advice\b/i.test(text)))){
+  if (!chat && aiAvailable() && !(st.slot && st.slot.test(text) && cv.id !== "any") && (/\?\s*$/.test(text) || (ASKING.test(text) && !/\bmy advice\b/i.test(text)))){
     C.thinking = true; if (C.video) flashAv("thinking", 1800); render(); scrollChat();
     const me = C;
     askAside(text).then(r => {
@@ -1181,7 +1181,7 @@ function smallTalk(text, cv){
   if (ask){ const w = (cv.words || []).find(w => w[0] === ask[1].trim()); return {reply: w ? `"${w[0]}" means ${w[1]}.` : `Good question! "${ask[1].trim()}" is a word I can explain after our chat in your feedback.`, mood:"thinking"}; }
   const asking = /\?\s*$/.test(text) || (ASKING.test(x) && !/\bmy advice\b/.test(x));
   const st = cv.steps[C.step], answers = st && st.slot && st.slot.test(text) && !asking;
-  if (aiAvailable() || answers || (!asking && st && st.slot && st.slot.test(text) && cv.id !== "any")) return null;   // a normal answer, or the AI answers it
+  if (aiAvailable() || answers || (st && st.slot && st.slot.test(text) && cv.id !== "any")) return null;   // role-play questions the script expects stay in the script   // a normal answer, or the AI answers it
   const adv = adviceFor(x); if (adv) return {reply:adv, mood:"warm"};
   if (/\?\s*$/.test(text) && /\b(you|your)\b/.test(x)) return {reply:"Good question! I'd say it depends, but I'm more curious about you.", mood:"thinking"};
   if (/\?\s*$/.test(text) || (ASKING.test(x) && !/\bmy advice\b/.test(x)))
@@ -2467,7 +2467,7 @@ const ADVICE = [
   [/\b(girl ?friend|boy ?friend|love|relationship|crush|marry|wife|husband|date|dating)\b/, "Good question! Start by becoming real friends: be kind, smile, and ask about her interests, then really listen. Take care of yourself, be honest and confident, and spend time together at events, church or clubs. If she says no, respect it kindly. The right person will like you for who you are."],
   [/\b(friend|friends|shy|confidence|confident)\b/, "Start with small steps: smile, say hello and ask one question about the other person. Join a club, a sport or a choir; it is easier to make friends when you do something together."]
 ];
-const ASKING = /\b(advi[cs]e|advices|suggest|recommend|tips?|help me|teach me|show me how|how (can|could|do|should|would|will) i|how to|what (can|should|could) i do|should i|is it (good|ok|okay|bad)|tell me about|explain)\b/i;
+const ASKING = /\b(advi[cs]e|advices|suggest|recommend|tips?|help me|teach me|show me how|how (can|could|do|should|would|will) i|^how to|(tell|show|teach) me how to|what (can|should|could) i do|^should i|is it (good|ok|okay|bad)|tell me about|explain)\b/i;
 function adviceFor(x){
   if (!ASKING.test(x) || /\bmy advice\b/.test(x)) return null;
   const hit = ADVICE.find(a => a[0].test(x));
