@@ -35,7 +35,7 @@ try:
         p.screenshot(path=SH + "p-talk.png", full_page=True)
         # Talia in video
         p.click('[data-a="chooseMode"][data-v="meet"]'); p.click('[data-a="startConvo"][data-v="meet|video"]')
-        assert "I'm Talia" in p.inner_text(".subs") and p.evaluate("document.querySelector('#av img.pphoto').src === PARTNER_PHOTO.f")
+        assert "I'm Talia" in p.inner_text(".subs") and p.evaluate("document.querySelector('#av img.pphoto').src.endsWith(PARTNER_PHOTO.f)")
         p.wait_for_timeout(400); p.screenshot(path=SH + "p-keza.png")
         p.click('[data-a="convEnd"]') if p.locator('[data-a="convEnd"]').count() else None
         p.goto("http://127.0.0.1:8775/index.html"); p.wait_for_timeout(400)
@@ -43,9 +43,9 @@ try:
         # switch to Rowan
         p.click('.partner[data-v="m"]')
         assert "on" in p.get_attribute('.partner[data-v="m"]', "class") and p.evaluate("S.partner") == "m"
-        assert p.evaluate("document.querySelector('.convcard .fimg').src === PARTNER_PHOTO.m") and "Rowan wants" in p.inner_text(".convcard >> nth=0")
+        assert p.evaluate("document.querySelector('.convcard .fimg').src.endsWith(PARTNER_PHOTO.m)") and "Rowan wants" in p.inner_text(".convcard >> nth=0")
         p.click('[data-a="chooseMode"][data-v="interview"]'); p.click('[data-a="startConvo"][data-v="interview|video"]')
-        assert p.evaluate("document.querySelector('#av img.pphoto').src === PARTNER_PHOTO.m") and "Mr Rowan" in p.inner_text("main")
+        assert p.evaluate("document.querySelector('#av img.pphoto').src.endsWith(PARTNER_PHOTO.m)") and "Mr Rowan" in p.inner_text("main")
         p.wait_for_timeout(400); p.screenshot(path=SH + "p-ganza.png")
         p.evaluate("S.convo = null; C = null; save(); go('talk')")
         p.click('.partner[data-v="f"]')
