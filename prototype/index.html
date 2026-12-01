@@ -402,6 +402,7 @@ const TX = {
   choose:["Choose","Hitamo"],
   noVoices:["This phone has no English voices. Install one in the phone's speech settings.","Iyi telefone nta majwi y'Icyongereza ifite. Shyiramo rimwe mu igenamiterere ry'amajwi."],
   voiceTone:["Tone","Imiterere y'ijwi"],
+  tone_young:["Young and fresh","Gito kandi gishya"],
   tone_normal:["Natural","Bisanzwe"], tone_soft:["Softer and slower","Ryoroshye kandi buhoro"], tone_bright:["Brighter","Rirangurura"],
   voiceTip:["Tap ▶ to listen. Voices marked ✨ sound the most natural. More voices: Microsoft Edge, or your phone's text-to-speech settings.","Kanda ▶ wumve. Amajwi afite ✨ ni yo yumvikana neza kurusha. Andi majwi: Microsoft Edge, cyangwa igenamiterere rya telefone."],
   listenFirst:["Listen first","Banza wumve"],
@@ -471,27 +472,33 @@ function africanVoice(){
 }
 function partnerVoice(u){
   if (!C || !C.partner || !("speechSynthesis" in window)) return;
-  const vs = speechSynthesis.getVoices().filter(v => /^en/i.test(v.lang) && !/\b(ana|maisie|child|kid|junior)\b/i.test(v.name));
+  // The 18+ conversations always use an adult voice; the youthful voice is for everyday practice only.
+  const adultOnly = !!(C.id && (convoById(C.id) || {}).adult);
+  const tone0 = S.voice && S.voice[C.partner] && S.voice[C.partner].tone;
+  const youthful = C.partner === "f" && !adultOnly && (!tone0 || tone0 === "young");
+  const vs = speechSynthesis.getVoices().filter(v => /^en/i.test(v.lang) && (youthful || !/\b(ana|maisie|child|kid|junior)\b/i.test(v.name)));
   // East African English first (closest to how a young Rwandan speaks English), then other African English, then the rest
   const AFRICA = ["en-RW", "en-KE", "en-TZ", "en-UG", "en-NG", "en-GH", "en-ZA"];
-  const fem = /female|woman|asilia|imani|ezinne|leah|luna|samantha|victoria|karen|moira|tessa|fiona|serena|zira|susan|hazel|libby|sonia|jenny|aria|natasha|kate|emma|amy|joanna/i;
+  const fem = /\bana\b|maisie|female|woman|asilia|imani|ezinne|leah|luna|samantha|victoria|karen|moira|tessa|fiona|serena|zira|susan|hazel|libby|sonia|jenny|aria|natasha|kate|emma|amy|joanna/i;
   const mal = /\bmale\b|\bman\b|chilemba|elimu|abeo|luke|daniel|alex\b|fred|george|ryan|guy|david|mark|james|thomas|arthur|oliver|brian|matthew/i;
   const nat = /natural|neural|online|enhanced|premium|wavenet|studio/i;
   const pool = C.partner === "m" ? vs.filter(v => mal.test(v.name) && !fem.test(v.name)) : vs.filter(v => fem.test(v.name));
   const rank = v => { const i = AFRICA.findIndex(l => v.lang.replace("_", "-").toLowerCase().startsWith(l.toLowerCase())); return (i < 0 ? 100 : i * 2) - (nat.test(v.name) ? 1 : 0); };
   const chosen = S.voice && S.voice[C.partner] && vs.find(v => v.name === S.voice[C.partner].name);
-  const want = chosen || pool.slice().sort((a, b) => rank(a) - rank(b))[0];
+  const young = youthful && pool.find(v => /\b(ana|maisie)\b/i.test(v.name));   // youthful neural voices (Edge: Ana, Maisie)
+  const want = (adultOnly && chosen && /\b(ana|maisie)\b/i.test(chosen.name) ? null : chosen) || young || pool.slice().sort((a, b) => rank(a) - rank(b))[0];
   if (want){ try { u.voice = want; } catch(e){} u.lang = want.lang; }
   const tone = S.voice && S.voice[C.partner] && S.voice[C.partner].tone;
-  const tn = tone || (C.partner === "f" ? "bright" : "normal");      // Talia: bright, youthful (adult) voice by default
-  u.pitch = {soft:0.92, bright:1.12}[tn] || (C.partner === "m" ? 0.95 : 1);
+  const tn = adultOnly && (!tone || tone === "young") ? "bright" : (tone || (C.partner === "f" ? "young" : "normal"));
+  u.pitch = {soft:0.92, bright:1.12, young:(young ? 1.05 : 1.3)}[tn] || (C.partner === "m" ? 0.95 : 1);
+  if (tn === "young" && u.rate) u.rate = u.rate * 1.05;
   if (tone === "soft" && u.rate) u.rate = u.rate * 0.95;
 }
 // Voices the learner can choose from for the selected partner (all English voices if the phone does not say which are women's or men's)
 function voicesFor(g){
   if (!("speechSynthesis" in window)) return [];
-  const vs = speechSynthesis.getVoices().filter(v => /^en/i.test(v.lang) && !/\b(ana|maisie|child|kid|junior)\b/i.test(v.name));
-  const fem = /female|woman|asilia|imani|ezinne|leah|luna|samantha|victoria|karen|moira|tessa|fiona|serena|zira|susan|hazel|libby|sonia|jenny|aria|natasha|kate|emma|amy|joanna/i;
+  const vs = speechSynthesis.getVoices().filter(v => /^en/i.test(v.lang) && (g === "f" || !/\b(ana|maisie|child|kid|junior)\b/i.test(v.name)));
+  const fem = /\bana\b|maisie|female|woman|asilia|imani|ezinne|leah|luna|samantha|victoria|karen|moira|tessa|fiona|serena|zira|susan|hazel|libby|sonia|jenny|aria|natasha|kate|emma|amy|joanna/i;
   const mal = /\bmale\b|\bman\b|chilemba|elimu|abeo|luke|daniel|alex\b|fred|george|ryan|guy|david|mark|james|thomas|arthur|oliver|brian|matthew/i;
   const pool = vs.filter(v => g === "m" ? mal.test(v.name) && !fem.test(v.name) : fem.test(v.name));
   return pool.length ? pool : vs;
@@ -1774,7 +1781,7 @@ const A = {
   openVoices(){
     const g = S.partner || "f", vs = voicesFor(g), cur = S.voice && S.voice[g] || {};
     sheet = {q:t("voiceTitle",{name:PARTNERS[g].name}), buttons:(vs.length ? vs.map((v, i) => `<div class="row vrow ${cur.name === v.name ? "on" : ""}"><button class="mini" data-a="voiceTry" data-v="${i}" aria-label="▶">▶</button><span class="grow small">${esc(v.name.replace(/^Microsoft |^Google /, "").replace(/ Online \(Natural\)/, " ✨").replace(/ - English \(([^)]+)\)/, " · $1"))}</span><button class="btn ${cur.name === v.name ? "primary" : "ghost"}" data-a="voicePick" data-v="${i}">${cur.name === v.name ? "✓" : t("choose")}</button></div>`).join("") : `<p class="muted">${t("noVoices")}</p>`)
-      + `<p class="small"><b>${t("voiceTone")}</b></p><div class="chips">${["normal","soft","bright"].map(k => `<button class="chipbtn ${ (cur.tone || (g === "f" ? "bright" : "normal")) === k ? "on" : ""}" data-a="voiceTone" data-v="${k}">${t("tone_" + k)}</button>`).join("")}</div>
+      + `<p class="small"><b>${t("voiceTone")}</b></p><div class="chips">${(g === "f" ? ["young","bright","normal","soft"] : ["normal","soft","bright"]).map(k => `<button class="chipbtn ${ (cur.tone || (g === "f" ? "young" : "normal")) === k ? "on" : ""}" data-a="voiceTone" data-v="${k}">${t("tone_" + k)}</button>`).join("")}</div>
       <p class="muted small">${t("voiceTip")}</p><button class="linkbtn" data-a="closeSheet">${t("back")}</button>`}; render();
   },
   voiceTry(i){ const g = S.partner || "f", v = voicesFor(g)[+i]; if (!v) return; const keep = C; C = {partner:g}; const old = S.voice; S.voice = Object.assign({}, S.voice, {[g]:Object.assign({}, (S.voice || {})[g], {name:v.name})});

@@ -16,6 +16,6 @@ with sync_playwright() as pw:
   pass
   print(p.evaluate("S.voice"))
   p.click('[data-a="closeSheet"]'); p.click('[data-a="chooseMode"][data-v="meet"]'); p.click('[data-a="startConvo"][data-v="meet|audio"]'); p.wait_for_timeout(300)
-  last=p.evaluate("__spoken[__spoken.length-1]"); print(last); assert "Imani" in last[0] and last[1]==0.92
+  last=p.evaluate("__spoken[__spoken.length-1]"); print(last); assert "Imani" in last[0] and last[1] in (0.92,)
   b.close()
 srv.terminate(); assert not errs, errs; print("VOICE OK")
