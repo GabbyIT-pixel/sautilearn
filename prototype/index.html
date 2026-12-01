@@ -872,7 +872,7 @@ const CONVOS = [
       {say:"Can you tell me about a special moment connected to {topic}?", slot:/\S+\s+\S+/, hint:["Try: One day, I ...","Gerageza: One day, I ... (Umunsi umwe, ...)"]},
       {say:"Wow. How did you feel at that moment?", slot:/\S+\s+\S+/, hint:["Try: I felt ... because ...","Gerageza: I felt ... because ..."]},
       {say:"Do your friends or family like {topic} too?", slot:/\S+\s+\S+/, hint:["Try: My friend ... likes it too, but ...","Gerageza: My friend ... likes it too."]},
-      {say:"What would you like to learn or do next with {topic}?", slot:/\S+\s+\S+/, hint:["Try: Next, I would like to ...","Gerageza: Next, I would like to ..."]},
+      {say:"What would you like to learn or try next about {topic}?", slot:/\S+\s+\S+/, hint:["Try: Next, I would like to ...","Gerageza: Next, I would like to ..."]},
       {say:"If you could give one piece of advice about {topic}, what would it be?", slot:/\S+\s+\S+/, hint:["Try: My advice is to ... because ...","Gerageza: My advice is to ..."]},
       {say:"Thank you, {uname}! I really enjoyed talking about {topic} with you. See you next time!", end:true}
     ]},
@@ -1126,6 +1126,12 @@ function learnerSays(text, how, durMs){
   if (C.video){ if (FUNNY.test(text)) flashAv("laugh", 1600); else if (/\b(thank|thanks|yes|great|love|happy)\b/i.test(text)) flashAv("smile", 1500); }
   if (how === "voice"){ const n = text.split(/\s+/).length; C.voiceWords += n; C.voiceMs += Math.max(1500, n * 300, durMs || 0); }   // never above about 200 words per minute
   if (cv.ai){ saveConvo(); aiReply(); return; }
+  const chat = smallTalk(text, cv);
+  if (chat){   // answer what the learner said or asked, then go back to the question
+    const q = (fillName(st.say).match(/[^.!?]*\?/g) || []).pop();
+    partnerLine(chat.reply + (chat.keep === false || !q ? "" : " " + (chat.joiner || "So, ") + q.trim().replace(/^./, c => chat.joiner === "" ? c : c.toLowerCase())), chat.mood);
+    saveConvo(); return;
+  }
   if (C.step === 0 && cv.id === "meet"){ const m = text.match(/(?:name is|i am|i'm|call me)\s+([A-Za-zÀ-ɏ'-]+)/i); if (m) C.uname = m[1][0].toUpperCase() + m[1].slice(1); }
   if (st.slot && st.slot.test(text)) C.slots[C.step] = true;
   const wc = text.split(/\s+/).filter(Boolean).length;
@@ -1138,6 +1144,30 @@ function learnerSays(text, how, durMs){
   partnerLine(fillName(next.say));
   if (next.end) C.done = true;
   saveConvo();
+}
+// Offline partner: understands common things learners say or ask, so the guided talk still feels like a real conversation.
+const ME = {f:{from:"Kigali", likes:"music, especially gospel and afrobeat, and cooking with my sister", fav:"isombe with rice"},
+            m:{from:"Kigali", likes:"football, reading and listening to music", fav:"brochettes with chips"}};
+function smallTalk(text, cv){
+  const x = text.toLowerCase(), g = C.partner || "f", me = ME[g], name = PARTNERS[g].name;
+  if (/\b(you are|you're|you look) (so |very |really )?(beautiful|pretty|cute|handsome|gorgeous|lovely)\b/.test(x))
+    return {reply:"Thank you, that's very kind of you! You can use that to give a nice compliment in English.", mood:"warm"};
+  if (/\b(be my (girl ?friend|boy ?friend|wife|husband|lover|baby)|marry me|i (really )?(love|luv) (you|u)|love you|i miss you|date me|go out with me|kiss)\b/.test(x))
+    return {reply:`That's very kind of you, thank you! But I'm an AI practice partner, so I can't be anyone's ${g === "f" ? "girlfriend" : "boyfriend"}. I'm happy to keep practising English with you, and I hope you meet someone special in real life.`, mood:"warm"};
+  if (/\b(are you (real|human|a robot|an ai|a person)|who made you)\b/.test(x))
+    return {reply:`I'm an AI practice partner in SautiLearn, not a real person. But I really enjoy talking with you!`, mood:"smile"};
+  if (/\b(how old are you|your age)\b/.test(x)) return {reply:"Haha, I'm an AI, so I don't have a real age. Let's say I'm young at heart!", mood:"laugh"};
+  if (/\bwhere (are you from|do you live)\b/.test(x)) return {reply:`I'm from ${me.from}. It's a beautiful city with many hills.`, mood:"smile"};
+  if (/\bwhat('s| is) your (name)\b/.test(x)) return {reply:`My name is ${name}.`, mood:"smile"};
+  if (/\b(what do you like|your hobb|what about you|and you\??$|do you like)\b/.test(x)) return {reply:`I like ${me.likes}.`, mood:"smile"};
+  if (/\b(favou?rite food|what do you eat)\b/.test(x)) return {reply:`My favourite food is ${me.fav}. Delicious!`, mood:"smile"};
+  if (/\b(how are you|how is your day|how's your day)\b/.test(x) && C.step > 0) return {reply:"I'm doing well, thank you for asking!", mood:"smile"};
+  if (/\b(i don'?t understand|what do you mean|say (it|that) again|repeat|slowly|pardon)\b/.test(x))
+    return {reply:"No problem, let me say it again more slowly.", mood:"warm", joiner:""};
+  const ask = x.match(/\bwhat (?:does|is) ["']?([a-z' -]{2,25}?)["']? mean\b/);
+  if (ask){ const w = (cv.words || []).find(w => w[0] === ask[1].trim()); return {reply: w ? `"${w[0]}" means ${w[1]}.` : `Good question! "${ask[1].trim()}" is a word I can explain after our chat in your feedback.`, mood:"thinking"}; }
+  if (/\?\s*$/.test(text) && !/\b(you|your)\b/.test(x) === false) return {reply:"Good question! I'd say it depends, but I'm more curious about you.", mood:"thinking"};
+  return null;
 }
 // Ask the Hub's AI for the partner's next line. If the Hub fails, keep the talk going simply on the phone.
 async function aiReply(){

@@ -124,7 +124,8 @@ def system_prompt(scenario, level, partner="f", topic=""):
         "- Never ask for or repeat phone numbers, addresses, full names, passwords or other private details.\n"
         "- Do not ask about war, violence, why they left their country, or other painful memories. If the learner brings up something painful, answer kindly in one sentence and gently suggest talking to a trusted adult or camp staff, then offer a calmer topic.\n"
         "- Keep everything suitable for children. Refuse anything sexual, violent, hateful or dangerous, and return to the lesson.\n"
-        "- Never say you are human. If asked, say you are an AI practice partner."
+        "- Never say you are human. If asked, say you are an AI practice partner.\n"
+        "- If the learner asks you to be their girlfriend or boyfriend, says they love you or asks for a relationship, thank them kindly, explain you are an AI practice partner and cannot be in a relationship, and carry on the conversation warmly."
     )
 
 

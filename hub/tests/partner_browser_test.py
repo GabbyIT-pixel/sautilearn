@@ -59,6 +59,12 @@ try:
         p.screenshot(path=SH + "p-topic.png")
         p.click('[data-a="startConvo"][data-v="any|audio"]')
         assert "talk about fashion" in them(p) and "I'm Talia" in them(p), them(p)
+        step = p.evaluate("C.step")
+        say(p, "Will you be my girlfriend?")
+        assert "AI practice partner" in them(p) and "why did you choose this topic?" in them(p), them(p)
+        say(p, "Where are you from?"); assert "Kigali" in them(p)
+        say(p, "Sorry, I don't understand"); assert "more slowly" in them(p) and "Why did you choose" in them(p), them(p)
+        assert p.evaluate("C.step") == step, "questions from the learner must not skip the conversation forward"
         for line in ["I chose fashion because I love making clothes for my sisters.", "I like the bright colours of kitenge fabric most.",
                      "I became interested when I was twelve years old.", "One day I made a dress for my mother and she wore it to church.",
                      "I felt very proud because everyone liked it.", "My best friend likes fashion too, but she prefers shoes.",
