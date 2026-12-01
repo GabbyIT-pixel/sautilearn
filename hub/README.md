@@ -38,6 +38,17 @@ A donated or school laptop is enough. Nothing has to be bought if one already ex
 
 To copy the setup to another camp without internet, copy Ollama's installer, the `.ollama/models` folder and this repository onto a USB stick.
 
+## Natural voices (optional, free)
+
+Phones' built-in voices can sound robotic. The Hub can give Talia and Rowan warm, natural voices with **Piper**, a free, open-source voice program that works offline:
+
+```
+pip install piper-tts
+python3 -m piper.download_voices en_GB-jenny_dioco-medium en_GB-northern_english_male-medium --download-dir hub/voices
+```
+
+Restart the Hub; it prints "Voices: natural Piper voices". To try other voices, listen to the samples at <https://rhasspy.github.io/piper-samples/>, download one, and start the Hub with `SAUTI_VOICE_F=<name>` or `SAUTI_VOICE_M=<name>`. Without Piper, the app uses the most natural voice the phone has.
+
 ## Learners' side
 
 1. Join the room's Wi-Fi.
@@ -64,6 +75,7 @@ Options:
 | `--port N` | Port for phones (default 8080) |
 | `--backend openai --ai-url http://127.0.0.1:8081` | Use llama.cpp's `llama-server`, LM Studio or another local OpenAI-compatible server instead of Ollama |
 | `--backend mock` | No AI at all; predictable answers for testing the app |
+| `--piper CMD --voices DIR` | Piper command and voice folder for natural voices (defaults: `piper`, `hub/voices`) |
 
 ## For developers
 

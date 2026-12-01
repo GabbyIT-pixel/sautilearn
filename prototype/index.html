@@ -149,6 +149,10 @@ details.card summary{cursor:pointer}
 .vav.smile{filter:brightness(1.06) saturate(1.06);transform:scale(1.03)}
 .vav.laugh{filter:brightness(1.08);animation:bounce .28s 6 alternate}
 .vav.nod{animation:nodPhoto 1.3s infinite ease-in-out}
+.vav.surprised{transform:scale(1.05) translateY(-4px);filter:brightness(1.05)}
+.vav.thinking{transform:rotate(-2.5deg) translateX(-3px)}
+.vav.laugh .pphoto{animation:laughShake .22s 6 alternate}
+@keyframes laughShake{from{transform:translateY(0) rotate(0)}to{transform:translateY(-3px) rotate(1deg)}}
 @keyframes speakPulse{50%{transform:scale(1.025);box-shadow:0 0 0 12px rgba(20,184,166,.18),0 8px 24px rgba(0,0,0,.18)}}
 @keyframes nodPhoto{0%,100%{transform:rotate(0)}50%{transform:rotate(1.5deg) translateY(3px)}}
 .talkwave{position:absolute;left:50%;bottom:-6px;transform:translateX(-50%);display:none;gap:4px;align-items:flex-end;height:22px;background:#fff;border-radius:12px;padding:4px 9px;box-shadow:0 2px 8px rgba(0,0,0,.15)}
@@ -934,7 +938,7 @@ async function checkHub(){
     const ctl = new AbortController(); const tm = setTimeout(() => ctl.abort(), 3000);
     const r = await fetch("/api/status", {cache:"no-store", signal:ctl.signal}); clearTimeout(tm);
     const s = await r.json();
-    HUB = {checked:true, ok:s.app === "sautilearn-hub", ai:s.app === "sautilearn-hub" && !!s.ai};
+    HUB = {checked:true, ok:s.app === "sautilearn-hub", ai:s.app === "sautilearn-hub" && !!s.ai, voices:s.app === "sautilearn-hub" && !!s.voices};
   } catch(e){ HUB = {checked:true, ok:false, ai:false}; }
   return HUB;
 }
@@ -1034,9 +1038,44 @@ const convoById = (id, g0) => {
   return _cv[k] || (_cv[k] = personalize(base, g));
 };
 const convLv = () => (C && C.lv) || convoById(C.id).lv;
-function convSay(text){ const cv = convoById(C.id); const rate = {A1:0.8, A2:0.85, B1:0.95}[convLv()] || 1; if (C.video) avatarSay(text, rate); else speak(text, rate); C.lastPartnerAt = Date.now(); C.lastPartnerWords = text.split(/\s+/).length; }
-function partnerLine(text){
-  C.log.push({who:"them", text}); convSay(text);
+function convSay(text, mood){
+  const rate = {A1:0.8, A2:0.85, B1:0.95}[convLv()] || 1;
+  C.lastPartnerAt = Date.now(); C.lastPartnerWords = text.split(/\s+/).length;
+  if (C.video) showMood(mood || moodOf(text), "before");
+  if (HUB.voices) return hubVoice(text, rate, mood);       // natural voice from the Hub
+  if (C.video) avatarSay(text, rate, mood); else speak(text, rate);
+}
+// Faces: the partner reacts like a person: laughs at funny things, looks surprised, smiles warmly, thinks.
+function moodOf(text){
+  if (/\b(haha+|hehe|that's funny|so funny)\b/i.test(text)) return "laugh";
+  if (/\b(wow|really\?|no way|amazing)\b/i.test(text)) return "surprised";
+  if (/\b(sorry|you matter|take care|thank you for being honest)\b/i.test(text)) return "warm";
+  return HAPPY.test(text) ? "smile" : null;
+}
+function showMood(mood, when){
+  if (!mood) return;
+  const k = mood === "warm" ? "smile" : mood;
+  if (["laugh", "smile", "surprised", "thinking"].includes(k)) flashAv(k, when === "before" ? (k === "laugh" ? 1500 : 1200) : 2200);
+  else if (k === "nod") flashAv("nod", 1400);
+}
+// Natural Piper voice from the Hub; falls back to the phone's voice.
+let hubAudio = null;
+async function hubVoice(text, rate, mood){
+  const me = C;
+  try {
+    const r = await fetch("/api/tts", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({text, partner:C.partner})});
+    if (!r.ok) throw new Error("tts");
+    const url = URL.createObjectURL(await r.blob());
+    if (C !== me) return;
+    if (hubAudio){ try { hubAudio.pause(); } catch(e){} }
+    const a = new Audio(url); hubAudio = a; a.playbackRate = Math.max(0.85, rate);
+    if (C.video) setAv("talking", true);
+    const done = () => { if (C && C.video){ setAv("talking", false); showMood(mood || moodOf(text), "after"); } URL.revokeObjectURL(url); };
+    a.onended = done; a.onerror = done; await a.play();
+  } catch(e){ if (C === me){ if (C.video) avatarSay(text, rate, mood); else speak(text, rate); } }
+}
+function partnerLine(text, mood){
+  C.log.push({who:"them", text}); convSay(text, mood);
   C.startedAt = C.startedAt || Date.now();
   if (!C.breakShown && Date.now() - C.startedAt > 25 * 60000){ C.breakShown = true; setTimeout(() => toast(t("breakNote")), 2500); }
 }
@@ -1078,12 +1117,12 @@ function learnerSays(text, how, durMs){
 // Ask the Hub's AI for the partner's next line. If the Hub fails, keep the talk going simply on the phone.
 async function aiReply(){
   const me = C, cv = convoById(C.id);
-  C.thinking = true; if (C.video) setAv("nod", true); render(); scrollChat();
+  C.thinking = true; if (C.video){ setAv("nod", true); const last = C.log[C.log.length - 1]; if (last && FUNNY.test(last.text)) flashAv("laugh", 1600); else flashAv("thinking", 1800); } render(); scrollChat();
   let reply = null, note = null;
   try {
-    const hist = C.log.filter(x => !x.skip).slice(-12).map(x => ({who:x.who, text:x.text}));
+    const hist = C.log.filter(x => !x.skip).slice(-16).map(x => ({who:x.who, text:x.text}));
     const r = await hubPost("/api/chat", {scenario:cv.ai, level:C.lv, partner:C.partner, topic:C.topic || "", adult:!!(S.profile && S.profile.adult), history:hist}, 75000);
-    reply = r && r.reply; if (r && r.care) me.care = true;
+    reply = r && r.reply; if (r && r.care) me.care = true; me.mood = r && r.mood;
   } catch(e){ note = e.message === "busy" ? "hubBusy" : "hubLost"; }
   if (C !== me) return;                       // learner left while waiting
   C.thinking = false; if (C.video) setAv("nod", false);
@@ -1091,7 +1130,7 @@ async function aiReply(){
     C.aiFails = (C.aiFails || 0) + 1; toast(t(note || "hubLost"));
     const fl = FOLLOW[C.lv] || FOLLOW.B1; reply = fl[C.aiFails % fl.length];
   } else C.aiFails = 0;
-  partnerLine(reply); saveConvo(); render(); scrollChat();
+  partnerLine(reply, C.mood); C.mood = null; saveConvo(); render(); scrollChat();
 }
 function analyzeConvo(extra){
   const cv = convoById(C.id); const mine = C.log.filter(x => x.who === "me" && !x.skip);
@@ -1220,10 +1259,9 @@ function flashAv(k, ms){ setAv(k, true); clearTimeout(flashTimers[k]); flashTime
 setInterval(() => { const el = document.getElementById("av"); if (!el || AV.laugh) return; el.classList.add("blink"); setTimeout(() => el.classList.remove("blink"), 150); }, 3600);
 const FUNNY = /\b(haha+|hehe|funny|joke|laugh|lol)\b|😂|😄/i;
 const HAPPY = /!|\b(great|wonderful|nice|interesting|good luck|welcome|well done)\b/i;
-function avatarSay(text, rate){
+function avatarSay(text, rate, mood){
   const words = text.split(/\s+/).length; let ended = false;
-  const done = () => { if (ended) return; ended = true; setAv("talking", false); if (/\bhaha\b/i.test(text)) flashAv("laugh", 1600); else if (HAPPY.test(text)) flashAv("smile", 2200); };
-  if (/\bhaha\b/i.test(text)) flashAv("laugh", 1400);
+  const done = () => { if (ended) return; ended = true; setAv("talking", false); showMood(mood || moodOf(text), "after"); };
   setAv("talking", true);
   try {
     if (!("speechSynthesis" in window)) throw new Error("no tts");

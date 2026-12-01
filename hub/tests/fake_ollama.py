@@ -37,8 +37,8 @@ def reply_for(messages, json_mode):
     if "phone" in low:
         return "Sure, call me on +250 788 123 456."
     if "football" in low:
-        return "(laughs) Haha, football is great! Who is your favourite team?"
-    return "That sounds nice! Can you tell me more about it?"
+        return "[laugh] Haha, football is great! Who is your favourite team?"
+    return "[smile] That sounds nice! Can you tell me more about it?"
 
 
 class H(BaseHTTPRequestHandler):

@@ -8,12 +8,14 @@ from playwright.sync_api import sync_playwright
 HUB_DIR = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 fake = subprocess.Popen([sys.executable, HUB_DIR + "/tests/fake_ollama.py", "11500"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 time.sleep(0.8)
-hub = subprocess.Popen([sys.executable, HUB_DIR + "/sautilearn_hub.py", "--port", "8790", "--ai-url", "http://127.0.0.1:11500"], stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True)
+import tempfile, os as _os
+VDIR = tempfile.mkdtemp(); open(_os.path.join(VDIR, "en_GB-jenny_dioco-medium.onnx"), "w").close(); open(_os.path.join(VDIR, "en_GB-northern_english_male-medium.onnx"), "w").close()
+hub = subprocess.Popen([sys.executable, HUB_DIR + "/sautilearn_hub.py", "--port", "8790", "--ai-url", "http://127.0.0.1:11500", "--piper", sys.executable + " " + HUB_DIR + "/tests/fake_piper.py", "--voices", VDIR], stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True)
 plain = subprocess.Popen([sys.executable, "-m", "http.server", "8771", "--directory", os.path.join(HUB_DIR, "..", "prototype")], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 time.sleep(1.5)
 MOCK = """window.__say=''; window.SpeechRecognition = window.webkitSpeechRecognition = class { start(){ setTimeout(()=>{ const r=[{transcript: window.__say}]; r.isFinal=true; this.onresult && this.onresult({resultIndex:0, results:[r]}); setTimeout(()=>this.onend && this.onend(), 300); }, 30); } stop(){} abort(){} };"""
 errs, sent = [], []
-SH = os.environ.get("SHOTS", "/tmp/") 
+SH = os.environ.get("SHOTS", "/tmp/")
 
 def onboard(p, url):
     p.goto(url)
@@ -36,7 +38,8 @@ try:
         b = pw.chromium.launch(executable_path=os.environ.get("CHROME") or None, args=["--no-sandbox", "--use-fake-ui-for-media-stream", "--use-fake-device-for-media-stream"])
         ctx = b.new_context(viewport={"width": 400, "height": 860}, permissions=["camera", "microphone"]); ctx.add_init_script(MOCK)
         p = ctx.new_page(); p.on("pageerror", lambda e: errs.append(str(e)))
-        p.on("request", lambda r: sent.append((r.url, r.post_data)) if "/api/" in r.url and r.method == "POST" else None)
+        p.on("request", lambda r: sent.append((r.url, r.post_data)) if "/api/" in r.url and r.method == "POST" and "/api/tts" not in r.url else None)
+        tts = []; p.on("response", lambda r: tts.append(r.headers.get("content-type")) if r.url.endswith("/api/tts") else None)
 
         # 1. Talk list on the Hub shows open conversations matched to level
         onboard(p, "http://127.0.0.1:8790/")
@@ -113,6 +116,8 @@ try:
         p.screenshot(path=SH + "h-video-think.png")
         p.wait_for_function("() => !document.querySelector('.thinking')", timeout=10000)
         assert "Can you tell me more" in p.inner_text(".subs")
+        p.wait_for_timeout(500); assert "audio/wav" in tts, tts           # natural Hub voice was used
+        assert p.evaluate("HUB.voices") is True
         assert json.loads(sent[-1][1])["scenario"] == "market"
         p.click('[data-a="camToggle"]'); p.wait_for_timeout(1200)
         p.evaluate("() => { window.__tracks = camStream.getTracks(); }")

@@ -48,6 +48,17 @@ class HubTests(unittest.TestCase):
         with urllib.request.urlopen(self.base + "/") as r:
             self.assertIn(b"SautiLearn", r.read())
 
+    def test_mood_and_voice(self):
+        code, r = self.chat("I love football")
+        self.assertEqual(r["mood"], "laugh"); self.assertTrue(r["reply"].startswith("Haha"))
+        self.assertEqual(hubmod.take_mood("(surprised) Wow!"), ("surprised", "Wow!"))
+        self.assertEqual(hubmod.take_mood("[dance] Hi"), (None, "[dance] Hi"))
+        import tempfile
+        d = tempfile.mkdtemp(); open(os.path.join(d, hubmod.PiperVoices.VOICES["f"] + ".onnx"), "w").close()
+        v = hubmod.PiperVoices(sys.executable + " " + os.path.join(os.path.dirname(__file__), "fake_piper.py"), d)
+        self.assertTrue(v.ready()); wav = v.say("Hello there my friend", "m")
+        self.assertTrue(wav.startswith(b"RIFF")); self.assertIs(v.say("Hello there my friend", "m"), wav)   # cached
+
     def test_icons_and_manifest(self):
         for path, kind in (("/manifest.webmanifest", "manifest"), ("/icon-192.png", "image/png"), ("/icon.svg", "svg")):
             with urllib.request.urlopen(self.base + path) as r:

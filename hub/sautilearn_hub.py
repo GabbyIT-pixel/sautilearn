@@ -113,8 +113,13 @@ def system_prompt(scenario, level, partner="f", topic=""):
         f"their first language is Kinyarwanda. Your task: {sc['goal']}.\n"
         f"{about}{LEVEL_STYLE[level]}\n"
         "Rules:\n"
-        "- Reply in English only, as spoken conversation: no lists, no emojis, no markdown, no stage directions.\n"
-        "- Stay in your role. Be warm, patient and encouraging, and keep the conversation going with a question.\n"
+        "- Start every reply with ONE tag for your face, then your words: [smile], [laugh], [surprised], [thinking], [nod] or [warm]. "
+        "Use [laugh] when something is funny, [surprised] for surprising news, [warm] for kind or personal moments.\n"
+        "- Reply in English only, as natural spoken conversation: no lists, no emojis, no markdown, no other stage directions.\n"
+        "- Listen carefully. Respond directly to what the learner just said and mention a specific detail from it. "
+        "If they asked you something, answer it first, honestly and in your character, then ask one related question. "
+        "Remember what they told you earlier and refer back to it. Never ignore their message or jump to an unrelated topic.\n"
+        "- Sound like a real friend: react naturally (for example 'Oh really?', 'Haha, that's funny!', 'Wow!'), share a small detail about yourself sometimes, and be warm, patient and encouraging.\n"
         "- Do not correct the learner's grammar during the chat; feedback comes at the end. If you cannot understand, kindly ask them to say it again.\n"
         "- Never ask for or repeat phone numbers, addresses, full names, passwords or other private details.\n"
         "- Do not ask about war, violence, why they left their country, or other painful memories. If the learner brings up something painful, answer kindly in one sentence and gently suggest talking to a trusted adult or camp staff, then offer a calmer topic.\n"
@@ -154,7 +159,7 @@ class OllamaBackend(Backend):
             return json.loads(r.read().decode())
     def chat(self, messages, max_tokens, json_mode=False):
         body = {"model": self.model, "messages": messages, "stream": False, "keep_alive": "30m",
-                "options": {"temperature": 0.2 if json_mode else 0.7, "num_predict": max_tokens, "num_ctx": 2048}}
+                "options": {"temperature": 0.2 if json_mode else 0.6, "num_predict": max_tokens, "num_ctx": 2048}}
         if json_mode:
             body["format"] = "json"
         return self._post("/api/chat", body)["message"]["content"]
@@ -174,7 +179,7 @@ class OpenAICompatBackend(Backend):
     def __init__(self, url, model, timeout):
         self.url, self.model, self.timeout = url.rstrip("/"), model, timeout
     def chat(self, messages, max_tokens, json_mode=False):
-        body = {"model": self.model, "messages": messages, "max_tokens": max_tokens, "temperature": 0.2 if json_mode else 0.7}
+        body = {"model": self.model, "messages": messages, "max_tokens": max_tokens, "temperature": 0.2 if json_mode else 0.6}
         req = urllib.request.Request(self.url + "/v1/chat/completions", data=json.dumps(body).encode(), headers={"Content-Type": "application/json"})
         with urllib.request.urlopen(req, timeout=self.timeout) as r:
             return json.loads(r.read().decode())["choices"][0]["message"]["content"]
@@ -213,6 +218,25 @@ class MockBackend(Backend):
 
 
 # ---------------------------------------------------------------- cleaning AI output
+MOODS = {"smile", "laugh", "surprised", "thinking", "nod", "warm"}
+
+
+def take_mood(text):
+    """Split the face tag the model puts first, e.g. '[laugh] Haha!' -> ('laugh', 'Haha!')."""
+    m = re.match(r"\s*[\[(*]\s*(\w+)\s*[\])*]\s*", text or "")
+    if m and m.group(1).lower() in MOODS:
+        return m.group(1).lower(), text[m.end():]
+    return None, text or ""
+
+
+def guess_mood(reply):
+    if re.search(r"\b(haha+|hehe|that's funny|so funny)\b", reply, re.I):
+        return "laugh"
+    if re.search(r"\b(wow|really\?|no way|amazing)\b", reply, re.I):
+        return "surprised"
+    return "smile" if "!" in reply else "nod"
+
+
 def clean_reply(text, level):
     """Make a model reply safe and short enough for the learner's level."""
     text = re.sub(r"<think>.*?</think>", " ", text or "", flags=re.S | re.I)   # reasoning models
@@ -298,10 +322,51 @@ def clean_feedback(raw, lines):
     return out
 
 
+# ---------------------------------------------------------------- voices
+class PiperVoices:
+    """Natural voices from Piper (free, open-source, offline): https://github.com/OHF-Voice/piper1-gpl
+    Put voice files (.onnx + .onnx.json) in hub/voices/ and name them in VOICES."""
+    VOICES = {"f": os.environ.get("SAUTI_VOICE_F", "en_GB-jenny_dioco-medium"),
+              "m": os.environ.get("SAUTI_VOICE_M", "en_GB-northern_english_male-medium")}
+
+    def __init__(self, piper_cmd, voice_dir):
+        self.cmd, self.dir = piper_cmd, voice_dir
+        self.cache, self.lock = {}, threading.Lock()
+
+    def model(self, partner):
+        path = os.path.join(self.dir, self.VOICES.get(partner, self.VOICES["f"]) + ".onnx")
+        return path if os.path.exists(path) else None
+
+    def ready(self):
+        return bool(self.cmd) and any(self.model(g) for g in ("f", "m"))
+
+    def say(self, text, partner):
+        import subprocess
+        import tempfile
+        model = self.model(partner) or self.model("m" if partner == "f" else "f")
+        if not model:
+            raise OSError("no voice")
+        key = (model, text)
+        with self.lock:
+            if key in self.cache:
+                return self.cache[key]
+        with tempfile.TemporaryDirectory() as tmp:
+            out = os.path.join(tmp, "say.wav")
+            subprocess.run(self.cmd.split() + ["--model", model, "--output_file", out], input=text.encode(),
+                           check=True, timeout=30, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            with open(out, "rb") as f:
+                wav = f.read()
+        with self.lock:
+            if len(self.cache) > 60:
+                self.cache.clear()
+            self.cache[key] = wav
+        return wav
+
+
 # ---------------------------------------------------------------- the Hub
 class Hub:
-    def __init__(self, backend, app_dir, max_parallel=1, wait=45):
-        self.backend, self.app_dir = backend, app_dir
+    def __init__(self, backend, app_dir, max_parallel=1, wait=45, voices=None):
+        self.backend, self.app_dir, self.voices = backend, app_dir, voices
         self.slots = threading.Semaphore(max_parallel)
         self.wait = wait
         self.waiting = 0
@@ -316,7 +381,7 @@ class Hub:
             self.ready_cache = (time.time(), ok)
         return ok
 
-    def too_fast(self, ip, per_min=30):
+    def too_fast(self, ip, per_min=60):
         now = time.time()
         with self.lock:
             times = [t for t in self.hits.get(ip, []) if now - t < 60]
@@ -345,7 +410,7 @@ class Hub:
             scenario = "free"
         level = body.get("level") if body.get("level") in LEVELS else "A2"
         history = body.get("history") if isinstance(body.get("history"), list) else []
-        history = [h for h in history[-12:] if isinstance(h, dict) and h.get("who") in ("me", "them") and isinstance(h.get("text"), str)]
+        history = [h for h in history[-16:] if isinstance(h, dict) and h.get("who") in ("me", "them") and isinstance(h.get("text"), str)]
         partner = body.get("partner") if body.get("partner") in PARTNERS else "f"
         topic = clean_topic(body.get("topic"))
         sc = persona(scenario, partner)
@@ -367,9 +432,10 @@ class Hub:
                 continue
             msgs.append({"role": "user" if h["who"] == "me" else "assistant", "content": text})
         for attempt in range(2):
-            reply = clean_reply(self.run(msgs, 120), level)
+            mood, raw = take_mood(self.run(msgs, 130))
+            reply = clean_reply(raw, level)
             if reply:
-                return {"reply": reply, "source": "ai"}
+                return {"reply": reply, "source": "ai", "mood": mood or guess_mood(reply)}
         return {"reply": "Sorry, I didn't understand. Can you say that again in a different way?", "source": "fallback"}
 
     # -- /api/feedback
@@ -410,7 +476,8 @@ def make_handler(hub):
             if path == "/api/status":
                 return self.send(200, {"ok": True, "app": "sautilearn-hub", "version": VERSION, "backend": hub.backend.name,
                                        "model": getattr(hub.backend, "model", None), "ai": hub.is_ready(),
-                                       "scenarios": list(SCENARIOS), "waiting": hub.waiting})
+                                       "scenarios": list(SCENARIOS), "waiting": hub.waiting,
+                                       "voices": bool(hub.voices and hub.voices.ready())})
             if path in ("/", "/index.html"):
                 try:
                     with open(os.path.join(hub.app_dir, "index.html"), "rb") as f:
@@ -427,7 +494,7 @@ def make_handler(hub):
 
         def do_POST(self):
             path = self.path.split("?")[0]
-            if path not in ("/api/chat", "/api/feedback"):
+            if path not in ("/api/chat", "/api/feedback", "/api/tts"):
                 return self.send(404, {"error": "not found"})
             if hub.too_fast(self.client_address[0]):
                 return self.send(429, {"error": "slow down"})
@@ -440,6 +507,14 @@ def make_handler(hub):
                     raise ValueError
             except (ValueError, UnicodeDecodeError):
                 return self.send(400, {"error": "bad request"})
+            if path == "/api/tts":
+                text = re.sub(r"\s+", " ", str(body.get("text", ""))).strip()[:400]
+                if not text or not hub.voices or UNSAFE.search(text):
+                    return self.send(404, {"error": "no voice"})
+                try:
+                    return self.send(200, hub.voices.say(text, body.get("partner") if body.get("partner") in ("f", "m") else "f"), "audio/wav")
+                except Exception:
+                    return self.send(502, {"error": "voice failed"})
             try:
                 out = hub.chat(body) if path == "/api/chat" else hub.feedback(body)
                 return self.send(200, out)
@@ -479,13 +554,18 @@ def main(argv=None):
     p.add_argument("--parallel", type=int, default=1, help="answers the AI works on at the same time (1 for laptops)")
     p.add_argument("--timeout", type=int, default=90)
     p.add_argument("--app", default=DEFAULT_APP, help="folder with the app's index.html")
+    p.add_argument("--piper", default=os.environ.get("SAUTI_PIPER", "piper"), help="Piper text-to-speech command for natural voices")
+    p.add_argument("--voices", default=os.path.join(HERE, "voices"), help="folder with Piper voice files")
     args = p.parse_args(argv)
 
-    hub = Hub(build_backend(args), args.app, max_parallel=max(1, args.parallel))
+    import shutil
+    piper = args.piper if shutil.which(args.piper.split()[0]) else None
+    hub = Hub(build_backend(args), args.app, max_parallel=max(1, args.parallel), voices=PiperVoices(piper, args.voices))
     server = ThreadingHTTPServer((args.host, args.port), make_handler(hub))
     ip = lan_address()
     print("SautiLearn Hub %s" % VERSION)
     print("  AI: %s%s -> %s" % (hub.backend.name, " " + args.model if args.backend != "mock" else "", "ready" if hub.is_ready() else "NOT READY (see hub/README.md)"))
+    print("  Voices: %s" % ("natural Piper voices" if hub.voices.ready() else "phone voices (add Piper voices for better sound, see hub/README.md)"))
     print("  On learners' phones, join this Wi-Fi and open:  http://%s:%d" % (ip, args.port))
     print("  Press Ctrl+C to stop.")
     try:
