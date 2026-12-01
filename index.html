@@ -417,6 +417,8 @@ const TX = {
   listenFirst:["Listen first","Banza wumve"],
   instTitle:["Install SautiLearn","Shyira SautiLearn kuri telefone"],
   instWhy:["Free. Works on any phone, tablet or computer, and without internet after the first time.","Ni ubuntu. Ikora kuri telefone, tablet cyangwa mudasobwa iyo ari yo yose, kandi nta interineti nyuma y'ubwa mbere."],
+  apkBtn:["Download the Android app file (APK)","Kuramo porogaramu ya Android (APK)"],
+  apkWhy:["Share it phone to phone by Bluetooth, Xender or ShareIt, no internet needed. When installing, allow \"install from this source\".","Yisangize telefone ku yindi ukoresheje Bluetooth, Xender cyangwa ShareIt, nta interineti. Mu gushyiramo, emera \"install from this source\"."],
   instBtn:["Install the app","Shyiramo porogaramu"],
   inst_android:["In Chrome, tap ⋮ (top right), then \"Add to Home screen\" or \"Install app\".","Muri Chrome, kanda ⋮ (hejuru iburyo), hanyuma \"Add to Home screen\" cyangwa \"Install app\"."],
   inst_ios:["In Safari, tap the Share button ⬆️, then \"Add to Home Screen\".","Muri Safari, kanda Share ⬆️, hanyuma \"Add to Home Screen\"."],
@@ -2931,7 +2933,8 @@ function installCard(){
   const pf = platform();
   const steps = installEvt ? "" : `<p class="small">${t("inst_" + pf)}</p>`;
   return `<div class="card install"><div class="row"><span class="toplogo">${APP_ICON}</span><b class="grow">${t("instTitle")}</b><button class="linkbtn small" data-a="hideInstall">✕</button></div>
-    <p class="small muted">${t("instWhy")}</p>${installEvt ? `<button class="btn primary big" data-a="doInstall">⬇️ ${t("instBtn")}</button>` : steps}</div>`;
+    <p class="small muted">${t("instWhy")}</p>${installEvt ? `<button class="btn primary big" data-a="doInstall">⬇️ ${t("instBtn")}</button>` : steps}
+    ${pf === "android" || pf === "desktop" ? `<a class="btn ghost" href="SautiLearn.apk" download>📦 ${t("apkBtn")}</a><p class="muted small">${t("apkWhy")}</p>` : ""}</div>`;
 }
 Object.assign(A, {
   async doInstall(){ if (!installEvt) return; installEvt.prompt(); try { const r = await installEvt.userChoice; if (r && r.outcome === "accepted"){ S.installed = true; save(); } } catch(e){} installEvt = null; render(); },
