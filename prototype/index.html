@@ -2376,7 +2376,7 @@ async function laiStart(size){
   const m = LAI_MODELS[size] || LAI_MODELS.small;
   LAI = {state:"loading", pct:0, engine:null, size}; render();
   try {
-    const webllm = await import("https://esm.run/@mlc-ai/web-llm");
+    const webllm = await import("https://cdn.jsdelivr.net/npm/@mlc-ai/web-llm/+esm");
     LAI.engine = await webllm.CreateMLCEngine(m.id, {initProgressCallback: p => {
       LAI.pct = Math.round((p.progress || 0) * 100);
       const el = document.getElementById("laipct"); if (el) el.textContent = t("smartLoading",{p:LAI.pct});
