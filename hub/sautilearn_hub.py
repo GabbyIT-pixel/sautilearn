@@ -452,7 +452,7 @@ class Hub:
 
 
 STATIC = {"/manifest.webmanifest": "application/manifest+json", "/icon.svg": "image/svg+xml",
-          "/icon-192.png": "image/png", "/icon-512.png": "image/png", "/apple-touch-icon.png": "image/png", "/sw.js": "text/javascript"}
+          "/icon-192.png": "image/png", "/icon-512.png": "image/png", "/apple-touch-icon.png": "image/png", "/sw.js": "text/javascript", "/icon-maskable-192.png": "image/png", "/icon-maskable-512.png": "image/png"}
 
 
 def make_handler(hub):
