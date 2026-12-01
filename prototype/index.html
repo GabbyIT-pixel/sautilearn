@@ -1141,8 +1141,8 @@ function learnerSays(text, how, durMs){
     return;
   }
   if (chat){   // answer what the learner said or asked, then go back to the question
-    const q = (fillName(st.say).match(/[^.!?]*\?/g) || []).pop();
-    partnerLine(chat.reply + (chat.keep === false || !q ? "" : " " + (chat.joiner || "So, ") + q.trim().replace(/^./, c => chat.joiner === "" ? c : c.toLowerCase())), chat.mood);
+    const q = (fillName(convoById(C.id).steps[C.step].say).match(/[^.!?]*\?/g) || []).pop();
+    partnerLine(chat.reply + (chat.keep === false || !q ? "" : " " + (chat.joiner ?? "So, ") + q.trim().replace(/^./, c => chat.joiner === "" ? c : c.toLowerCase())), chat.mood);
     saveConvo(); return;
   }
   if (C.step === 0 && cv.id === "meet"){ const m = text.match(/(?:name is|i am|i'm|call me)\s+([A-Za-zÀ-ɏ'-]+)/i); if (m) C.uname = m[1][0].toUpperCase() + m[1].slice(1); }
@@ -1163,6 +1163,19 @@ const ME = {f:{from:"Kigali", likes:"music, especially gospel and afrobeat, and 
             m:{from:"Kigali", likes:"football, reading and listening to music", fav:"brochettes with chips"}};
 function smallTalk(text, cv){
   const x = text.toLowerCase(), g = C.partner || "f", me = ME[g], name = PARTNERS[g].name;
+  // the learner wants a new topic: "let's talk about music", "change the topic to football"
+  const nt = x.match(/\b(?:let'?s talk about|talk about|change (?:the )?topic to|can we talk about|i want to talk about)\s+([a-z' -]{2,30}?)\s*[.!?]*$/);
+  if (nt && cv.id === "any" && !UNSAFE.test(nt[1])){ C.topic = nt[1].trim(); C.step = 0; C.awaitTopic = false; return {reply:`Sure, let's talk about ${C.topic}!`, mood:"smile", joiner:""}; }
+  // the learner is unhappy with the conversation: say sorry and let them lead
+  if (/\b(out of (the )?topic|off (the )?topic|not related|not listening|you don'?t (understand|listen)|that'?s not what i (asked|said)|answer my question|you are not answering|boring|change the topic|something else|another topic)\b/.test(x)){
+    if (cv.id === "any"){ C.awaitTopic = true; return {reply:"Sorry about that, you're right! What would you like to talk about? You can choose any topic or ask me anything.", mood:"warm", keep:false}; }
+    return {reply:"Sorry about that! In this conversation we're practising one situation, but you can start \"Talk about anything\" for any topic.", mood:"warm"};
+  }
+  if (C.awaitTopic && cv.id === "any" && !/\?\s*$/.test(text)){
+    C.awaitTopic = false;
+    const tp = x.replace(/^(i want to talk about|about|let'?s talk about|maybe|i think)\s+/, "").replace(/[.!]+$/, "").trim();
+    if (tp.split(/\s+/).length <= 4 && !UNSAFE.test(tp)){ C.topic = tp; C.step = 0; return {reply:`Great, ${tp} it is!`, mood:"smile", joiner:""}; }
+  }
   if (/\b(you are|you're|you look) (so |very |really )?(beautiful|pretty|cute|handsome|gorgeous|lovely)\b/.test(x))
     return {reply:"Thank you, that's very kind of you! You can use that to give a nice compliment in English.", mood:"warm"};
   if (/\b(be my (girl ?friend|boy ?friend|wife|husband|lover|baby)|marry me|i (really )?(love|luv) (you|u)|love you|i miss you|date me|go out with me|kiss)\b/.test(x))
