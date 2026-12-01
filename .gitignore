@@ -80,3 +80,8 @@ Thumbs.db
 
 # Downloaded voice models
 hub/voices/
+
+# Android signing keys: never commit
+*.keystore
+*.jks
+signing-key-info.txt

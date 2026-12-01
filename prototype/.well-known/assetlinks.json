@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "sautilearn.gabrielmugisha.tech",
+        "sha256_cert_fingerprints": ["95:7F:24:C7:8E:BD:A9:AA:01:2B:5D:25:D0:F4:0B:BA:C8:D5:7A:9D:89:C5:8B:33:33:99:49:90:F7:D0:FC:C3"]
+      }
+    }]
