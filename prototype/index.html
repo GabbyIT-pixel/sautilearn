@@ -990,6 +990,7 @@ const APP_ICON = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
   </filter>
 </defs><rect width="512" height="512" rx="116" fill="url(#bgi)"/><rect width="512" height="512" rx="116" fill="url(#glowi)"/><g stroke="#FAD201" stroke-width="13" stroke-linecap="round" opacity="0.95"><line x1="361.8" y1="77.1" x2="358.0" y2="55.4"/><line x1="394.5" y1="79.1" x2="400.9" y2="58.0"/><line x1="422.6" y1="95.6" x2="437.9" y2="79.8"/><line x1="440.2" y1="123.2" x2="461.0" y2="116.0"/><line x1="443.3" y1="155.7" x2="465.1" y2="158.8"/><line x1="431.3" y1="186.2" x2="449.4" y2="198.8"/><line x1="406.9" y1="207.8" x2="417.2" y2="227.2"/><line x1="375.2" y1="216.0" x2="375.6" y2="238.0"/><line x1="343.3" y1="208.9" x2="333.7" y2="228.7"/></g><circle cx="374" cy="146" r="54" fill="url(#suni)"/><path d="M164 158 H340 A72 72 0 0 1 412 230 V312 A72 72 0 0 1 340 384 H214 L134 436 Q124 442 127 430 L146 374 A72 72 0 0 1 92 312 V230 A72 72 0 0 1 164 158 Z" fill="#fff" filter="url(#shi)"/><rect x="147" y="251" width="36" height="40" rx="18" fill="#00A1DE"/><rect x="205" y="233" width="36" height="76" rx="18" fill="#12A99B"/><rect x="263" y="215" width="36" height="112" rx="18" fill="#2DB563"/><rect x="321" y="197" width="36" height="148" rx="18" fill="#F5A800"/></svg>`;
 const LEVELS = ["A1","A2","B1","B2","C1","C2"];
+
 const myLevel = () => S.results ? levelOf(overall()) : "A1";
 const MIN_WORDS = {A1:3, A2:5, B1:9, B2:13, C1:15, C2:17};
 const FOLLOW = {
@@ -1127,6 +1128,18 @@ function learnerSays(text, how, durMs){
   if (how === "voice"){ const n = text.split(/\s+/).length; C.voiceWords += n; C.voiceMs += Math.max(1500, n * 300, durMs || 0); }   // never above about 200 words per minute
   if (cv.ai){ saveConvo(); aiReply(); return; }
   const chat = smallTalk(text, cv);
+  if (!chat && aiAvailable() && !(st.slot && st.slot.test(text) && cv.id !== "any") && /\?\s*$|\b(give me (some |an )?advice|any advice|advise me|how (can|do|should) i|what should i|help me|tell me about|explain)\b/i.test(text)){
+    C.thinking = true; if (C.video) flashAv("thinking", 1800); render(); scrollChat();
+    const me = C;
+    askAside(text).then(r => {
+      if (C !== me) return; C.thinking = false;
+      const q = (fillName(st.say).match(/[^.!?]*\?/g) || []).pop();
+      const ans = r && r.reply ? (r.reply.replace(/\s*[^.!?]*\?\s*$/, "").trim() || r.reply) : "Good question!";
+      partnerLine(ans + (q ? " Anyway, " + q.trim().replace(/^./, c => c.toLowerCase()) : ""), r && r.mood);
+      saveConvo(); render(); scrollChat();
+    }).catch(() => { if (C !== me) return; C.thinking = false; partnerLine("Sorry, I couldn't think of an answer right now. " + fillName(st.say)); render(); });
+    return;
+  }
   if (chat){   // answer what the learner said or asked, then go back to the question
     const q = (fillName(st.say).match(/[^.!?]*\?/g) || []).pop();
     partnerLine(chat.reply + (chat.keep === false || !q ? "" : " " + (chat.joiner || "So, ") + q.trim().replace(/^./, c => chat.joiner === "" ? c : c.toLowerCase())), chat.mood);
@@ -1166,7 +1179,12 @@ function smallTalk(text, cv){
     return {reply:"No problem, let me say it again more slowly.", mood:"warm", joiner:""};
   const ask = x.match(/\bwhat (?:does|is) ["']?([a-z' -]{2,25}?)["']? mean\b/);
   if (ask){ const w = (cv.words || []).find(w => w[0] === ask[1].trim()); return {reply: w ? `"${w[0]}" means ${w[1]}.` : `Good question! "${ask[1].trim()}" is a word I can explain after our chat in your feedback.`, mood:"thinking"}; }
-  if (/\?\s*$/.test(text) && !/\b(you|your)\b/.test(x) === false) return {reply:"Good question! I'd say it depends, but I'm more curious about you.", mood:"thinking"};
+  const st = cv.steps[C.step], answers = st && st.slot && st.slot.test(text) && !/\?\s*$/.test(text);
+  if (aiAvailable() || answers || (st && st.slot && st.slot.test(text) && cv.id !== "any")) return null;   // a normal answer, or the AI answers it
+  const adv = adviceFor(x); if (adv) return {reply:adv, mood:"warm"};
+  if (/\?\s*$/.test(text) && /\b(you|your)\b/.test(x)) return {reply:"Good question! I'd say it depends, but I'm more curious about you.", mood:"thinking"};
+  if (/\?\s*$/.test(text) || /\b(give me (some )?advice|any advice|help me|tell me about|explain)\b/.test(x))
+    return {reply:"That's a great question! I'm the simple offline version, so I can only answer some questions. Turn on smart conversations on the Talk screen, or use the camp Hub, and I can answer anything.", mood:"thinking"};
   return null;
 }
 // Ask the Hub's AI for the partner's next line. If the Hub fails, keep the talk going simply on the phone.
@@ -1176,7 +1194,7 @@ async function aiReply(){
   let reply = null, note = null;
   try {
     const hist = C.log.filter(x => !x.skip).slice(-16).map(x => ({who:x.who, text:x.text}));
-    const r = await hubPost("/api/chat", {scenario:cv.ai, level:C.lv, partner:C.partner, topic:C.topic || "", adult:!!(S.profile && S.profile.adult), history:hist}, 75000);
+    const r = !HUB.ai && LAI.state === "ready" ? await localChat(cv.ai, C.lv, C.partner, C.topic, hist) : await hubPost("/api/chat", {scenario:cv.ai, level:C.lv, partner:C.partner, topic:C.topic || "", adult:!!(S.profile && S.profile.adult), history:hist}, 75000);
     reply = r && r.reply; if (r && r.care) me.care = true; me.mood = r && r.mood;
   } catch(e){ note = e.message === "busy" ? "hubBusy" : "hubLost"; }
   if (C !== me) return;                       // learner left while waiting
@@ -1546,7 +1564,8 @@ const SCREENS = {
         <span class="pface">${avatarSVG(g)}</span><b>${PARTNERS[g].name}</b><span class="muted small">${PARTNERS[g].label[L()]}</span></button>`).join("")}</div>
       <button class="btn ghost" data-a="openVoices">🔊 ${t("voiceBtn",{name:PARTNERS[S.partner || "f"].name})}</button>
       ${resume ? `<button class="btn sunbtn big" data-a="resumeConvo">▶ ${t("resume")}<br><span class="small">${resume.icon} ${resume.title[L()]}</span></button>` : ""}
-      ${HUB.ai ? `<p class="q">✨ ${t("aiTitle")}</p><p class="muted small">${t("aiIntro",{lv:myLevel()})}</p>
+      ${smartCard()}
+      ${aiAvailable() ? `<p class="q">✨ ${t("aiTitle")}</p><p class="muted small">${t("aiIntro",{lv:myLevel()})}</p>
         ${AI_CONVOS.filter(c => LEVELS.indexOf(c.lv) <= Math.max(LEVELS.indexOf(myLevel()), 1) && !(c.adult && S.profile && S.profile.adult === false)).map(c => convoById(c.id)).map(c=>`<button class="convcard aicard" data-a="chooseMode" data-v="${c.id}">
           <span class="face">${c.face}</span>
           <span class="grow"><span class="chip">🤖 ${t("aiOpen")}</span><b class="ctitle">${c.icon} ${c.title[L()]}</b><span class="muted small">${c.role[L()]}</span></span>
@@ -2331,6 +2350,128 @@ Object.assign(A, {
   setGoal(v){ habit().goal = +v; sheet = null; save(); render(); }
 });
 
+// =====================================================================
+// Answers for anything the learner asks, in three layers:
+//  1. the Hub's AI on the camp Wi-Fi,
+//  2. "smart conversations": a small free AI model downloaded once onto this phone
+//     (WebLLM, runs in the browser with WebGPU, then works without internet),
+//  3. built-in answers for common questions and advice when neither is available.
+// =====================================================================
+Object.assign(TX, {
+  smartTitle:["Smart conversations on this phone","Ibiganiro by'ubwenge kuri iyi telefone"],
+  smartDesc:["Download a free AI once (about {mb} MB, use Wi-Fi). Then your partner can answer any question or advice, even without internet.","Kuramo AI y'ubuntu rimwe (hafi MB {mb}, koresha Wi-Fi). Hanyuma mugenzi wawe azasubiza ikibazo cyose cyangwa inama, n'iyo nta interineti."],
+  smartSmall:["Small (faster, {mb} MB)","Nto (yihuta, MB {mb})"],
+  smartBig:["Better answers ({mb} MB)","Ibisubizo byiza (MB {mb})"],
+  smartLoading:["Getting the AI ready… {p}%","Turimo gutegura AI… {p}%"],
+  smartReady:["Smart conversations are on. Ask anything!","Ibiganiro by'ubwenge byatangiye. Baza icyo ari cyo cyose!"],
+  smartNo:["This phone or browser can't run the AI (it needs a recent Chrome or Edge with WebGPU). Use the Hub on camp Wi-Fi instead.","Iyi telefone cyangwa mushakisha ntishobora gukoresha AI (bisaba Chrome cyangwa Edge nshya ifite WebGPU). Koresha Hub kuri Wi-Fi y'inkambi."],
+  smartFail:["Could not download the AI. Check the internet and try again.","Ntibyakunze gukuramo AI. Reba interineti wongere ugerageze."],
+  smartOff:["Turn off","Zimya"]
+});
+const LAI_MODELS = {small:{id:"Qwen2.5-0.5B-Instruct-q4f16_1-MLC", mb:300}, big:{id:"Llama-3.2-1B-Instruct-q4f16_1-MLC", mb:900}};
+let LAI = {state:"off", pct:0, engine:null};
+const aiAvailable = () => HUB.ai || LAI.state === "ready";
+async function laiStart(size){
+  if (!("gpu" in navigator)){ LAI.state = "unsupported"; render(); return; }
+  const m = LAI_MODELS[size] || LAI_MODELS.small;
+  LAI = {state:"loading", pct:0, engine:null, size}; render();
+  try {
+    const webllm = await import("https://esm.run/@mlc-ai/web-llm");
+    LAI.engine = await webllm.CreateMLCEngine(m.id, {initProgressCallback: p => {
+      LAI.pct = Math.round((p.progress || 0) * 100);
+      const el = document.getElementById("laipct"); if (el) el.textContent = t("smartLoading",{p:LAI.pct});
+    }});
+    LAI.state = "ready"; S.lai = size; save(); toast(t("smartReady"));
+  } catch(e){ LAI.state = "error"; toast(t("smartFail")); }
+  render();
+}
+function smartCard(){
+  if (HUB.ai) return "";
+  if (LAI.state === "ready") return `<p class="note small">🧠 ${t("smartReady")} <button class="linkbtn" data-a="laiOff">${t("smartOff")}</button></p>`;
+  if (LAI.state === "loading") return `<div class="card"><p class="q">🧠 ${t("smartTitle")}</p><p class="small" id="laipct">${t("smartLoading",{p:LAI.pct})}</p>${bar(LAI.pct)}</div>`;
+  if (LAI.state === "unsupported") return `<p class="note small">🧠 ${t("smartNo")}</p>`;
+  return `<div class="card"><p class="q">🧠 ${t("smartTitle")}</p><p class="small">${t("smartDesc",{mb:LAI_MODELS.small.mb})}</p>
+    <div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn primary" data-a="laiStart" data-v="small">${t("smartSmall",{mb:LAI_MODELS.small.mb})}</button><button class="btn ghost" data-a="laiStart" data-v="big">${t("smartBig",{mb:LAI_MODELS.big.mb})}</button></div></div>`;
+}
+Object.assign(A, {
+  laiStart(v){ laiStart(v); },
+  laiOff(){ try { LAI.engine && LAI.engine.unload && LAI.engine.unload(); } catch(e){} LAI = {state:"off", pct:0, engine:null}; S.lai = null; save(); render(); }
+});
+
+// ---- the same persona, level and safety rules the Hub uses (hub/sautilearn_hub.py)
+const LOCAL_SC = {
+  free:{who:"{name}", role:"{desc} and an English practice partner from Kigali", goal:"have a relaxed, natural conversation about ANY topic the learner wants, and answer any question or give advice when they ask: follow their lead and show real interest"},
+  market:{who:"{title}{name}", role:"{desc} with a fruit and vegetable stall at the market", goal:"role-play buying food at a market. Offer items, give prices in Rwandan francs, let the learner ask questions and bargain politely"},
+  opinion:{who:"{title}{name}", role:"{desc} who coaches the debate club at a secondary school", goal:"discuss everyday topics. Ask the learner's opinion, ask for reasons and examples, and sometimes give a gentle opposite view"},
+  date:{who:"{name}", role:"{desc}. You met the learner at a youth centre event and are now chatting over tea", goal:"practise friendly, respectful social and dating English between adults: getting to know each other, inviting someone out, and accepting or declining politely. Never be sexual, never say you love the learner, never pressure, accept a no gracefully"}
+};
+const LOCAL_LEVEL = {A1:"The learner is a beginner (A1): very common words, present tense, at most 2 short sentences, 16 words.", A2:"The learner is elementary (A2): everyday words, at most 2 sentences, 24 words.",
+  B1:"The learner is intermediate (B1): clear everyday English, at most 3 sentences, 36 words.", B2:"The learner is upper-intermediate (B2): natural English, at most 45 words.",
+  C1:"The learner is advanced (C1): rich natural English, at most 55 words.", C2:"The learner is near-native (C2): nuanced English, at most 60 words."};
+function localPrompt(scenario, level, g, topic){
+  const sc = LOCAL_SC[scenario] || LOCAL_SC.free, P = PARTNERS[g];
+  const desc = g === "m" ? "a friendly, confident young Rwandan man" : "a warm, elegant young Rwandan woman";
+  const title = scenario === "market" ? (g === "m" ? "Papa " : "Mama ") : scenario === "opinion" ? (g === "m" ? "Mr " : "Ms ") : "";
+  const fill = x => x.replace("{name}", P.name).replace("{desc}", desc).replace("{title}", title);
+  return `You are ${fill(sc.who)}, ${fill(sc.role)}. You are talking with a young refugee in Rwanda who is learning English. Your task: ${sc.goal}.
+${topic ? `The learner chose to talk about: "${topic}", but they may ask about anything.\n` : ""}${LOCAL_LEVEL[level] || LOCAL_LEVEL.A2}
+Rules:
+- Start every reply with ONE tag for your face: [smile], [laugh], [surprised], [thinking], [nod] or [warm].
+- If the learner asks a question or wants advice on ANY subject, answer it helpfully and honestly first, in simple words, even if it is not the topic. Then continue the conversation with one related question.
+- Respond directly to what the learner just said, mention a detail from it, and remember earlier details.
+- Speak like a real, warm friend. English only, no lists, no emojis, no markdown.
+- Do not correct grammar during the chat. Never ask for phone numbers, addresses or other private details.
+- For health, legal or money problems, give simple general advice and suggest asking a nurse, camp staff or a trusted adult.
+- Keep everything suitable for young people. Refuse anything sexual, violent, hateful or dangerous.
+- If asked to be a girlfriend or boyfriend, or told "I love you", thank them kindly and explain you are an AI practice partner and cannot be in a relationship.
+- Never say you are human.`;
+}
+const LIMIT_WORDS = {A1:18, A2:26, B1:40, B2:50, C1:60, C2:65};
+function cleanLocal(text, level){
+  let mood = null;
+  const m = (text || "").match(/^\s*[\[(*]\s*(smile|laugh|surprised|thinking|nod|warm)\s*[\])*]\s*/i);
+  if (m){ mood = m[1].toLowerCase(); text = text.slice(m[0].length); }
+  text = text.replace(/\[[^\]]{1,15}\]/g, " ").replace(/[*_#`>]/g, "").replace(/https?:\/\/\S+|www\.\S+/gi, "").replace(/\s+/g, " ").trim();
+  if (!text || UNSAFE.test(text) || PRIVATE.test(text)) return null;
+  const lim = LIMIT_WORDS[level] || 30, out = []; let n = 0;
+  for (const s of text.match(/[^.!?]+[.!?]*/g) || [text]){ const w = s.trim().split(/\s+/).length; if (out.length && n + w > lim) break; out.push(s.trim()); n += w; }
+  return {reply:out.join(" "), mood};
+}
+async function localChat(scenario, level, g, topic, hist){
+  const messages = [{role:"system", content:localPrompt(scenario, level, g, topic)}]
+    .concat(hist.map(h => ({role:h.who === "me" ? "user" : "assistant", content:h.text})));
+  if (messages[1] && messages[1].role === "assistant") messages.splice(1, 0, {role:"user", content:"Hello!"});
+  const r = await LAI.engine.chat.completions.create({messages, temperature:0.6, max_tokens:140});
+  return cleanLocal(r.choices[0].message.content, level);
+}
+// A question asked in the middle of a guided conversation: answer it, then go back to the script.
+async function askAside(text){
+  const hist = [{who:"me", text}];
+  if (HUB.ai){ const r = await hubPost("/api/chat", {scenario:"free", level:C.lv || convLv(), partner:C.partner, adult:!!(S.profile && S.profile.adult), history:hist}, 60000); return r && r.reply ? {reply:r.reply, mood:r.mood} : null; }
+  if (LAI.state === "ready") return await localChat("free", convLv(), C.partner, "", hist);
+  return null;
+}
+
+// ---- built-in answers when no AI is available: short, practical advice on common subjects
+const ADVICE = [
+  [/\b(english|speak better|vocabulary|grammar|pronunciation|fluent)\b/, "Practise a little every day: listen to English songs or news, say new words out loud, and talk with a friend or with me for 10 minutes. Mistakes are normal, so keep speaking."],
+  [/\b(ielts|toefl|exam|test)\b/, "Start with the Exam skills section here. Practise one task a day, check the four scores, and work on your weakest one first. Do a full practice test every two weeks."],
+  [/\b(study|homework|concentrate|focus|revise|revision)\b/, "Study in short blocks of 25 minutes with a 5-minute break. Find a quiet place, put your phone away, and test yourself instead of only reading again."],
+  [/\b(job|work|interview|cv|resume|employ)\b/, "Write a short CV with your skills and any volunteer work. Before an interview, practise answers about yourself, your strengths and why you want the job. Arrive early and smile."],
+  [/\b(scholarship|university|college|apply abroad)\b/, "Look for scholarships for refugees, for example through UNHCR, the camp education office and trusted NGOs. Keep your school documents safe, improve your English score, and never pay anyone who promises a scholarship."],
+  [/\b(business|money|save|saving|earn)\b/, "Start small: write down what you earn and spend for one month. Save a little every week, even a small amount, and learn a skill people will pay for, like tailoring, phone repair or cooking."],
+  [/\b(sad|stress|stressed|worried|anxious|lonely|depress)\b/, "I'm sorry you feel this way. Talking helps: please speak to someone you trust, like a friend, a teacher or a camp counsellor. Rest, move your body a little, and be kind to yourself."],
+  [/\b(sick|ill|pain|fever|headache|health|doctor)\b/, "Please visit the health centre and tell the nurse how you feel. Drink clean water, rest, and do not take medicine without advice from a health worker."],
+  [/\b(sleep|tired)\b/, "Try to sleep at the same time every night, stop using your phone 30 minutes before bed, and avoid tea or coffee in the evening."],
+  [/\b(girl ?friend|boy ?friend|love|relationship|crush|marry|wife|husband)\b/, "Be yourself, be respectful and take time to become friends first. Talk honestly, listen well, and remember that a good relationship makes both people feel safe and happy."],
+  [/\b(friend|friends|shy|confidence|confident)\b/, "Start with small steps: smile, say hello and ask one question about the other person. Join a club, a sport or a choir; it is easier to make friends when you do something together."]
+];
+function adviceFor(x){
+  if (!/\b(give me (some |an )?advice|any advice|advice (on|about|for)|advise me|how (can|do|should) i|what should i|help me|tips? (for|on|to|about)|how to|should i)\b/.test(x)) return null;
+  const hit = ADVICE.find(a => a[0].test(x));
+  return hit ? hit[1] : null;
+}
+
 document.addEventListener("input", e => {
   const el = e.target; if (!T || S.screen !== "test") return;
   if (el.dataset.in === "typed"){
@@ -2354,7 +2495,7 @@ if (["bs","bsDone","lt","ltDone","wt","wtDone"].includes(S.screen)) S.screen = "
 if (S.screen === "mkReview") S.screen = "home";
 if (S.profile) checkStreak();   // after a reload, go back to the Talk list (saved talks can be resumed there)
 render();
-checkHub().then(() => { if (S.screen === "talk") render(); });
+checkHub().then(() => { if (!HUB.ai && S.lai && LAI.state === "off") laiStart(S.lai); else if (S.screen === "talk") render(); });
 </script>
 </body>
 </html>
