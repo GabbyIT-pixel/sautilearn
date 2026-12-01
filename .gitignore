@@ -77,3 +77,6 @@ models/
 *.iml
 .DS_Store
 Thumbs.db
+
+# Downloaded voice models
+hub/voices/
