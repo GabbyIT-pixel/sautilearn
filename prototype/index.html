@@ -450,16 +450,21 @@ let toastTimer;
 function toast(msg){ const el = document.getElementById("toast"); el.textContent = msg; el.classList.add("show"); clearTimeout(toastTimer); toastTimer = setTimeout(()=>el.classList.remove("show"), 3200); }
 // Use a woman's or a man's voice for the chosen partner when the phone has one.
 try { speechSynthesis.getVoices(); speechSynthesis.onvoiceschanged = () => speechSynthesis.getVoices(); } catch(e){}
+function africanVoice(){
+  try { const u = {}; partnerVoice(u); return !!(u.voice && /^en[-_](RW|KE|TZ|UG)/i.test(u.voice.lang)); } catch(e){ return false; }
+}
 function partnerVoice(u){
   if (!C || !C.partner || !("speechSynthesis" in window)) return;
   const vs = speechSynthesis.getVoices().filter(v => /^en/i.test(v.lang));
-  const fem = /female|woman|samantha|victoria|karen|moira|tessa|fiona|serena|zira|susan|hazel|libby|sonia|jenny|aria|natasha|kate|emma|amy|joanna/i;
-  const mal = /\bmale\b|\bman\b|daniel|alex\b|fred|george|ryan|guy|david|mark|james|thomas|arthur|oliver|brian|matthew/i;
-  // prefer the most natural voices the phone has (neural / natural / enhanced / online), then any of the right gender
+  // East African English first (closest to how a young Rwandan speaks English), then other African English, then the rest
+  const AFRICA = ["en-RW", "en-KE", "en-TZ", "en-UG", "en-NG", "en-GH", "en-ZA"];
+  const fem = /female|woman|asilia|imani|ezinne|leah|luna|samantha|victoria|karen|moira|tessa|fiona|serena|zira|susan|hazel|libby|sonia|jenny|aria|natasha|kate|emma|amy|joanna/i;
+  const mal = /\bmale\b|\bman\b|chilemba|elimu|abeo|luke|daniel|alex\b|fred|george|ryan|guy|david|mark|james|thomas|arthur|oliver|brian|matthew/i;
   const nat = /natural|neural|online|enhanced|premium|wavenet|studio/i;
   const pool = C.partner === "m" ? vs.filter(v => mal.test(v.name) && !fem.test(v.name)) : vs.filter(v => fem.test(v.name));
-  const want = pool.find(v => nat.test(v.name)) || pool.find(v => /en-GB|en-US/i.test(v.lang)) || pool[0];
-  if (want) u.voice = want;
+  const rank = v => { const i = AFRICA.findIndex(l => v.lang.replace("_", "-").toLowerCase().startsWith(l.toLowerCase())); return (i < 0 ? 100 : i * 2) - (nat.test(v.name) ? 1 : 0); };
+  const want = pool.slice().sort((a, b) => rank(a) - rank(b))[0];
+  if (want){ u.voice = want; u.lang = want.lang; }
   u.pitch = want ? 1 : (C.partner === "m" ? 0.94 : 1.05);
 }
 function speak(text, rate){
@@ -1042,7 +1047,7 @@ function convSay(text, mood){
   const rate = {A1:0.8, A2:0.85, B1:0.95}[convLv()] || 1;
   C.lastPartnerAt = Date.now(); C.lastPartnerWords = text.split(/\s+/).length;
   if (C.video) showMood(mood || moodOf(text), "before");
-  if (HUB.voices) return hubVoice(text, rate, mood);       // natural voice from the Hub
+  if (HUB.voices && !africanVoice()) return hubVoice(text, rate, mood);   // Hub voice, unless the phone has an East African English voice
   if (C.video) avatarSay(text, rate, mood); else speak(text, rate);
 }
 // Faces: the partner reacts like a person: laughs at funny things, looks surprised, smiles warmly, thinks.
