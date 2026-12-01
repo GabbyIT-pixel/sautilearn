@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://sautilearn.gabrielmugisha.tech/sitemap.xml
