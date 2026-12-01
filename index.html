@@ -237,9 +237,14 @@ textarea.tall{min-height:220px}.pt{margin:4px 0}.pt.ok{color:var(--good)}.pt.no{
 .clockbar{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;background:#E6F4F1;color:#0F5E54;font-variant-numeric:tabular-nums}
 .clockbar.warn{background:#FDE2E1;color:#B42318;animation:pulse 1s ease-in-out infinite alternate}
 @keyframes pulse{from{opacity:1}to{opacity:.65}}
+.warnnote{background:#FDE2E1;color:#7A1C14;border-color:#F5B5AF}
+.passage,.cue,.bubble,.q{-webkit-user-select:none;user-select:none}
+/* writing helpers are not allowed: hide anything they draw on the page */
+grammarly-extension,grammarly-popups,grammarly-desktop-integration,grammarly-mirror,grammarly-card,[data-grammarly-part],[class*="gr_-editor"],[class*="grammarly"],
+lt-toolbar,lt-highlighter,lt-mirror,lt-div,lt-span,lt-card,quillbot-extension,wordtune-extension{display:none!important;visibility:hidden!important;pointer-events:none!important}
 </style>
 </head>
-<body>
+<body data-gramm="false" data-gramm_editor="false" data-enable-grammarly="false" data-lt-active="false" spellcheck="false">
 <div id="splash" style="position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:#F6F8F7;font:600 20px system-ui,sans-serif;color:#0F766E;z-index:9">
 <div style="width:72px;height:72px;border-radius:18px;background:linear-gradient(135deg,#16B3A3,#0A4A63)"></div>SautiLearn<span style="font:14px system-ui;color:#5b6b6a">Loading… · Biratangira…</span></div>
 <noscript><h1>SautiLearn</h1><p>Free English learning app for young people in Rwanda, from A1 to C2: adaptive level test, reading, listening, writing and speaking practice, AI conversation partners, exam skills (IELTS and TOEFL style) and help in Kinyarwanda. Works offline on any phone. Please turn on JavaScript to use the app.</p></noscript>
@@ -445,6 +450,14 @@ const TX = {
   rv_copy:["You copied the hint. Try to say it in your own words next time.","Wakoporoye inama. Ubutaha gerageza kubivuga mu magambo yawe."],
   rv_repeat:["Same as your last answer. Say something new.","Ni kimwe n'igisubizo cyawe giheruka. Vuga ikintu gishya."],
   hearQ:["Hear the question","Umva ikibazo"],
+  noPaste:["Pasting is turned off. Type or say your own answer.","Gushyiramo ibyo wakopeye birabujijwe. Andika cyangwa uvuge igisubizo cyawe."],
+  noHelper:["Automatic corrections are turned off. Use your own English.","Gukosorwa n'ibindi bikoresho birabujijwe. Koresha Icyongereza cyawe."],
+  noCopy:["Copying is turned off during tasks.","Gukoporora birabujijwe mu gihe cy'imyitozo."],
+  helperOn:["{h} is turned on in this browser. Please turn it off for this site: your answers must be your own English. SautiLearn already blocks it in the answer boxes.","{h} irafunguye muri iyi browser. Yizimye kuri uru rubuga: ibisubizo bigomba kuba Icyongereza cyawe. SautiLearn isanzwe iyibuza mu tuzu tw'ibisubizo."],
+  awayN:["You left the app {n} time(s) during this task.","Wavuye muri porogaramu inshuro {n} muri iki gikorwa."],
+  pasteN:["{n} paste or auto-correction attempt(s) were blocked.","Inshuro {n} zo gushyiramo ibyakopewe cyangwa gukosorwa byahagaritswe."],
+  helperUsed:["A writing helper ({h}) was found in this browser.","Igikoresho gifasha kwandika ({h}) cyabonetse muri iyi browser."],
+  fairNote:["Your score shows your real level only when you work alone.","Amanota yawe yerekana urwego rwawe nyarwo iyo ukoze wenyine."],
   timeLeft:["left","bisigaye"],
   oneMin:["1 minute left!","Hasigaye umunota 1!"],
   timeUp:["Time is up! Here is your result.","Igihe kirarangiye! Dore amanota yawe."],
@@ -796,7 +809,7 @@ function startRecog(){
 }
 
 let T = null; // test state
-function newTest(){ T = {si:0, done:0, resp:{listen:[], read:[], write:[], speak:[]}, selfEst:false}; setItem(pickNext("listen")); sectionStart(); }
+function newTest(){ integReset(); T = {si:0, done:0, resp:{listen:[], read:[], write:[], speak:[]}, selfEst:false}; setItem(pickNext("listen")); sectionStart(); }
 function pickNext(sk){
   const used = new Set(T.resp[sk].map(r => r.id)); const est = estimate(T.resp[sk]);
   let best = null, bd = 1e9;
@@ -1285,6 +1298,7 @@ function partnerLine(text, mood){
 }
 function fillName(s){ return s.split("{uname}").join(C.uname || (S.profile ? S.profile.name : "friend")).split("{topic}").join(C.topic || "anything you like"); }
 function startConvo(id, mode, opts){
+  integReset();
   AV = {talking:false, smile:false, laugh:false, nod:false};
   C = {partner:S.partner || "f", topic:opts && opts.topic || "", video: mode === "video", cam:false, camSecs:0, faceSecs:0, activeSecs:0, id, step:0, log:[], slots:{}, followed:false, branched:false, done:false, uname:null, mode:"voice", lastPartnerAt:0, lastPartnerWords:0, hes:0, voiceWords:0, voiceMs:0};
   const cv0 = convoById(id); if (cv0.ai){ C.ai = cv0.ai; const lv = myLevel(); C.lv = LEVELS.indexOf(lv) < LEVELS.indexOf(cv0.lv) ? cv0.lv : lv; C.aiFails = 0; }
@@ -1380,6 +1394,9 @@ function smallTalk(text, cv){
   return null;
 }
 // Ask the Hub's AI for the partner's next line. If the Hub fails, keep the talk going simply on the phone.
+let UNLOADING = false;
+addEventListener("pagehide", () => { UNLOADING = true; }); addEventListener("pageshow", () => { UNLOADING = false; });
+addEventListener("beforeunload", () => { UNLOADING = true; });
 async function aiReply(){
   const me = C, cv = convoById(C.id);
   C.thinking = true; if (C.video){ setAv("nod", true); const last = C.log[C.log.length - 1]; if (last && FUNNY.test(last.text)) flashAv("laugh", 1600); else flashAv("thinking", 1800); } render(); scrollChat();
@@ -1389,7 +1406,7 @@ async function aiReply(){
     const r = !HUB.ai && LAI.state === "ready" ? await localChat(cv.ai, C.lv, C.partner, C.topic, hist) : await hubPost("/api/chat", {scenario:cv.ai, level:C.lv, partner:C.partner, topic:C.topic || "", adult:!!(S.profile && S.profile.adult), history:hist}, 75000);
     reply = r && r.reply; if (r && r.care) me.care = true; me.mood = r && r.mood;
   } catch(e){ note = e.message === "busy" ? "hubBusy" : "hubLost"; }
-  if (C !== me) return;                       // learner left while waiting
+  if (C !== me || UNLOADING) return;          // learner left or closed the app while waiting: resume will ask again
   C.thinking = false; if (C.video) setAv("nod", false);
   if (!reply){
     C.aiFails = (C.aiFails || 0) + 1; toast(t(note || "hubLost"));
@@ -1734,7 +1751,7 @@ const SCREENS = {
         ${d.strong.length ? `<p class="small muted">${t("strong")}</p><div class="tags">${d.strong.map(x=>`<span class="tag">✓ ${esc(tagName(x))}</span>`).join("")}</div>` : ""}
         ${d.focus.length ? `<p class="small muted" style="margin-top:8px">${t("focus")}</p><div class="tags">${d.focus.map(x=>`<span class="tag f">→ ${esc(tagName(x))}</span>`).join("")}</div>` : ""}
       </div>`; }).join("");
-    return topBar({back:"goHome", title:t("results")}) + `<main>
+    return topBar({back:"goHome", title:t("results")}) + `<main>${integNote()}
       <div class="overall"><span>${t("overall")}</span><span class="num">${levelOf(o)} · ${o}%</span>${bar(o)}</div>
       ${bandsRow(o)}<p class="muted small">${t("bandsNote")}</p>
       ${cards}
@@ -1870,6 +1887,7 @@ const SCREENS = {
       <div class="overall"><span>${cv.icon} ${cv.title[L()]}</span><span class="small">${t("convScore")}</span><span class="num">${r.score}%</span>${bar(r.score)}
         <span class="small">${t("answers",{n:r.turns})} · ${t("wordsN",{n:r.words})} · ${r.answered}/${r.asked} ✓</span></div>
       <p class="muted small">${t("evidence")}${r.aiChecked ? " 🤖 " + t("aiChecked") : ""}</p>
+      ${integNote()}
       ${r.strengths.length || (r.aiStrengths||[]).length ? `<div class="card"><p class="q">🌟 ${t("didWell")}</p><div class="tags">${r.strengths.map(k=>`<span class="tag">✓ ${t(k)}</span>`).join("")}${(r.aiStrengths||[]).map(x=>`<span class="tag">✓ ${esc(x)}</span>`).join("")}</div></div>` : ""}
       ${r.review && r.review.length ? `<div class="card"><p class="q">🗣️ ${t("byAnswer")}</p>${r.review.slice(0, 12).map(v => `<div class="mk rv ${v.quality >= 70 ? "ok" : v.quality >= 45 ? "mid" : "weak"}">
           ${v.q ? `<p class="muted small">${esc(cv.who)}: ${esc(v.q)}</p>` : ""}
@@ -1923,6 +1941,54 @@ const SCREENS = {
 SCREENS.goChoice = SCREENS.choice;
 
 let sheet = null;
+// ---------- Fair testing: no outside writing helpers, no pasting, no copying the texts ----------
+// A web page cannot uninstall anything on the phone, but it can tell writing helpers
+// (Grammarly, LanguageTool, Microsoft Editor, the browser's own spelling and suggestions)
+// to stay out of its answer boxes, block pasting, and notice when a helper is active anyway.
+const TASK_SCREENS = ["test", "prx", "lt", "convo", "lesson", "bs"];
+let INTEG = {away:0, paste:0, helper:""};
+function integReset(){ INTEG = {away:0, paste:0, helper:INTEG.helper}; }
+const isAnswerBox = el => el && (el.tagName === "TEXTAREA" || (el.tagName === "INPUT" && (el.type === "text" || !el.type))) && !["name", "topicIn"].includes(el.id);
+function harden(){
+  document.querySelectorAll("textarea, input[type=text], input:not([type])").forEach(el => {
+    if (!isAnswerBox(el)) return;
+    const set = {spellcheck:"false", autocorrect:"off", autocomplete:"off", autocapitalize:"off", writingsuggestions:"false",
+      "data-gramm":"false", "data-gramm_editor":"false", "data-enable-grammarly":"false", "data-lt-active":"false", "data-ms-editor":"false", translate:"no"};
+    for (const k in set) el.setAttribute(k, set[k]);
+    el.spellcheck = false;
+  });
+}
+function helperFound(){
+  const sel = "grammarly-extension, grammarly-desktop-integration, grammarly-popups, [data-grammarly-shadow-root], lt-toolbar, lt-div, lt-highlighter, [class^='lt-'], quillbot-extension, [id^='quillbot'], [class*='languagetool'], wordtune-extension";
+  try { const el = document.querySelector(sel); if (!el) return ""; const n = el.tagName.toLowerCase() + " " + (el.className || "");
+    return /lt-|languagetool/.test(n) ? "LanguageTool" : /quillbot/.test(n + el.id) ? "QuillBot" : /wordtune/.test(n) ? "Wordtune" : "Grammarly"; } catch(e){ return ""; }
+}
+let integToastAt = 0;
+function integToast(key){ if (Date.now() - integToastAt > 2500){ integToastAt = Date.now(); toast(t(key)); } }
+const onTask = () => TASK_SCREENS.includes(S.screen);
+["paste", "drop"].forEach(ev => document.addEventListener(ev, e => {
+  if (!isAnswerBox(e.target)) return;
+  e.preventDefault(); INTEG.paste++; integToast("noPaste");
+}, true));
+document.addEventListener("beforeinput", e => {
+  if (!isAnswerBox(e.target)) return;
+  if (/^insert(FromPaste|FromDrop|FromYank|ReplacementText)$/.test(e.inputType)){ e.preventDefault(); INTEG.paste++; integToast(e.inputType === "insertReplacementText" ? "noHelper" : "noPaste"); }
+}, true);
+["copy", "cut"].forEach(ev => document.addEventListener(ev, e => { if (onTask() && !isAnswerBox(e.target)){ e.preventDefault(); integToast("noCopy"); } }, true));
+document.addEventListener("contextmenu", e => { if (onTask() && isAnswerBox(e.target)) e.preventDefault(); }, true);
+document.addEventListener("visibilitychange", () => { if (document.hidden && onTask()) INTEG.away++; });
+new MutationObserver(() => {
+  const h = helperFound();
+  if (h && h !== INTEG.helper){ INTEG.helper = h; if (onTask()) render(); }
+}).observe(document.documentElement, {childList:true, subtree:true});
+function helperBanner(){ return INTEG.helper && onTask() ? `<p class="note small warnnote" role="alert">🚫 ${t("helperOn", {h:INTEG.helper})}</p>` : ""; }
+function integNote(){
+  const bits = [];
+  if (INTEG.away) bits.push(t("awayN", {n:INTEG.away}));
+  if (INTEG.paste) bits.push(t("pasteN", {n:INTEG.paste}));
+  if (INTEG.helper) bits.push(t("helperUsed", {h:INTEG.helper}));
+  return bits.length ? `<p class="note small warnnote">🛡️ ${bits.join(" ")} ${t("fairNote")}</p>` : "";
+}
 function render(){
   const app = document.getElementById("app");
   const fn = SCREENS[S.screen] || SCREENS.lang;
@@ -1933,7 +1999,8 @@ function render(){
     d.innerHTML = `<div class="in"><p class="q">${sheet.q}</p>${sheet.buttons}</div>`;
     document.body.appendChild(d);
   }
-  bindInputs();
+  bindInputs(); harden();
+  const hb = helperBanner(); if (hb){ const m = app.querySelector("main"); if (m) m.insertAdjacentHTML("afterbegin", hb); }
   if (S.screen === "convo") attachCam();
 }
 function bindInputs(){
@@ -2266,6 +2333,7 @@ function ltNew(){
   const prev = S.exam && S.exam.ltCue;
   let cue = CUES[ix]; if (prev === ix && CUES[ix + 1]) cue = CUES[ix + 1];
   S.exam = S.exam || {}; S.exam.ltCue = CUES.indexOf(cue); save();
+  integReset();
   LT = {cue:CUES.indexOf(cue), stage:"prep", left:60, notes:"", text:"", interim:"", finals:[], conf:[], startAt:0, lastAt:0, pauses:0, typed:false};
   ltTick(); askAloudSoon(cue.topic, cue.pts);
 }
@@ -2436,7 +2504,7 @@ Object.assign(SCREENS, {
     return topBar({back:"examBack", title:t("ltTitle")}) + `<main>
       <div class="overall"><span>${esc(cue.topic)}</span><span class="num">${LT.rc.lv} · ${LT.rc.pct}%</span>${bar(LT.rc.pct)}
         <span class="small">${t("spokeFor",{s:LT.secs})}${LT.wpm ? " · " + t("pace",{n:LT.wpm}) : ""}</span></div>
-      ${critBlock(LT.rc)}${pointsCard(cue.pts, LT.covered)}${mistakesCard(LT.mistakes)}
+      ${integNote()}${critBlock(LT.rc)}${pointsCard(cue.pts, LT.covered)}${mistakesCard(LT.mistakes)}
       <div class="card"><p class="q">🗒 ${t("youSaid")}</p><p>${esc(LT.text || "—")}</p></div>
       <div class="card"><p class="small muted">💬 ${t("followQ")}</p><p class="q">${esc(cue.q)} <button class="say" data-a="ltHearQ" aria-label="🔊">🔊</button></p></div></main>
       <div class="foot"><button class="btn ghost" data-a="ltStartCard">${t("tryAnother")}</button><button class="btn primary" data-a="examBack">${t("examBack")}</button></div>`;
@@ -2913,6 +2981,7 @@ function prxPick(skill, band){
 }
 function prxStart(skill, band){
   const set = prxPick(skill, band);
+  integReset();
   PRX = {skill, band, set, i:0, sel:null, fb:null, answers:[], text:"", plays:0, finals:[], interim:"", conf:[], rec:false, startAt:0, showT:false, typed:skill === "speak" && speechBlocked(),
     mins:PRX_MIN[skill][band], end:Date.now() + PRX_MIN[skill][band] * 60000};
   startClock();
@@ -3055,7 +3124,7 @@ Object.assign(SCREENS, {
   },
   prxDone(){
     const sk = PRX.skill, set = PRX.set, x = PRX.extra, lv = levelOf(PRX.pct), b = PRX.band;
-    let body = PRX.used ? `<p class="note small">${PRX.timeUp ? "⏰ " + t("timeRanOut", {m:PRX.mins}) : "⏱ " + t("timeUsed", {u:mmss(PRX.used), m:PRX.mins})}</p>` : "";
+    let body = integNote() + (PRX.used ? `<p class="note small">${PRX.timeUp ? "⏰ " + t("timeRanOut", {m:PRX.mins}) : "⏱ " + t("timeUsed", {u:mmss(PRX.used), m:PRX.mins})}</p>` : "");
     if (sk === "read" || sk === "listen"){
       body += `<div class="card"><p class="q">🔎 ${t("reviewAns")}</p>${set.qs.map((q, i) => { const ok = PRX.answers[i] === q.ans;
         return `<div class="mk"><p><b>${ok ? "✓" : "✗"} ${esc(q.q)}</b></p>${ok ? "" : `<p class="small">${t("youChose",{x:esc(q.opts[PRX.answers[i]] || "—")})}</p>`}<p class="small">✅ ${esc(q.opts[q.ans])}</p><p class="small muted">${esc(q.why)}</p></div>`; }).join("")}</div>`;
