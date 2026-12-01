@@ -216,6 +216,8 @@ textarea.tall{min-height:220px}.pt{margin:4px 0}.pt.ok{color:var(--good)}.pt.no{
 .mini4{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.mini4 .skbtn{min-height:84px;padding:10px 6px;align-items:center;text-align:center}.mini4 .skbtn b{font-size:13px}.mini4 .skic{font-size:24px}
 .opt.right{border-color:var(--good);background:var(--good-l)}.opt.wrong{border-color:#DC2626;background:#FEE2E2}
 .install{border:2px solid var(--brand)}.install .toplogo{width:34px;height:34px;margin:0 8px 0 0}
+.rv{border-left:4px solid var(--line);padding-left:10px}.rv.ok{border-left-color:var(--good)}.rv.mid{border-left-color:#F5A800}.rv.weak{border-left-color:#DC2626}
+.qbadge{display:inline-block;font-weight:700;font-size:13px;padding:1px 8px;border-radius:999px;background:var(--line);margin-right:4px}.rv ul{margin:4px 0;padding-left:20px}
 .aicard{border-color:var(--brand)}
 .vav.nod .head{animation:nod 1.3s infinite ease-in-out}
 @keyframes talk{from{transform:scaleY(.25)}to{transform:scaleY(1)}}
@@ -428,6 +430,30 @@ const TX = {
   inst_ios:["In Safari, tap the Share button ⬆️, then \"Add to Home Screen\".","Muri Safari, kanda Share ⬆️, hanyuma \"Add to Home Screen\"."],
   inst_desktop:["In Chrome or Edge, click the install icon ⊕ at the right of the address bar, or menu → \"Install SautiLearn\".","Muri Chrome cyangwa Edge, kanda ikimenyetso ⊕ iburyo bw'aho wandika aderesi, cyangwa menu → \"Install SautiLearn\"."],
   inst_kaios:["Open the browser menu and choose \"Pin to Apps\".","Fungura menu ya mushakisha uhitemo \"Pin to Apps\"."],
+  byAnswer:["Your answers, one by one","Ibisubizo byawe, kimwe kimwe"],
+  sayInstead:["Say instead:","Vuga utya:"],
+  strongerEx:["A stronger answer:","Igisubizo gikomeye:"],
+  rv_good:["Good answer: clear and complete.","Igisubizo cyiza: gisobanutse kandi cyuzuye."],
+  rv_yesno:["Don't answer with only one word. Say a full sentence and add one detail.","Ntusubize ijambo rimwe gusa. Vuga interuro yuzuye wongereho ikintu kimwe."],
+  rv_short:["Too short ({n} words). Aim for about {m} words: say what, then why.","Ni bigufi cyane (amagambo {n}). Gerageza amagambo nka {m}: vuga iki, hanyuma kubera iki."],
+  rv_offq:["This didn't answer the question. Listen again and answer what was asked.","Ibi ntibisubiza ikibazo. Ongera wumve usubize icyabajijwe."],
+  rv_gram:["Fix the grammar as shown above.","Kosora ikibonezamvugo nk'uko byerekanywe haruguru."],
+  rv_reason:["Add a reason or example: because…, for example…","Ongeraho impamvu cyangwa urugero: because…, for example…"],
+  rv_copy:["You copied the hint. Try to say it in your own words next time.","Wakoporoye inama. Ubutaha gerageza kubivuga mu magambo yawe."],
+  rv_repeat:["Same as your last answer. Say something new.","Ni kimwe n'igisubizo cyawe giheruka. Vuga ikintu gishya."],
+  hearQ:["Hear the question","Umva ikibazo"],
+  offMic:["No internet: this phone cannot turn your voice into text right now.","Nta interineti: iyi telefone ntishobora guhindura ijwi ryawe inyandiko ubu."],
+  kbMic:["Tap the box and press 🎤 on your keyboard to speak, or type.","Kanda mu kazu ukande 🎤 kuri clavier uvuge, cyangwa wandike."],
+  kbMicLong:["Speaking without internet: tap any answer box and press 🎤 on your keyboard. Android: Gboard → Settings → Voice typing → Offline speech recognition → download English (one time, with Wi-Fi). iPhone: Settings → General → Keyboard → Enable Dictation.","Kuvuga nta interineti: kanda mu kazu k'igisubizo ukande 🎤 kuri clavier. Android: Gboard → Settings → Voice typing → Offline speech recognition → kuramo English (rimwe, ukoresheje Wi-Fi). iPhone: Settings → General → Keyboard → Enable Dictation."],
+  orRate:["Or answer honestly:","Cyangwa subiza by'ukuri:"],
+  spkOffTitle:["Speak without internet","Vuga nta interineti"],
+  spkOffWhy:["Download English speech once (with Wi-Fi). Then speaking works with no internet and uses no data.","Kuramo ijwi ry'Icyongereza rimwe (ukoresheje Wi-Fi). Nyuma yaho kuvuga bikora nta interineti kandi nta data bitwara."],
+  spkOffBtn:["Download for offline speaking","Kuramo kugira ngo uvuge nta interineti"],
+  spkOffWait:["Downloading… keep the app open.","Biri gukururwa… ntufunge porogaramu."],
+  spkOffOk:["Done! Speaking now works without internet.","Byakunze! Ubu kuvuga bikora nta interineti."],
+  spkOffFail:["This phone could not download it. Use the 🎤 on your keyboard instead.","Iyi telefone ntiyabishoboye. Koresha 🎤 kuri clavier."],
+  needNetOnce:["Connect to the internet once to download.","Fungura interineti rimwe kugira ngo ukuremo."],
+  noMaleNote:["This phone has no man's voice, so Rowan uses a deeper version of the phone's voice. For a real man's voice: Play Store → install \"Speech Recognition & Synthesis by Google\" → Settings → Text-to-speech → choose Google → Install voice data → English → pick a male voice.","Iyi telefone nta jwi ry'umugabo ifite, Rowan akoresha ijwi rya telefone riremereye. Ku ijwi nyaryo ry'umugabo: Play Store → shyiramo \"Speech Recognition & Synthesis by Google\" → Settings → Text-to-speech → hitamo Google → Install voice data → English → hitamo ijwi ry'umugabo."],
   pickPartner:["Who do you want to talk with?","Urashaka kuganira na nde?"],
   topicQ:["What do you want to talk about? Any topic is fine.","Urashaka kuganira ku ki? Ingingo iyo ari yo yose ni sawa."],
   topicPh:["Type a topic, or pick one below","Andika ingingo, cyangwa uhitemo imwe hasi"],
@@ -489,6 +515,7 @@ let toastTimer;
 function toast(msg){ const el = document.getElementById("toast"); el.textContent = msg; el.classList.add("show"); clearTimeout(toastTimer); toastTimer = setTimeout(()=>el.classList.remove("show"), 3200); }
 // Use a woman's or a man's voice for the chosen partner when the phone has one.
 try { speechSynthesis.getVoices(); speechSynthesis.onvoiceschanged = () => speechSynthesis.getVoices(); } catch(e){}
+function hasMaleVoice(){ try { return speechSynthesis.getVoices().some(v => /^en/i.test(v.lang) && MALE_VOICE.test(v.name)); } catch(e){ return true; } }
 // Men's voices across Windows/Edge, Mac/iPhone, Chrome and Android (Google TTS voice codes such as en-us-x-iom)
 const MALE_VOICE = /\bmale\b|\bman\b|chilemba|elimu|abeo|luke|daniel|alex\b|fred|george|ryan|guy|david|mark|james|thomas|arthur|oliver|brian|matthew|christopher|eric\b|roger|steffan|andrew|william|liam|connor|mitchell|prabhat|aaron|gordon|rishi|reed|rocko|grandpa|ralph|-x-(iol|iom|tpd|gbb|gbd|rjs|aub|aud|end|ene)\b/i;
 function africanVoice(){
@@ -707,12 +734,48 @@ const pctOf = th => Math.max(0, Math.min(100, Math.round((th + 3) / 6 * 100)));
 
 // Speech recognition (on the device where the browser supports it)
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+// Newer Chrome can turn speech into text ON the phone (no internet, no data). We use it whenever it is installed.
+let SR_LOCAL = {state:"unknown", lang:"en-US"};
+async function srLocalCheck(){
+  if (!SR || typeof SR.available !== "function"){ SR_LOCAL.state = "unsupported"; return SR_LOCAL; }
+  let best = null;
+  for (const lang of ["en-GB", "en-US"]){
+    try {
+      const st = await SR.available({langs:[lang], processLocally:true});
+      if (st === "available"){ SR_LOCAL = {state:st, lang}; return SR_LOCAL; }
+      if ((st === "downloadable" || st === "downloading") && !best) best = {state:st, lang};
+    } catch(e){}
+  }
+  SR_LOCAL = best || {state:"unavailable", lang:"en-US"};
+  return SR_LOCAL;
+}
+const srLocal = () => SR_LOCAL.state === "available";
+// true when the microphone cannot turn speech into text right now (no internet and no on-device English)
+const speechBlocked = () => !SR || (!navigator.onLine && !srLocal());
+function newRec(){
+  try { speechSynthesis.cancel(); } catch(e){}       // never listen while the app is talking
+  const r = new SR();
+  if (srLocal()){ r.lang = SR_LOCAL.lang; try { r.processLocally = true; } catch(e){} }
+  else r.lang = "en-GB";
+  return r;
+}
+const netErr = e => e && (e.error === "network" || e.error === "language-not-supported" || !navigator.onLine);
+// Speaking tasks: the question is read aloud, like a real examiner
+function askAloud(text, pts){
+  if (!text || !("speechSynthesis" in window) || S.quietQs) return;
+  const keep = C; C = {partner:S.partner || "f"};
+  speak(text + (pts && pts.length ? " You should say: " + pts.map(p => p[0]).join(", ") + "." : ""), 0.9);
+  C = keep;
+}
+function askAloudSoon(text, pts){ setTimeout(() => askAloud(text, pts), 450); }
+const hearBtn = act => `<button class="say" data-a="${act}" aria-label="🔊 ${t("hearQ")}" title="${t("hearQ")}">🔊</button>`;
+function micHelp(){ return !navigator.onLine ? t("offMic") : ""; }
 let recog = null;
 function stopRecog(){ try { if (recog) recog.abort(); } catch(e){} recog = null; if (T) T.listening = false; }
 function startRecog(){
-  if (!SR){ T.speechFail = true; render(); return; }
+  if (speechBlocked()){ T.speechFail = true; render(); return; }
   try {
-    const r = new SR(); recog = r; r.lang = "en-GB"; r.continuous = true; r.interimResults = false;
+    const r = newRec(); recog = r; r.continuous = true; r.interimResults = false;
     let txt = "";
     r.onresult = e => { for (let i = e.resultIndex; i < e.results.length; i++) if (e.results[i].isFinal) txt += e.results[i][0].transcript + " "; };
     r.onerror = () => { if (!T) return; T.speechFail = true; T.listening = false; render(); };
@@ -739,7 +802,8 @@ function setItem(it){
   T.cur = it; T.order = it.opts ? shuffle(it.opts.map((_, i) => i)) : null;
   T.sel = null; T.multi = []; T.typed = it.t === "fix" ? it.wrong : ""; T.ct = [];
   T.picked = []; T.pool = it.t === "build" ? shuffle(it.words.map((_, i) => i)) : null;
-  T.plays = 0; T.heard = ""; T.self = null; T.speechFail = false; T.listening = false;
+  T.plays = 0; T.heard = ""; T.self = null; T.speechFail = speechBlocked(); T.listening = false;
+  if (it.sk === "speak" && it.prompt && it.t !== "repeat" && it.t !== "aloud") askAloudSoon(it.prompt);
 }
 const isSpeak = it => it.sk === "speak";
 function canGoT(){
@@ -853,14 +917,17 @@ function speakTestUI(it){
   let h = "";
   if (it.t === "repeat") h += `<button class="btn play" data-a="play" data-v="${esc(it.say)}">🔊 ${t("play")}</button><p class="muted small center">${t("noText")}</p>`;
   else if (it.t === "aloud") h += `<div class="passage center" style="font-size:22px">${esc(it.say)}</div>`;
-  else h += `<p class="q">${esc(it.prompt)}</p><p class="muted small">${t("speakLong",{n:Math.round(it.target * 0.6)})}</p>`;
+  else h += `<p class="q">${esc(it.prompt)} ${hearBtn("hearTestQ")}</p><p class="muted small">${t("speakLong",{n:Math.round(it.target * 0.6)})}</p>`;
   if (!T.speechFail){
     h += `<button class="rec ${T.listening?"live":""}" data-a="recT" aria-label="${t("record")}">${T.listening?"⏹":"🎙️"}</button>
       <p class="center muted small">${T.listening ? t("listeningNow") : t("record")}</p>`;
     if (T.heard) h += `<div class="card"><p class="muted small">${t("heard")}</p><p>${esc(T.heard)}</p></div>`;
   } else {
     const d = it.t === "describe" ? "D" : "";
-    h += `<p class="note">${t("micNo")}</p><p class="q">${t(d ? "howMuch" : "didAll")}</p>
+    if (it.t !== "repeat" && it.t !== "aloud") h += `<p class="note small">${micHelp() || t("micNo")} ${t("kbMic")}</p>
+      <textarea data-in="heard" placeholder="${t("typeHere")}" autocorrect="off" spellcheck="false">${esc(T.heard)}</textarea><p class="muted small center">${t("orRate")}</p>`;
+    else h += `<p class="note">${micHelp() || t("micNo")}</p>`;
+    h += `<p class="q">${t(d ? "howMuch" : "didAll")}</p>
       <div class="opts">${[["yes","sYes"],["some","sSome"],["no","sNo"]].map(o=>`<button class="opt ${T.self===o[0]?"on":""}" data-a="self" data-v="${o[0]}">${t(o[1] + d)}</button>`).join("")}</div>`;
   }
   return h;
@@ -1000,7 +1067,8 @@ const AI_CONVOS = [
 ];
 let HUB = {checked:false, ok:false, ai:false};
 async function checkHub(){
-  if (!/^https?:$/.test(location.protocol)) { HUB = {checked:true, ok:false, ai:false}; return HUB; }
+  // the public website never has a Hub behind it: don't spend people's data asking
+  if (!/^https?:$/.test(location.protocol) || /(^|\.)gabrielmugisha\.tech$|github\.io$/i.test(location.hostname)) { HUB = {checked:true, ok:false, ai:false}; return HUB; }
   try {
     const ctl = new AbortController(); const tm = setTimeout(() => ctl.abort(), 3000);
     const r = await fetch("/api/status", {cache:"no-store", signal:ctl.signal}); clearTimeout(tm);
@@ -1052,9 +1120,16 @@ const THIRD = {have:"has", do:"does", go:"goes", study:"studies", watch:"watches
 const third = v => THIRD[v.toLowerCase()] || v + "s";
 const BASE = {went:"go", ate:"eat", came:"come", took:"take", saw:"see", had:"have", gave:"give", did:"do", bought:"buy", made:"make", got:"get"};
 const PAST = {go:"went", eat:"ate", come:"came", see:"saw", have:"had", take:"took", play:"played", study:"studied", visit:"visited", help:"helped", watch:"watched"};
+const UNS = {helps:"help", likes:"like", wants:"want", goes:"go", has:"have", plays:"play", lives:"live", works:"work", needs:"need", knows:"know", loves:"love", says:"say", makes:"make", comes:"come", thinks:"think", speaks:"speak", does:"do", studies:"study", eats:"eat", tries:"try"};
+const ING = {learning:"learn", making:"make", coming:"come", studying:"study", playing:"play", going:"go", speaking:"speak", writing:"write", reading:"read", helping:"help", working:"work", meeting:"meet", getting:"get", having:"have", taking:"take", running:"run", swimming:"swim", living:"live", using:"use", practising:"practise", practicing:"practice", improving:"improve", visiting:"visit", finding:"find", starting:"start", becoming:"become", buying:"buy", teaching:"teach", travelling:"travel"};
+const PLURAL = {friend:"friends", book:"books", student:"students", thing:"things", day:"days", year:"years", problem:"problems", child:"children", person:"people", language:"languages", word:"words", teacher:"teachers", country:"countries", family:"families", girl:"girls", boy:"boys", place:"places", question:"questions"};
 const ERR_RULES = [
   {re:/\bi have (\d+|\w+) years( old)?\b/i, fix:m => `I am ${m[1]} years old`, why:["Use 'am' for age: I am 19 years old.","Ku myaka koresha 'am': I am 19 years old."]},
-  {re:/(?<!\b(?:does|do|did|can|could|will|would|should|must|may|might|to|let|make|help)\s)\b(he|she|it|my (?:mother|father|sister|brother)) (have|do|go|like|want|live|study|play|work|need)\b/i, fix:m => `${m[1]} ${third(m[2])}`, why:["After he, she or it, add -s to the verb: she has, he likes.","Nyuma ya he, she cyangwa it, ongeraho -s ku nshinga: she has, he likes."]},
+  {re:/(?<!\b(?:does|do|did|can|could|will|would|should|must|may|might|to|let|make|help)\s)\b(he|she|it|my (?:mother|father|sister|brother|friend|teacher|aunt|uncle|cousin)|(?:the|my) (?:teacher|doctor|nurse|boy|girl|child)) (have|do|go|like|want|live|study|play|work|need|help|know|love|eat|say|make|come|think|speak|teach|walk|cook|sing|read|write|watch|give|take|get|feel|try|carry|wash)\b(?! (?:to|me to))/i, fix:m => `${m[1]} ${third(m[2])}`, why:["After he, she or it, add -s to the verb: she has, he likes.","Nyuma ya he, she cyangwa it, ongeraho -s ku nshinga: she has, he likes."]},
+  {re:/\b(they|we|you|i|people|my friends|friends|my parents|children|students) (helps|likes|wants|goes|has|plays|lives|works|needs|knows|loves|says|makes|comes|thinks|speaks|does|studies|eats|tries)\b/i, fix:m => `${m[1]} ${UNS[m[2].toLowerCase()]}`, why:["No -s after I, you, we, they or plural words: they help.","Nta -s nyuma ya I, you, we, they cyangwa amagambo y'ubwinshi: they help."]},
+  {re:/\b(want|wants|wanted|need|needs|like|likes|would like|try|tries|plan|plans|hope|hopes|going|have|has|decided|started) to (learning|making|coming|studying|playing|going|speaking|writing|reading|helping|working|meeting|getting|having|taking|running|swimming|living|using|practising|practicing|improving|visiting|finding|starting|becoming|buying|teaching|travelling)\b/i, fix:m => `${m[1]} to ${ING[m[2].toLowerCase()]}`, why:["After 'to', use the base verb: want to learn.","Nyuma ya 'to', koresha inshinga y'ibanze: want to learn."]},
+  {re:/\b(many|several|two|three|four|five|a lot of|lots of) (friend|book|student|thing|day|year|problem|child|person|language|word|teacher|country|family|girl|boy|place|question)\b(?!s)/i, fix:m => `${m[1]} ${PLURAL[m[2].toLowerCase()]}`, why:["After many, two, a lot of…, use the plural: many friends.","Nyuma ya many, two, a lot of…, koresha ubwinshi: many friends."]},
+  {re:/\b(my|the|our) (friend|brother|sister|mother|father|teacher|cousin|neighbou?r) (he|she) /i, fix:m => `${m[1]} ${m[2]} `, why:["Don't repeat the subject: 'My friend goes', not 'My friend he goes'.","Ntusubiremo uwakoze igikorwa: 'My friend goes', ntuvuge 'My friend he goes'."]},
   {re:/\bi am agree\b/i, fix:() => "I agree", why:["Say 'I agree', not 'I am agree'.","Vuga 'I agree', ntuvuge 'I am agree'."]},
   {re:/\b(didn't|did not) (went|ate|came|took|saw|had|gave|did|bought|made|got)\b/i, fix:m => `${m[1]} ${BASE[m[2].toLowerCase()]}`, why:["After 'didn't', use the base verb: didn't go.","Nyuma ya 'didn't', koresha inshinga y'ibanze: didn't go."]},
   {re:/\bsince (one|two|three|four|five|six|\d+|a few|many) (days?|weeks?|months?|years?)\b/i, fix:m => `for ${m[1]} ${m[2]}`, why:["Use 'for' with a length of time: for two days. Use 'since' with a start point: since Monday.","Koresha 'for' ku gihe kimaze: for two days. Koresha 'since' ku gihe byatangiriye: since Monday."]},
@@ -1165,7 +1240,7 @@ function learnerSays(text, how, durMs){
   if (DISTRESS.test(text)){ C.log.push({who:"me", text:"[kept private]", how, skip:true}); C.care = true; partnerLine(CARE_REPLY); saveConvo(); return; }
   if (UNSAFE.test(text)){ C.log.push({who:"me", text:"[removed]", how, skip:true}); partnerLine("Let's keep our conversation kind and about learning English. " + back); saveConvo(); return; }
   if (PRIVATE.test(text)){ C.log.push({who:"me", text:"[personal details removed]", how, skip:true}); partnerLine("Please don't share phone numbers, emails or addresses here. Let's continue: " + back); saveConvo(); return; }
-  C.log.push({who:"me", text, how});
+  C.log.push({who:"me", text, how, step:C.step, q:(C.log.filter(x => x.who === "them").slice(-1)[0] || {}).text || ""});
   if (C.video){ if (FUNNY.test(text)) flashAv("laugh", 1600); else if (/\b(thank|thanks|yes|great|love|happy)\b/i.test(text)) flashAv("smile", 1500); }
   if (how === "voice"){ const n = text.split(/\s+/).length; C.voiceWords += n; C.voiceMs += Math.max(1500, n * 300, durMs || 0); }   // never above about 200 words per minute
   if (cv.ai){ saveConvo(); aiReply(); return; }
@@ -1261,10 +1336,50 @@ async function aiReply(){
   } else C.aiFails = 0;
   partnerLine(reply, C.mood); C.mood = null; saveConvo(); render(); scrollChat();
 }
+// ---------- honest, answer-by-answer marking ----------
+const STOP = new Set("i me my you your he she it we they a an the is am are was were be to of and or but so in on at for with yes no ok okay yeah yep fine good nice thanks thank please hi hello hey sure maybe not do does did have has had".split(" "));
+const YESNO = /^\s*(yes|no|yeah|yep|ok|okay|sure|fine|good|maybe|i don'?t know|idk)[\s.!?]*$/i;
+function hintExample(st){
+  const h = st && st.hint ? st.hint[0] : "";
+  const m = h.match(/(?:Try|Example|Say):\s*(.+)$/i);
+  return m ? m[1].replace(/\s*\/\s*/g, " / ").trim() : "";
+}
+function reviewTurn(turn, cv, lv, prevText, extraFix){
+  const text = turn.text.trim(), words = text.split(/\s+/).filter(Boolean), wc = words.length;
+  const content = words.map(w => norm(w)).filter(w => w && !STOP.has(w));
+  const target = MIN_WORDS[lv] || 13;
+  const st = cv.steps && turn.step != null ? cv.steps[turn.step] : null;
+  const errs = findMistakes(text, turn.how === "typed").filter(m => m.key !== "capitals");
+  let fixed = text; errs.forEach(m => { if (m.orig === text) fixed = m.fixed; });
+  if (extraFix) fixed = extraFix;
+  const tips = [];
+  // relevance: did it answer the question with real content?
+  const relevant = content.length >= 1 && !(st && st.slot && !st.slot.test(text) && cv.id !== "any");
+  const copied = st && hintExample(st) && norm(hintExample(st)).length > 8 && norm(text) === norm(hintExample(st)).replace(/ +/g, " ");
+  const repeated = prevText && norm(prevText) === norm(text);
+  if (YESNO.test(text)) tips.push({k:"rv_yesno"});
+  else if (wc < target) tips.push({k:"rv_short", n:wc, m:target});
+  if (!relevant && !YESNO.test(text)) tips.push({k:"rv_offq"});
+  if (errs.length || extraFix) tips.push({k:"rv_gram"});
+  if (lv !== "A1" && wc >= 4 && !/\b(because|so|but|when|if|although|which|that'?s why|for example)\b/i.test(text)) tips.push({k:"rv_reason"});
+  if (copied) tips.push({k:"rv_copy"});
+  if (repeated) tips.push({k:"rv_repeat"});
+  // quality 0..1: length, relevance, grammar (never full marks unchecked), richness
+  const lenQ = Math.min(1, wc / target);
+  const relQ = YESNO.test(text) ? 0.15 : relevant ? 1 : 0.3;
+  const gramQ = Math.max(0, (extraFix ? 0.55 : 1) - 0.5 * errs.length) * (turn.aiChecked ? 1 : 0.85);
+  const richQ = lv === "A1" ? Math.min(1, content.length / 3) : Math.min(1, (/\b(because|so|but|when|if|although|which|for example)\b/i.test(text) ? 0.6 : 0) + Math.min(0.4, content.length / 10));
+  let q = 0.3 * lenQ + 0.2 * relQ + 0.35 * gramQ + 0.15 * richQ;
+  if (copied) q *= 0.6; if (repeated) q *= 0.3; if (YESNO.test(text)) q = Math.min(q, 0.25);
+  if (errs.length || extraFix) q = Math.min(q, 0.65);      // an answer with a grammar mistake is never marked as good
+  const ex = hintExample(st);
+  return {q:text === "" ? "" : turn.q, said:text, fixed:fixed !== text ? fixed : "", tips, example:ex, quality:Math.round(q * 100)};
+}
 function analyzeConvo(extra){
   const cv = convoById(C.id); const mine = C.log.filter(x => x.who === "me" && !x.skip);
   const words = mine.flatMap(x => x.text.split(/\s+/).filter(Boolean));
-  const lv = convLv();
+  const lv0 = convLv(), lvMe = S.results ? myLevel() : lv0;
+  const lv = LEVELS.indexOf(lvMe) > LEVELS.indexOf(lv0) ? lvMe : lv0;   // judge answers at the learner's real level
   const asked = cv.ai ? AI_GOAL : cv.steps.filter(s => !s.end).length;
   const answered = cv.ai ? Math.min(AI_GOAL, mine.filter(x => x.text.split(/\s+/).length >= 2).length) : Object.keys(C.slots).length;
   const avg = mine.length ? Math.round(words.length / mine.length * 10) / 10 : 0;
@@ -1296,9 +1411,16 @@ function analyzeConvo(extra){
   const lenR = Math.min(1, avg / target);
   const errR = mine.length ? Math.min(1, mistakes.length / mine.length) : 1;
   const connR = lv === "A1" ? 1 : Math.min(1, conns.length / 3);
-  const score = Math.round(100 * (0.3 * task + 0.25 * lenR + 0.2 * (1 - errR) + 0.15 * connR + 0.1 * Math.min(1, variety / 0.6)));
+  // Score = average quality of the answers the conversation asked for (missing answers count as zero),
+  // capped by how much the learner actually said, so short or empty talks can't score high.
+  const aiFix = {}; if (extra) (extra.corrections || []).forEach(c => aiFix[c.orig] = c.fixed);
+  const review = mine.map((x, i) => reviewTurn(Object.assign({}, x, {aiChecked:!!extra}), cv, lv, i ? mine[i - 1].text : "", aiFix[x.text]));
+  const qSum = review.reduce((a, r) => a + r.quality, 0);
+  let score = Math.round(qSum / Math.max(asked, mine.length, 1));
+  const cap = words.length < 15 ? 35 : words.length < 30 ? 55 : words.length < 60 ? 75 : 100;
+  score = Math.min(score, cap);
   const strengths = [];
-  if (task >= 0.9) strengths.push("s_task");
+  if (task >= 0.9 && avg >= target * 0.8) strengths.push("s_task");
   if (avg >= target) strengths.push("s_long");
   if (conns.some(c => c !== "and")) strengths.push("s_conn");
   if (!mistakes.length && mine.length >= 3) strengths.push("s_clean");
@@ -1318,8 +1440,9 @@ function analyzeConvo(extra){
   if (C.video && camPct >= 70 && (facePct === null || facePct >= 70)) strengths.push("s_camera");
   if (C.video && (camPct < 50 || (facePct !== null && facePct < 60))) goals.splice(1, 0, {k:"g_camera"});
   const rc = rateCriteria({texts:mine.map(x => x.text), mode:"speak", wpm, pauses:C.hes, conf:C.confN ? C.confSum / C.confN : null, mistakes:mistakes.filter(m => m.key !== "capitals").length});
+  score = Math.round(0.6 * score + 0.4 * rc.pct);   // answers 60%, examiner-style criteria 40%
   return {id:cv.id, partner:C.partner, topic:C.topic || "", lv, rc, care:!!C.care, ai:!!cv.ai, aiChecked:!!extra, aiStrengths:extra ? extra.strengths || [] : [], tip:extra ? extra.tip || "" : "", date:new Date().toISOString().slice(0, 10), turns:mine.length, video:!!C.video, camPct, facePct, words:words.length, avg, target, conns, wpm, hes:C.hes, usedVoice,
-    answered, asked, mistakes, newWords, strengths, goals:goals.slice(0, 2), score, log:C.log};
+    answered, asked, mistakes, newWords, strengths, goals:goals.slice(0, 2), score, review, log:C.log};
 }
 async function finishConvo(){
   if (!C || C.ending) return;
@@ -1349,11 +1472,11 @@ async function finishConvo(){
 let convRec = null;
 function stopConvListen(){ try { if (convRec) convRec.abort(); } catch(e){} convRec = null; if (C) C.listening = false; }
 function convListen(){
-  if (!SR){ C.mode = "typed"; C.voiceFail = true; render(); return; }
+  if (speechBlocked()){ C.mode = "typed"; C.voiceFail = true; render(); return; }
   const delay = Date.now() - C.lastPartnerAt - C.lastPartnerWords * 400;
   if (delay > 8000) C.hes++;
   try {
-    const r = new SR(); convRec = r; r.lang = "en-GB"; r.continuous = true; r.interimResults = false;
+    const r = newRec(); convRec = r; r.continuous = true; r.interimResults = false;
     let txt = ""; const t0 = Date.now();
     r.onresult = e => { for (let i = e.resultIndex; i < e.results.length; i++) if (e.results[i].isFinal){ txt += e.results[i][0].transcript + " "; const cf = e.results[i][0].confidence; if (cf > 0){ C.confSum = (C.confSum || 0) + cf; C.confN = (C.confN || 0) + 1; } } };
     r.onerror = () => { if (!C) return; setAv("nod", false); C.listening = false; C.mode = "typed"; C.voiceFail = true; render(); };
@@ -1575,7 +1698,7 @@ const SCREENS = {
     const o = overall(), p = S.profile;
     return topBar({title:`${p.av} ${esc(p.name)}`}) + `<main>
       <h2>${t("hello",{name:esc(p.name)})}</h2>
-      ${installCard()}
+      ${installCard()}${speakOffCard()}
       ${habitCard()}
       <div class="overall"><span>${t("overall")}</span><span class="num">${levelOf(o)} · ${o}%</span>${bar(o)}</div>
       <div class="card"><p class="muted small">${t("today")}</p><p class="q">${t("lessonName")}</p><p class="muted small">⏱ ${t("mins")}</p></div>
@@ -1645,9 +1768,10 @@ const SCREENS = {
     let input = "";
     if (C.done) input = `<div class="foot"><p class="center"><b>🎉 ${t("convDone")}</b></p><button class="btn primary big" data-a="convEnd">${t("seeFb")} →</button></div>`;
     else {
-      const voiceOK = !!SR && !C.voiceFail;
+      const voiceOK = !speechBlocked() && !C.voiceFail;
       input = `<div class="composer">
-        ${C.voiceFail ? `<p class="note small">${t("micToType")}</p>` : ""}
+        ${C.voiceFail ? `<p class="note small">${micHelp() ? micHelp() + " " + t("kbMic") : t("micToType")}</p>` : ""}
+        ${C.partner === "m" && !hasMaleVoice() && !S.hideMaleNote ? `<p class="note small">🔈 ${t("noMaleNote")} <button class="linkbtn small" data-a="hideMaleNote">✕</button></p>` : ""}
         ${C.video ? `<button class="btn ghost camtoggle" data-a="camToggle">📷 ${C.cam ? t("camOffBtn") : t("camOnBtn")}</button>` : ""}
         ${C.showHint ? `<p class="note">💡 ${esc(st.hint ? st.hint[L()] : t("aiHint"))}</p>` : ""}
         ${C.ai ? `<p class="center muted small">${t("turnsN",{n:Math.min(AI_GOAL, C.log.filter(x => x.who === "me" && !x.skip).length), m:AI_GOAL})}</p>` : ""}
@@ -1686,6 +1810,12 @@ const SCREENS = {
         <span class="small">${t("answers",{n:r.turns})} · ${t("wordsN",{n:r.words})} · ${r.answered}/${r.asked} ✓</span></div>
       <p class="muted small">${t("evidence")}${r.aiChecked ? " 🤖 " + t("aiChecked") : ""}</p>
       ${r.strengths.length || (r.aiStrengths||[]).length ? `<div class="card"><p class="q">🌟 ${t("didWell")}</p><div class="tags">${r.strengths.map(k=>`<span class="tag">✓ ${t(k)}</span>`).join("")}${(r.aiStrengths||[]).map(x=>`<span class="tag">✓ ${esc(x)}</span>`).join("")}</div></div>` : ""}
+      ${r.review && r.review.length ? `<div class="card"><p class="q">🗣️ ${t("byAnswer")}</p>${r.review.slice(0, 12).map(v => `<div class="mk rv ${v.quality >= 70 ? "ok" : v.quality >= 45 ? "mid" : "weak"}">
+          ${v.q ? `<p class="muted small">${esc(cv.who)}: ${esc(v.q)}</p>` : ""}
+          <p><span class="qbadge">${v.quality >= 70 ? "✓" : v.quality >= 45 ? "~" : "✗"} ${v.quality}%</span> ${t("youSaid")}: <b>${esc(v.said)}</b></p>
+          ${v.fixed ? `<p class="small">✏️ ${t("sayInstead")} <b>${esc(v.fixed)}</b></p>` : ""}
+          ${v.tips.length ? `<ul class="small">${v.tips.map(tp => `<li>${t(tp.k, {n:tp.n, m:tp.m})}</li>`).join("")}</ul>` : `<p class="small">👍 ${t("rv_good")}</p>`}
+          ${v.example && v.quality < 70 ? `<p class="small">💬 ${t("strongerEx")} <i>${esc(v.example)}</i></p>` : ""}</div>`).join("")}</div>` : ""}
       ${r.rc ? critBlock(r.rc) : ""}
       <div class="card"><p class="q">🛠️ ${t("toFix")}</p>
         ${r.mistakes.length ? r.mistakes.map((m,i)=>`<div class="mk"><p class="muted small">${t("yourAns")}</p><p>${esc(m.orig)}</p>
@@ -1815,6 +1945,7 @@ const A = {
     const u = new SpeechSynthesisUtterance(`Hi! I'm ${PARTNERS[g].name}. It's really nice to meet you. How are you today?`); u.rate = 0.92; partnerVoice(u); S.voice = old; C = keep; speechSynthesis.cancel(); speechSynthesis.speak(u); },
   voicePick(i){ const g = S.partner || "f", v = voicesFor(g)[+i]; if (!v) return; S.voice = S.voice || {}; S.voice[g] = Object.assign({}, S.voice[g], {name:v.name}); save(); A.openVoices(); A.voiceTry(i); },
   voiceTone(k){ const g = S.partner || "f"; S.voice = S.voice || {}; S.voice[g] = Object.assign({}, S.voice[g], {tone:k}); save(); A.openVoices(); },
+  hideMaleNote(){ S.hideMaleNote = true; save(); render(); },
   topicPick(v){ const el = document.getElementById("topicIn"); if (el){ el.value = v; el.focus(); } },
   setPartner(v){ S.partner = v === "m" ? "m" : "f"; save(); render(); },
   startConvo(v){ const [id, mode] = String(v).split("|");
@@ -2075,7 +2206,7 @@ function ltNew(){
   let cue = CUES[ix]; if (prev === ix && CUES[ix + 1]) cue = CUES[ix + 1];
   S.exam = S.exam || {}; S.exam.ltCue = CUES.indexOf(cue); save();
   LT = {cue:CUES.indexOf(cue), stage:"prep", left:60, notes:"", text:"", interim:"", finals:[], conf:[], startAt:0, lastAt:0, pauses:0, typed:false};
-  ltTick();
+  ltTick(); askAloudSoon(cue.topic, cue.pts);
 }
 function ltTick(){
   clearInterval(ltTimer);
@@ -2090,12 +2221,12 @@ function ltTick(){
 const ltClock = () => `${Math.floor(Math.max(0, LT.left) / 60)}:${String(Math.max(0, LT.left) % 60).padStart(2, "0")}`;
 function ltStart(){
   LT.stage = "talk"; LT.left = 120; LT.startAt = Date.now(); LT.lastAt = Date.now();
-  if (!SR){ LT.typed = true; render(); ltTick(); return; }
+  if (speechBlocked()){ LT.typed = true; render(); ltTick(); return; }
   ltListen(); render(); ltTick();
 }
 function ltListen(){
   try {
-    const r = new SR(); ltRec = r; r.lang = "en-GB"; r.continuous = true; r.interimResults = true;
+    const r = newRec(); ltRec = r; r.continuous = true; r.interimResults = true;
     r.onresult = e => {
       let interim = "";
       for (let i = e.resultIndex; i < e.results.length; i++){
@@ -2106,7 +2237,7 @@ function ltListen(){
       LT.interim = interim; LT.lastAt = Date.now(); LT.inPause = false;
       const el = document.getElementById("ltlive"); if (el) el.textContent = (LT.finals.join(" ") + " " + interim).trim();
     };
-    r.onerror = e => { if (e && (e.error === "not-allowed" || e.error === "service-not-allowed")){ LT.typed = true; render(); } };
+    r.onerror = e => { if (e && (e.error === "not-allowed" || e.error === "service-not-allowed" || netErr(e))){ LT.typed = true; ltRec = null; render(); } };
     r.onend = () => { if (LT && LT.stage === "talk" && !LT.typed && ltRec === r) setTimeout(() => { if (LT && LT.stage === "talk" && ltRec === r) ltListen(); }, 250); };
     r.start();
   } catch(e){ LT.typed = true; render(); }
@@ -2132,6 +2263,7 @@ function ltStop(){
   LT.rc.pct = Math.round(LT.rc.pct * (0.7 + 0.3 * cov)); LT.rc.lv = levelOf(LT.rc.pct);
   LT.wpm = wpm; logExam("lt", LT.rc.pct); addMistakes(LT.mistakes, t("ltTitle"));
   S.screen = "ltDone"; save(); render(); window.scrollTo(0, 0);
+  askAloudSoon(cue.q);   // the examiner asks the follow-up question out loud
 }
 function ltAbort(){ clearInterval(ltTimer); const r = ltRec; ltRec = null; try { r && r.abort(); } catch(e){} LT = null; }
 
@@ -2225,7 +2357,7 @@ Object.assign(SCREENS, {
   },
   lt(){
     const cue = CUES[LT.cue];
-    const card = `<div class="cue"><span class="chip">${cue.lv}</span><p class="q">${esc(cue.topic)}</p><p class="small muted">${t("youShould")}</p><ul>${cue.pts.map(p => `<li>${esc(p[0])}</li>`).join("")}</ul></div>`;
+    const card = `<div class="cue"><span class="chip">${cue.lv}</span><p class="q">${esc(cue.topic)} ${hearBtn("ltHearCue")}</p><p class="small muted">${t("youShould")}</p><ul>${cue.pts.map(p => `<li>${esc(p[0])}</li>`).join("")}</ul></div>`;
     if (LT.stage === "prep") return topBar({back:"examBack", title:t("ltTitle")}) + `<main>${card}
       <div class="row"><b class="grow">⏳ ${t("prepTime")}</b><b class="clock" id="ltclock">${ltClock()}</b></div>
       <p class="muted small">${t("prepHelp")}</p>
@@ -2234,7 +2366,7 @@ Object.assign(SCREENS, {
     return topBar({back:"examBack", title:t("ltTitle")}) + `<main>${card}
       ${LT.notes ? `<p class="small muted">📝 ${esc(LT.notes)}</p>` : ""}
       <div class="row"><b class="grow">🎤 ${t("talkNow")}</b><b class="clock" id="ltclock">${ltClock()}</b></div>
-      ${LT.typed ? `<p class="note small">${t("noMicTalk")}</p><textarea id="lttype" placeholder="${t("typeHere")}" spellcheck="false">${esc(LT.text)}</textarea>`
+      ${LT.typed ? `<p class="note small">${micHelp() ? micHelp() + " " + t("kbMic") : t("noMicTalk")}</p><textarea id="lttype" placeholder="${t("typeHere")}" spellcheck="false">${esc(LT.text)}</textarea>`
         : `<div class="livebox"><span class="dot"></span> ${t("listeningLive")}</div><p class="livetext" id="ltlive">${esc(LT.finals.join(" "))}</p>`}</main>
       <div class="foot"><button class="btn primary big" data-a="ltEnd">⏹ ${t("stopTalk")}</button></div>`;
   },
@@ -2281,7 +2413,17 @@ Object.assign(A, {
   ltStartCard(){ ltAbort(); ltNew(); go("lt"); },
   ltGo(){ const n = document.getElementById("ltnotes"); if (n) LT.notes = n.value; ltStart(); },
   ltEnd(){ ltStop(); },
-  ltHearQ(){ speak(CUES[LT.cue].q, 0.9); },
+  ltHearQ(){ askAloud(CUES[LT.cue].q); },
+  ltHearCue(){ const c = CUES[LT.cue]; askAloud(c.topic, c.pts); },
+  hearTestQ(){ askAloud(T.cur.prompt); },
+  prxHearQ(){ askAloud(PRX.set.prompt, PRX.set.pts); },
+  hideSpkTip(){ S.hideSpkTip = true; save(); render(); },
+  async srInstall(){
+    if (!navigator.onLine){ toast(t("needNetOnce")); return; }
+    SR_LOCAL.state = "downloading"; render();
+    try { await SR.install({langs:[SR_LOCAL.lang], processLocally:true}); } catch(e){}
+    await srLocalCheck(); toast(srLocal() ? t("spkOffOk") : t("spkOffFail")); render();
+  },
   wtStart(){ wtNew(); go("wt"); },
   wtSend(){ wtSubmit(); }
 });
@@ -2710,8 +2852,9 @@ function prxPick(skill, band){
 }
 function prxStart(skill, band){
   const set = prxPick(skill, band);
-  PRX = {skill, band, set, i:0, sel:null, fb:null, answers:[], text:"", plays:0, finals:[], interim:"", conf:[], rec:false, startAt:0, showT:false};
+  PRX = {skill, band, set, i:0, sel:null, fb:null, answers:[], text:"", plays:0, finals:[], interim:"", conf:[], rec:false, startAt:0, showT:false, typed:skill === "speak" && speechBlocked()};
   go("prx"); window.scrollTo(0, 0);
+  if (skill === "speak" && set.prompt) askAloudSoon(set.prompt, set.pts);
 }
 function prxPlay(rate){
   if (S.examOnce && PRX.plays >= 1){ toast(t("oncePlayed")); return; }
@@ -2719,13 +2862,13 @@ function prxPlay(rate){
   speak(PRX.set.audio, rate); C = keep; render();
 }
 function prxListen(){
-  if (!SR){ PRX.typed = true; render(); return; }
+  if (speechBlocked()){ PRX.typed = true; render(); return; }
   try {
-    const r = new SR(); prxRec = r; r.lang = "en-GB"; r.continuous = true; r.interimResults = true;
+    const r = newRec(); prxRec = r; r.continuous = true; r.interimResults = true;
     r.onresult = e => { let im = ""; for (let i = e.resultIndex; i < e.results.length; i++){ const a = e.results[i][0];
       if (e.results[i].isFinal){ if (a.transcript.trim()){ PRX.finals.push(a.transcript.trim()); if (a.confidence > 0) PRX.conf.push(a.confidence); } } else im += a.transcript; }
       PRX.interim = im; const el = document.getElementById("prxlive"); if (el) el.textContent = (PRX.finals.join(" ") + " " + im).trim(); };
-    r.onerror = e => { if (e && /not-allowed|service-not-allowed/.test(e.error)){ PRX.typed = true; PRX.rec = false; render(); } };
+    r.onerror = e => { if (e && (/not-allowed|service-not-allowed/.test(e.error) || netErr(e))){ PRX.typed = true; PRX.rec = false; prxRec = null; render(); } };
     r.onend = () => { if (PRX && PRX.rec && prxRec === r) setTimeout(() => { if (PRX && PRX.rec && prxRec === r) prxListen(); }, 200); };
     r.start(); PRX.rec = true; PRX.startAt = PRX.startAt || Date.now(); render();
   } catch(e){ PRX.typed = true; render(); }
@@ -2838,8 +2981,8 @@ Object.assign(SCREENS, {
     // speaking
     const task = set.kind === "read" ? `<p class="muted small">${t("speakRead")}</p><div class="passage" style="font-size:20px">${esc(set.text)}</div>
         <button class="btn ghost" data-a="prxHear">🔊 ${t("listenFirst") || "Listen first"}</button>`
-      : `<div class="cue"><p class="q">${esc(set.prompt)}</p><ul>${set.pts.map(p => `<li>${esc(p[0])}</li>`).join("")}</ul></div><p class="muted small">${t("speakTalk")}</p>`;
-    const live = PRX.typed ? `<p class="note small">${t("noMicTalk")}</p><textarea id="prxtext" data-prx="text" placeholder="${t("typeHere")}" spellcheck="false">${esc(PRX.text)}</textarea>`
+      : `<div class="cue"><p class="q">${esc(set.prompt)} ${hearBtn("prxHearQ")}</p><ul>${set.pts.map(p => `<li>${esc(p[0])}</li>`).join("")}</ul></div><p class="muted small">${t("speakTalk")}</p>`;
+    const live = PRX.typed ? `<p class="note small">${micHelp() ? micHelp() + " " + t("kbMic") : t("noMicTalk")}</p><textarea id="prxtext" data-prx="text" placeholder="${t("typeHere")}" spellcheck="false">${esc(PRX.text)}</textarea>`
       : PRX.rec ? `<div class="livebox"><span class="dot"></span> ${t("listeningLive")}</div><p class="livetext" id="prxlive">${esc(PRX.finals.join(" "))}</p>` : "";
     const btn = PRX.typed ? `<button class="btn primary big" data-a="prxSpeakDone">${t("submit")}</button>`
       : PRX.rec ? `<button class="btn primary big" data-a="prxSpeakDone">⏹ ${t("stopRec")}</button>` : `<button class="btn sunbtn big" data-a="prxRecStart">🎤 ${t("startRec")}</button>`;
@@ -2904,7 +3047,8 @@ document.addEventListener("input", e => {
 
 document.addEventListener("input", e => {
   const el = e.target; if (!T || S.screen !== "test") return;
-  if (el.dataset.in === "typed"){
+  if (el.dataset.in === "heard") T.heard = el.value.trim();
+  else if (el.dataset.in === "typed"){
     T.typed = el.value;
     const wc = document.getElementById("wc"); if (wc) wc.textContent = t("wordsN",{n:el.value.trim().split(/\s+/).filter(Boolean).length});
   } else if (el.dataset.ct !== undefined) T.ct[+el.dataset.ct] = el.value;
@@ -2936,6 +3080,13 @@ function platform(){
   if (/KaiOS/.test(ua)) return "kaios";
   return "desktop";
 }
+function speakOffCard(){
+  if (!SR || S.hideSpkTip || srLocal() || SR_LOCAL.state === "unknown") return "";
+  if (SR_LOCAL.state === "downloadable" || SR_LOCAL.state === "downloading")
+    return `<div class="card"><div class="row"><b class="grow">🎤 ${t("spkOffTitle")}</b><button class="linkbtn small" data-a="hideSpkTip">✕</button></div>
+      <p class="small muted">${t("spkOffWhy")}</p>${SR_LOCAL.state === "downloading" ? `<p class="small">⏳ ${t("spkOffWait")}</p>` : `<button class="btn primary" data-a="srInstall">⬇️ ${t("spkOffBtn")}</button>`}</div>`;
+  return `<div class="card"><div class="row"><b class="grow">🎤 ${t("spkOffTitle")}</b><button class="linkbtn small" data-a="hideSpkTip">✕</button></div><p class="small muted">${t("kbMicLong")}</p></div>`;
+}
 function installCard(){
   if (isInstalled() || S.installed || S.hideInstall || !/^https?:$/.test(location.protocol) || window.top !== window) return "";
   const pf = platform();
@@ -2956,6 +3107,8 @@ try { if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol) &&
   navigator.serviceWorker.register("sw.js").catch(() => {});
   navigator.serviceWorker.addEventListener("message", e => { if (e.data === "offline-ready" && !S.offlineReady){ S.offlineReady = true; save(); toast(t("offReady")); render(); } });
 } } catch(e){}
+srLocalCheck().then(() => { if (S.screen === "home") render(); });
+addEventListener("online", () => render()); addEventListener("offline", () => render());
 checkHub().then(() => { if (!HUB.ai && S.lai && LAI.state === "off") laiStart(S.lai); else if (S.screen === "talk") render(); });
 </script>
 </body>

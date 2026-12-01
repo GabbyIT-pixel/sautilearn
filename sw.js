@@ -1,13 +1,16 @@
 // SautiLearn offline support: after the first visit the app opens without internet.
 // Everything the app needs is saved at once on the first visit; later opens come
-// straight from the device (fast even on slow mobile data), and updates are fetched
-// quietly in the background when there is a connection.
-const CACHE = "sautilearn-v4";
+// straight from the device (fast even on slow mobile data). To save people's data
+// bundles, the app checks for an update at most once a day, with a small "has it
+// changed?" request, and never when the phone's Data Saver is on.
+const CACHE = "sautilearn-v5";
+const DAY = 24 * 60 * 60 * 1000;
 const FILES = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg", "./icon-192.png", "./icon-512.png",
   "./apple-touch-icon.png", "./icon-maskable-192.png", "./icon-maskable-512.png", "./partners/talia.jpg", "./partners/rowan.jpg"];
 
 self.addEventListener("install", e => {
-  e.waitUntil(caches.open(CACHE).then(c => Promise.all(FILES.map(f => c.add(f).catch(() => null)))).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(CACHE).then(c => Promise.all(FILES.map(f => c.add(f).catch(() => null)))
+    .then(() => c.put("./__checked", new Response(String(Date.now()))))).then(() => self.skipWaiting()));
 });
 self.addEventListener("activate", e => {
   e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k))))
@@ -17,11 +20,21 @@ self.addEventListener("activate", e => {
 self.addEventListener("fetch", e => {
   const req = e.request, url = new URL(req.url);
   if (req.method !== "GET" || url.origin !== location.origin || url.pathname.startsWith("/api/") || url.pathname.endsWith(".apk")) return;
+  const isPage = req.mode === "navigate" || /\/(index\.html)?$/.test(url.pathname);
   e.respondWith(caches.open(CACHE).then(async c => {
     const hit = await c.match(req, {ignoreSearch: true}) || (req.mode === "navigate" ? await c.match("./index.html") : null);
-    const net = fetch(req).then(r => { if (r.ok) c.put(req, r.clone()); return r; }).catch(() => null);
-    if (hit){ e.waitUntil(net); return hit; }        // instant from the device, refresh in the background
-    return (await net) || c.match("./index.html");
+    if (hit){
+      // instant from the device; only the page itself is re-checked, once a day, never on Data Saver
+      if (isPage && req.headers.get("Save-Data") !== "on" && !(self.navigator.connection && self.navigator.connection.saveData)){
+        const last = await c.match("./__checked"); const when = last ? +(await last.text()) : 0;
+        if (Date.now() - when > DAY) e.waitUntil(fetch("./index.html", {cache: "no-cache"}).then(r => {
+          if (r.ok){ c.put("./index.html", r.clone()); c.put("./", r.clone()); c.put("./__checked", new Response(String(Date.now()))); }
+        }).catch(() => null));
+      }
+      return hit;
+    }
+    const net = await fetch(req).then(r => { if (r.ok) c.put(req, r.clone()); return r; }).catch(() => null);
+    return net || c.match("./index.html");
   }));
 });
 self.addEventListener("message", e => { if (e.data === "ping") e.source && e.source.postMessage("offline-ready"); });
