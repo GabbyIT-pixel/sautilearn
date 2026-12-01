@@ -200,6 +200,7 @@ textarea.tall{min-height:220px}.pt{margin:4px 0}.pt.ok{color:var(--good)}.pt.no{
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 4px}.chipbtn{border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:7px 12px;font-size:15px;font-family:inherit;cursor:pointer;color:var(--ink)}
 .sheet input[type=text]{margin-top:6px}
 .habit .sun{font-size:26px}.week{display:flex;gap:6px;margin:8px 0}.week span{flex:1;height:8px;border-radius:4px;background:var(--line)}.week span.on{background:var(--sun)}
+.vrow .btn{width:auto;flex:0 0 auto;padding:8px 16px;min-height:40px}.vrow{gap:8px;padding:6px 0;border-bottom:1px solid var(--line)}.vrow.on{background:var(--brand-l);border-radius:10px}.chipbtn.on{border-color:var(--brand);background:var(--brand-l)}
 .aicard{border-color:var(--brand)}
 .vav.nod .head{animation:nod 1.3s infinite ease-in-out}
 @keyframes talk{from{transform:scaleY(.25)}to{transform:scaleY(1)}}
@@ -389,6 +390,13 @@ const TX = {
   adultNo:["No, I am under 18","Oya, mfite munsi y'imyaka 18"],
   adultNoMsg:["No problem. You have many other conversations to enjoy!","Nta kibazo. Ufite ibindi biganiro byinshi byo kwishimira!"],
   breakNote:["Great practice! Remember to rest your voice and eyes for a few minutes.","Kwitoza neza! Ibuka kuruhura ijwi n'amaso iminota mike."],
+  voiceBtn:["Choose {name}'s voice","Hitamo ijwi rya {name}"],
+  voiceTitle:["{name}'s voice","Ijwi rya {name}"],
+  choose:["Choose","Hitamo"],
+  noVoices:["This phone has no English voices. Install one in the phone's speech settings.","Iyi telefone nta majwi y'Icyongereza ifite. Shyiramo rimwe mu igenamiterere ry'amajwi."],
+  voiceTone:["Tone","Imiterere y'ijwi"],
+  tone_normal:["Natural","Bisanzwe"], tone_soft:["Softer and slower","Ryoroshye kandi buhoro"], tone_bright:["Brighter","Rirangurura"],
+  voiceTip:["Tap ▶ to listen. Voices marked ✨ sound the most natural. More voices: Microsoft Edge, or your phone's text-to-speech settings.","Kanda ▶ wumve. Amajwi afite ✨ ni yo yumvikana neza kurusha. Andi majwi: Microsoft Edge, cyangwa igenamiterere rya telefone."],
   pickPartner:["Who do you want to talk with?","Urashaka kuganira na nde?"],
   topicQ:["What do you want to talk about? Any topic is fine.","Urashaka kuganira ku ki? Ingingo iyo ari yo yose ni sawa."],
   topicPh:["Type a topic, or pick one below","Andika ingingo, cyangwa uhitemo imwe hasi"],
@@ -463,14 +471,26 @@ function partnerVoice(u){
   const nat = /natural|neural|online|enhanced|premium|wavenet|studio/i;
   const pool = C.partner === "m" ? vs.filter(v => mal.test(v.name) && !fem.test(v.name)) : vs.filter(v => fem.test(v.name));
   const rank = v => { const i = AFRICA.findIndex(l => v.lang.replace("_", "-").toLowerCase().startsWith(l.toLowerCase())); return (i < 0 ? 100 : i * 2) - (nat.test(v.name) ? 1 : 0); };
-  const want = pool.slice().sort((a, b) => rank(a) - rank(b))[0];
-  if (want){ u.voice = want; u.lang = want.lang; }
-  u.pitch = want ? 1 : (C.partner === "m" ? 0.94 : 1.05);
+  const chosen = S.voice && S.voice[C.partner] && vs.find(v => v.name === S.voice[C.partner].name);
+  const want = chosen || pool.slice().sort((a, b) => rank(a) - rank(b))[0];
+  if (want){ try { u.voice = want; } catch(e){} u.lang = want.lang; }
+  const tone = S.voice && S.voice[C.partner] && S.voice[C.partner].tone;
+  u.pitch = {soft:0.92, bright:1.1}[tone] || (want ? 1 : (C.partner === "m" ? 0.94 : 1.05));
+  if (tone === "soft" && u.rate) u.rate = u.rate * 0.95;
+}
+// Voices the learner can choose from for the selected partner (all English voices if the phone does not say which are women's or men's)
+function voicesFor(g){
+  if (!("speechSynthesis" in window)) return [];
+  const vs = speechSynthesis.getVoices().filter(v => /^en/i.test(v.lang));
+  const fem = /female|woman|asilia|imani|ezinne|leah|luna|samantha|victoria|karen|moira|tessa|fiona|serena|zira|susan|hazel|libby|sonia|jenny|aria|natasha|kate|emma|amy|joanna/i;
+  const mal = /\bmale\b|\bman\b|chilemba|elimu|abeo|luke|daniel|alex\b|fred|george|ryan|guy|david|mark|james|thomas|arthur|oliver|brian|matthew/i;
+  const pool = vs.filter(v => g === "m" ? mal.test(v.name) && !fem.test(v.name) : fem.test(v.name));
+  return pool.length ? pool : vs;
 }
 function speak(text, rate){
   try {
     if (!("speechSynthesis" in window)) { toast(t("noAudio")); return; }
-    const u = new SpeechSynthesisUtterance(text); u.lang = "en-GB"; u.rate = rate || 0.85; if (S.screen === "convo") partnerVoice(u);
+    const u = new SpeechSynthesisUtterance(text); u.lang = "en-GB"; u.rate = rate || 0.85; if (C) partnerVoice(u);
     speechSynthesis.cancel(); speechSynthesis.speak(u);
   } catch(e){ toast(t("noAudio")); }
 }
@@ -1494,6 +1514,7 @@ const SCREENS = {
       <p class="q">${t("pickPartner")}</p>
       <div class="partners">${["f","m"].map(g => `<button class="partner ${ (S.partner || "f") === g ? "on" : ""}" data-a="setPartner" data-v="${g}" aria-pressed="${(S.partner || "f") === g}">
         <span class="pface">${avatarSVG(g)}</span><b>${PARTNERS[g].name}</b><span class="muted small">${PARTNERS[g].label[L()]}</span></button>`).join("")}</div>
+      <button class="btn ghost" data-a="openVoices">🔊 ${t("voiceBtn",{name:PARTNERS[S.partner || "f"].name})}</button>
       ${resume ? `<button class="btn sunbtn big" data-a="resumeConvo">▶ ${t("resume")}<br><span class="small">${resume.icon} ${resume.title[L()]}</span></button>` : ""}
       ${HUB.ai ? `<p class="q">✨ ${t("aiTitle")}</p><p class="muted small">${t("aiIntro",{lv:myLevel()})}</p>
         ${AI_CONVOS.filter(c => LEVELS.indexOf(c.lv) <= Math.max(LEVELS.indexOf(myLevel()), 1) && !(c.adult && S.profile && S.profile.adult === false)).map(c => convoById(c.id)).map(c=>`<button class="convcard aicard" data-a="chooseMode" data-v="${c.id}">
@@ -1677,6 +1698,16 @@ const A = {
   camToggle(){ if (C.cam){ camOff(); render(); } else camOn(); },
   adultYes(v){ S.profile.adult = true; save(); sheet = null; A.chooseMode(v); },
   adultNo(){ S.profile.adult = false; save(); sheet = null; toast(t("adultNoMsg")); render(); },
+  openVoices(){
+    const g = S.partner || "f", vs = voicesFor(g), cur = S.voice && S.voice[g] || {};
+    sheet = {q:t("voiceTitle",{name:PARTNERS[g].name}), buttons:(vs.length ? vs.map((v, i) => `<div class="row vrow ${cur.name === v.name ? "on" : ""}"><button class="mini" data-a="voiceTry" data-v="${i}" aria-label="▶">▶</button><span class="grow small">${esc(v.name.replace(/^Microsoft |^Google /, "").replace(/ Online \(Natural\)/, " ✨").replace(/ - English \(([^)]+)\)/, " · $1"))}</span><button class="btn ${cur.name === v.name ? "primary" : "ghost"}" data-a="voicePick" data-v="${i}">${cur.name === v.name ? "✓" : t("choose")}</button></div>`).join("") : `<p class="muted">${t("noVoices")}</p>`)
+      + `<p class="small"><b>${t("voiceTone")}</b></p><div class="chips">${["normal","soft","bright"].map(k => `<button class="chipbtn ${ (cur.tone || "normal") === k ? "on" : ""}" data-a="voiceTone" data-v="${k}">${t("tone_" + k)}</button>`).join("")}</div>
+      <p class="muted small">${t("voiceTip")}</p><button class="linkbtn" data-a="closeSheet">${t("back")}</button>`}; render();
+  },
+  voiceTry(i){ const g = S.partner || "f", v = voicesFor(g)[+i]; if (!v) return; const keep = C; C = {partner:g}; const old = S.voice; S.voice = Object.assign({}, S.voice, {[g]:Object.assign({}, (S.voice || {})[g], {name:v.name})});
+    const u = new SpeechSynthesisUtterance(`Hi! I'm ${PARTNERS[g].name}. It's really nice to meet you. How are you today?`); u.rate = 0.92; partnerVoice(u); S.voice = old; C = keep; speechSynthesis.cancel(); speechSynthesis.speak(u); },
+  voicePick(i){ const g = S.partner || "f", v = voicesFor(g)[+i]; if (!v) return; S.voice = S.voice || {}; S.voice[g] = Object.assign({}, S.voice[g], {name:v.name}); save(); A.openVoices(); A.voiceTry(i); },
+  voiceTone(k){ const g = S.partner || "f"; S.voice = S.voice || {}; S.voice[g] = Object.assign({}, S.voice[g], {tone:k}); save(); A.openVoices(); },
   topicPick(v){ const el = document.getElementById("topicIn"); if (el){ el.value = v; el.focus(); } },
   setPartner(v){ S.partner = v === "m" ? "m" : "f"; save(); render(); },
   startConvo(v){ const [id, mode] = String(v).split("|");
