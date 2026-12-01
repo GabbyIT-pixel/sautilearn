@@ -47,8 +47,8 @@ DISTRESS_REPLY = ("I'm really sorry you feel this way. You matter. Please talk t
 # Each scenario tells the AI who it is. The app sends only the scenario id,
 # never free instructions, so a learner cannot turn the AI into something else.
 # The learner picks a partner: Talia (a young woman) or Rowan (a young man). {name} and {title} are filled in.
-PARTNERS = {"f": {"name": "Talia", "desc": "a warm, elegant young Rwandan woman"},
-            "m": {"name": "Rowan", "desc": "a friendly, confident young Rwandan man"}}
+PARTNERS = {"f": {"name": "Talia", "desc": "a warm, cheerful Rwandan woman of about 20"},
+            "m": {"name": "Rowan", "desc": "a friendly, confident Rwandan man of about 22"}}
 TITLES = {"market": {"f": "Mama ", "m": "Papa "}, "opinion": {"f": "Ms ", "m": "Mr "}}
 
 SCENARIOS = {

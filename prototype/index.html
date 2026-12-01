@@ -471,7 +471,7 @@ function africanVoice(){
 }
 function partnerVoice(u){
   if (!C || !C.partner || !("speechSynthesis" in window)) return;
-  const vs = speechSynthesis.getVoices().filter(v => /^en/i.test(v.lang));
+  const vs = speechSynthesis.getVoices().filter(v => /^en/i.test(v.lang) && !/\b(ana|maisie|child|kid|junior)\b/i.test(v.name));
   // East African English first (closest to how a young Rwandan speaks English), then other African English, then the rest
   const AFRICA = ["en-RW", "en-KE", "en-TZ", "en-UG", "en-NG", "en-GH", "en-ZA"];
   const fem = /female|woman|asilia|imani|ezinne|leah|luna|samantha|victoria|karen|moira|tessa|fiona|serena|zira|susan|hazel|libby|sonia|jenny|aria|natasha|kate|emma|amy|joanna/i;
@@ -483,13 +483,14 @@ function partnerVoice(u){
   const want = chosen || pool.slice().sort((a, b) => rank(a) - rank(b))[0];
   if (want){ try { u.voice = want; } catch(e){} u.lang = want.lang; }
   const tone = S.voice && S.voice[C.partner] && S.voice[C.partner].tone;
-  u.pitch = {soft:0.92, bright:1.1}[tone] || (want ? 1 : (C.partner === "m" ? 0.94 : 1.05));
+  const tn = tone || (C.partner === "f" ? "bright" : "normal");      // Talia: bright, youthful (adult) voice by default
+  u.pitch = {soft:0.92, bright:1.12}[tn] || (C.partner === "m" ? 0.95 : 1);
   if (tone === "soft" && u.rate) u.rate = u.rate * 0.95;
 }
 // Voices the learner can choose from for the selected partner (all English voices if the phone does not say which are women's or men's)
 function voicesFor(g){
   if (!("speechSynthesis" in window)) return [];
-  const vs = speechSynthesis.getVoices().filter(v => /^en/i.test(v.lang));
+  const vs = speechSynthesis.getVoices().filter(v => /^en/i.test(v.lang) && !/\b(ana|maisie|child|kid|junior)\b/i.test(v.name));
   const fem = /female|woman|asilia|imani|ezinne|leah|luna|samantha|victoria|karen|moira|tessa|fiona|serena|zira|susan|hazel|libby|sonia|jenny|aria|natasha|kate|emma|amy|joanna/i;
   const mal = /\bmale\b|\bman\b|chilemba|elimu|abeo|luke|daniel|alex\b|fred|george|ryan|guy|david|mark|james|thomas|arthur|oliver|brian|matthew/i;
   const pool = vs.filter(v => g === "m" ? mal.test(v.name) && !fem.test(v.name) : fem.test(v.name));
@@ -1190,7 +1191,7 @@ function smallTalk(text, cv){
     return {reply:`That's very kind of you, thank you! But I'm an AI practice partner, so I can't be anyone's ${g === "f" ? "girlfriend" : "boyfriend"}. I'm happy to keep practising English with you, and I hope you meet someone special in real life.`, mood:"warm"};
   if (/\b(are you (real|human|a robot|an ai|a person)|who made you)\b/.test(x))
     return {reply:`I'm an AI practice partner in SautiLearn, not a real person. But I really enjoy talking with you!`, mood:"smile"};
-  if (/\b(how old are you|your age)\b/.test(x)) return {reply:"Haha, I'm an AI, so I don't have a real age. Let's say I'm young at heart!", mood:"laugh"};
+  if (/\b(how old are you|your age)\b/.test(x)) return {reply:"Haha, I'm an AI, so I don't have a real age. Think of me as about twenty!", mood:"laugh"};
   if (/\bwhere (are you from|do you live)\b/.test(x)) return {reply:`I'm from ${me.from}. It's a beautiful city with many hills.`, mood:"smile"};
   if (/\bwhat('s| is) your (name)\b/.test(x)) return {reply:`My name is ${name}.`, mood:"smile"};
   if (/\b(what do you like|your hobb|what about you|and you\??$|do you like)\b/.test(x)) return {reply:`I like ${me.likes}.`, mood:"smile"};
@@ -1773,7 +1774,7 @@ const A = {
   openVoices(){
     const g = S.partner || "f", vs = voicesFor(g), cur = S.voice && S.voice[g] || {};
     sheet = {q:t("voiceTitle",{name:PARTNERS[g].name}), buttons:(vs.length ? vs.map((v, i) => `<div class="row vrow ${cur.name === v.name ? "on" : ""}"><button class="mini" data-a="voiceTry" data-v="${i}" aria-label="▶">▶</button><span class="grow small">${esc(v.name.replace(/^Microsoft |^Google /, "").replace(/ Online \(Natural\)/, " ✨").replace(/ - English \(([^)]+)\)/, " · $1"))}</span><button class="btn ${cur.name === v.name ? "primary" : "ghost"}" data-a="voicePick" data-v="${i}">${cur.name === v.name ? "✓" : t("choose")}</button></div>`).join("") : `<p class="muted">${t("noVoices")}</p>`)
-      + `<p class="small"><b>${t("voiceTone")}</b></p><div class="chips">${["normal","soft","bright"].map(k => `<button class="chipbtn ${ (cur.tone || "normal") === k ? "on" : ""}" data-a="voiceTone" data-v="${k}">${t("tone_" + k)}</button>`).join("")}</div>
+      + `<p class="small"><b>${t("voiceTone")}</b></p><div class="chips">${["normal","soft","bright"].map(k => `<button class="chipbtn ${ (cur.tone || (g === "f" ? "bright" : "normal")) === k ? "on" : ""}" data-a="voiceTone" data-v="${k}">${t("tone_" + k)}</button>`).join("")}</div>
       <p class="muted small">${t("voiceTip")}</p><button class="linkbtn" data-a="closeSheet">${t("back")}</button>`}; render();
   },
   voiceTry(i){ const g = S.partner || "f", v = voicesFor(g)[+i]; if (!v) return; const keep = C; C = {partner:g}; const old = S.voice; S.voice = Object.assign({}, S.voice, {[g]:Object.assign({}, (S.voice || {})[g], {name:v.name})});
@@ -2433,7 +2434,7 @@ const LOCAL_LEVEL = {A1:"The learner is a beginner (A1): very common words, pres
   C1:"The learner is advanced (C1): rich natural English, at most 55 words.", C2:"The learner is near-native (C2): nuanced English, at most 60 words."};
 function localPrompt(scenario, level, g, topic){
   const sc = LOCAL_SC[scenario] || LOCAL_SC.free, P = PARTNERS[g];
-  const desc = g === "m" ? "a friendly, confident young Rwandan man" : "a warm, elegant young Rwandan woman";
+  const desc = g === "m" ? "a friendly, confident Rwandan man of about 22" : "a warm, cheerful Rwandan woman of about 20";
   const title = scenario === "market" ? (g === "m" ? "Papa " : "Mama ") : scenario === "opinion" ? (g === "m" ? "Mr " : "Ms ") : "";
   const fill = x => x.replace("{name}", P.name).replace("{desc}", desc).replace("{title}", title);
   return `You are ${fill(sc.who)}, ${fill(sc.role)}. You are talking with a young refugee in Rwanda who is learning English. Your task: ${sc.goal}.
