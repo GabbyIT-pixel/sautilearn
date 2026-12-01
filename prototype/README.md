@@ -59,3 +59,14 @@ Home → **Exam skills** prepares learners for the tests universities and schola
 
 Conversation feedback now shows the same four criteria.
 
+## Practise a skill (new)
+
+The **Learn** tab now opens four big buttons: **Reading, Listening, Writing, Speaking** (also on Home). Each skill has tasks at three levels (A1–A2, B1–B2, C1–C2); the app picks the learner's level and they can change it.
+
+- **Reading:** real-life texts (notices, messages, a scholarship email, articles) with questions; every answer explains why.
+- **Listening:** recordings with normal and slow play, questions, and a short dictation. "Exam style" plays only once, like IELTS and TOEFL.
+- **Writing:** emails, opinions and essays with points to cover, four criterion scores, corrections and a model answer.
+- **Speaking:** read-aloud with word accuracy, and spoken answers scored on four criteria, with a model answer to listen to.
+
+After each task: a level estimate, a review, next steps for that level (in English and Kinyarwanda), and a suggestion to move up or down a level. The result gently updates the learner's level for that skill.
+
