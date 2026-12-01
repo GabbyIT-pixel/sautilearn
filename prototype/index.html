@@ -209,6 +209,7 @@ textarea.tall{min-height:220px}.pt{margin:4px 0}.pt.ok{color:var(--good)}.pt.no{
 .sk-write{background:linear-gradient(135deg,#C2410C,#7C2D12)}.sk-speak{background:linear-gradient(135deg,#7C3AED,#4C1D95)}
 .mini4{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.mini4 .skbtn{min-height:84px;padding:10px 6px;align-items:center;text-align:center}.mini4 .skbtn b{font-size:13px}.mini4 .skic{font-size:24px}
 .opt.right{border-color:var(--good);background:var(--good-l)}.opt.wrong{border-color:#DC2626;background:#FEE2E2}
+.install{border:2px solid var(--brand)}.install .toplogo{width:34px;height:34px;margin:0 8px 0 0}
 .aicard{border-color:var(--brand)}
 .vav.nod .head{animation:nod 1.3s infinite ease-in-out}
 @keyframes talk{from{transform:scaleY(.25)}to{transform:scaleY(1)}}
@@ -407,6 +408,13 @@ const TX = {
   tone_normal:["Natural","Bisanzwe"], tone_soft:["Softer and slower","Ryoroshye kandi buhoro"], tone_bright:["Brighter","Rirangurura"],
   voiceTip:["Tap ▶ to listen. Voices marked ✨ sound the most natural. More voices: Microsoft Edge, or your phone's text-to-speech settings.","Kanda ▶ wumve. Amajwi afite ✨ ni yo yumvikana neza kurusha. Andi majwi: Microsoft Edge, cyangwa igenamiterere rya telefone."],
   listenFirst:["Listen first","Banza wumve"],
+  instTitle:["Install SautiLearn","Shyira SautiLearn kuri telefone"],
+  instWhy:["Free. Works on any phone, tablet or computer, and without internet after the first time.","Ni ubuntu. Ikora kuri telefone, tablet cyangwa mudasobwa iyo ari yo yose, kandi nta interineti nyuma y'ubwa mbere."],
+  instBtn:["Install the app","Shyiramo porogaramu"],
+  inst_android:["In Chrome, tap ⋮ (top right), then \"Add to Home screen\" or \"Install app\".","Muri Chrome, kanda ⋮ (hejuru iburyo), hanyuma \"Add to Home screen\" cyangwa \"Install app\"."],
+  inst_ios:["In Safari, tap the Share button ⬆️, then \"Add to Home Screen\".","Muri Safari, kanda Share ⬆️, hanyuma \"Add to Home Screen\"."],
+  inst_desktop:["In Chrome or Edge, click the install icon ⊕ at the right of the address bar, or menu → \"Install SautiLearn\".","Muri Chrome cyangwa Edge, kanda ikimenyetso ⊕ iburyo bw'aho wandika aderesi, cyangwa menu → \"Install SautiLearn\"."],
+  inst_kaios:["Open the browser menu and choose \"Pin to Apps\".","Fungura menu ya mushakisha uhitemo \"Pin to Apps\"."],
   pickPartner:["Who do you want to talk with?","Urashaka kuganira na nde?"],
   topicQ:["What do you want to talk about? Any topic is fine.","Urashaka kuganira ku ki? Ingingo iyo ari yo yose ni sawa."],
   topicPh:["Type a topic, or pick one below","Andika ingingo, cyangwa uhitemo imwe hasi"],
@@ -1444,7 +1452,7 @@ function speakUI(sentence, self){
 // ---------- Screens ----------
 const SCREENS = {
   lang(){
-    return `<main><div class="hero"><div class="applogo" aria-hidden="true">${APP_ICON}</div><div class="brandname">SautiLearn</div></div>
+    return `<main>${installCard()}<div class="hero"><div class="applogo" aria-hidden="true">${APP_ICON}</div><div class="brandname">SautiLearn</div></div>
       <p class="q center">Hitamo ururimi · Choose your language</p>
       <button class="btn primary big" data-a="setLang" data-v="rw">🇷🇼 Ikinyarwanda</button>
       <button class="btn ghost big" data-a="setLang" data-v="en">🇬🇧 English</button></main>`;
@@ -1550,6 +1558,7 @@ const SCREENS = {
     const o = overall(), p = S.profile;
     return topBar({title:`${p.av} ${esc(p.name)}`}) + `<main>
       <h2>${t("hello",{name:esc(p.name)})}</h2>
+      ${installCard()}
       ${habitCard()}
       <div class="overall"><span>${t("overall")}</span><span class="num">${levelOf(o)} · ${o}%</span>${bar(o)}</div>
       <div class="card"><p class="muted small">${t("today")}</p><p class="q">${t("lessonName")}</p><p class="muted small">⏱ ${t("mins")}</p></div>
@@ -2898,8 +2907,33 @@ if (["convo","fbWait","drill"].includes(S.screen)) S.screen = "talk";
 if (["bs","bsDone","lt","ltDone","wt","wtDone"].includes(S.screen)) S.screen = "exam";
 if (S.screen === "mkReview") S.screen = "home";
 if (["prx","prxDone","prxPick"].includes(S.screen)) S.screen = "skills";
+// Install on any device: one-tap install where the browser allows it, clear steps everywhere else
+let installEvt = null;
+window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); installEvt = e; if (["home","welcome"].includes(S.screen) || !S.profile) render(); });
+window.addEventListener("appinstalled", () => { installEvt = null; S.installed = true; save(); render(); });
+const isInstalled = () => { try { return window.matchMedia("(display-mode: standalone)").matches || navigator.standalone === true; } catch(e){ return false; } };
+function platform(){
+  const ua = navigator.userAgent || "";
+  if (/iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && "ontouchend" in document)) return "ios";
+  if (/Android/.test(ua)) return "android";
+  if (/KaiOS/.test(ua)) return "kaios";
+  return "desktop";
+}
+function installCard(){
+  if (isInstalled() || S.installed || S.hideInstall || !/^https?:$/.test(location.protocol) || window.top !== window) return "";
+  const pf = platform();
+  const steps = installEvt ? "" : `<p class="small">${t("inst_" + pf)}</p>`;
+  return `<div class="card install"><div class="row"><span class="toplogo">${APP_ICON}</span><b class="grow">${t("instTitle")}</b><button class="linkbtn small" data-a="hideInstall">✕</button></div>
+    <p class="small muted">${t("instWhy")}</p>${installEvt ? `<button class="btn primary big" data-a="doInstall">⬇️ ${t("instBtn")}</button>` : steps}</div>`;
+}
+Object.assign(A, {
+  async doInstall(){ if (!installEvt) return; installEvt.prompt(); try { const r = await installEvt.userChoice; if (r && r.outcome === "accepted"){ S.installed = true; save(); } } catch(e){} installEvt = null; render(); },
+  hideInstall(){ S.hideInstall = true; save(); render(); }
+});
 if (S.profile) checkStreak();   // after a reload, go back to the Talk list (saved talks can be resumed there)
 render();
+// Offline: keep the app on the device after the first visit (not inside preview frames, where it is refused)
+try { if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol) && window.top === window) navigator.serviceWorker.register("sw.js").catch(() => {}); } catch(e){}
 checkHub().then(() => { if (!HUB.ai && S.lai && LAI.state === "off") laiStart(S.lai); else if (S.screen === "talk") render(); });
 </script>
 </body>
