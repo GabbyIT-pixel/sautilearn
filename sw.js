@@ -1,8 +1,8 @@
 // SautiLearn offline support: after the first visit the app opens without internet.
 // Strategy: answer from the phone's cache at once, then refresh the cache in the
 // background when there is a connection, so learners get updates on the next open.
-const CACHE = "sautilearn-v1";
-const FILES = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg", "./icon-192.png", "./icon-512.png", "./apple-touch-icon.png"];
+const CACHE = "sautilearn-v2";
+const FILES = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg", "./icon-192.png", "./icon-512.png", "./apple-touch-icon.png", "./icon-maskable-192.png", "./icon-maskable-512.png"];
 
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
