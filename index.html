@@ -234,6 +234,9 @@ textarea.tall{min-height:220px}.pt{margin:4px 0}.pt.ok{color:var(--good)}.pt.no{
 .subs .mini{background:rgba(255,255,255,.15);color:#fff}
 .melast{font-size:16px;color:var(--muted);text-align:right}
 .camtoggle{min-height:48px;font-size:16px}
+.clockbar{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;background:#E6F4F1;color:#0F5E54;font-variant-numeric:tabular-nums}
+.clockbar.warn{background:#FDE2E1;color:#B42318;animation:pulse 1s ease-in-out infinite alternate}
+@keyframes pulse{from{opacity:1}to{opacity:.65}}
 </style>
 </head>
 <body>
@@ -442,6 +445,14 @@ const TX = {
   rv_copy:["You copied the hint. Try to say it in your own words next time.","Wakoporoye inama. Ubutaha gerageza kubivuga mu magambo yawe."],
   rv_repeat:["Same as your last answer. Say something new.","Ni kimwe n'igisubizo cyawe giheruka. Vuga ikintu gishya."],
   hearQ:["Hear the question","Umva ikibazo"],
+  timeLeft:["left","bisigaye"],
+  oneMin:["1 minute left!","Hasigaye umunota 1!"],
+  timeUp:["Time is up! Here is your result.","Igihe kirarangiye! Dore amanota yawe."],
+  timeUpSec:["Time is up for {sk}. Moving on.","Igihe cya {sk} kirarangiye. Dukomeje."],
+  noTime:["no time","nta gihe"],
+  timeRanOut:["Time ran out ({m} min). Unanswered questions count as wrong. Next time, keep an eye on the clock.","Igihe cyarangiye (iminota {m}). Ibibazo bidasubijwe bibarwa nk'ibitari byo. Ubutaha, jya ureba isaha."],
+  timeUsed:["You finished in {u} of {m} minutes.","Warangije mu {u} ku minota {m}."],
+  timeRule:["Each part has a time limit, like IELTS and TOEFL.","Buri gice gifite igihe ntarengwa, nko muri IELTS na TOEFL."],
   offMic:["No internet: this phone cannot turn your voice into text right now.","Nta interineti: iyi telefone ntishobora guhindura ijwi ryawe inyandiko ubu."],
   kbMic:["Tap the box and press 🎤 on your keyboard to speak, or type.","Kanda mu kazu ukande 🎤 kuri clavier uvuge, cyangwa wandike."],
   kbMicLong:["Speaking without internet: tap any answer box and press 🎤 on your keyboard. Android: Gboard → Settings → Voice typing → Offline speech recognition → download English (one time, with Wi-Fi). iPhone: Settings → General → Keyboard → Enable Dictation.","Kuvuga nta interineti: kanda mu kazu k'igisubizo ukande 🎤 kuri clavier. Android: Gboard → Settings → Voice typing → Offline speech recognition → kuramo English (rimwe, ukoresheje Wi-Fi). iPhone: Settings → General → Keyboard → Enable Dictation."],
@@ -785,7 +796,7 @@ function startRecog(){
 }
 
 let T = null; // test state
-function newTest(){ T = {si:0, done:0, resp:{listen:[], read:[], write:[], speak:[]}, selfEst:false}; setItem(pickNext("listen")); }
+function newTest(){ T = {si:0, done:0, resp:{listen:[], read:[], write:[], speak:[]}, selfEst:false}; setItem(pickNext("listen")); sectionStart(); }
 function pickNext(sk){
   const used = new Set(T.resp[sk].map(r => r.id)); const est = estimate(T.resp[sk]);
   let best = null, bd = 1e9;
@@ -853,6 +864,55 @@ function scoreItem(it){
     }
   }
 }
+// ---------- Time limits (like IELTS / TOEFL: every part has a fixed time) ----------
+// Level check: minutes for each whole section. Skills practice: minutes by skill and band.
+const TEST_MIN = {listen:7, read:9, write:12, speak:6};
+const PRX_MIN = {listen:{A:5, B:7, C:9}, read:{A:6, B:10, C:15}, write:{A:12, B:20, C:30}, speak:{A:3, B:4, C:5}};
+let clockTimer = null;
+const mmss = ms => { const s = Math.max(0, Math.ceil(ms / 1000)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`; };
+const clockHTML = (id, end) => `<div class="clockbar ${end - Date.now() <= 60000 ? "warn" : ""}" id="${id}" role="timer">⏱ <b>${mmss(end - Date.now())}</b> <span class="small">${t("timeLeft")}</span></div>`;
+function paintClock(id, end){
+  const el = document.getElementById(id); if (!el) return;
+  const left = end - Date.now(); el.querySelector("b").textContent = mmss(left);
+  if (left <= 60000) el.classList.add("warn");
+}
+function startClock(){
+  clearInterval(clockTimer);
+  clockTimer = setInterval(() => {
+    if (S.screen === "test" && T && T.secEnd){
+      paintClock("tclock", T.secEnd);
+      if (!T.warned && T.secEnd - Date.now() <= 60000){ T.warned = true; toast(t("oneMin")); }
+      if (Date.now() >= T.secEnd) testTimeUp();
+    } else if (S.screen === "prx" && PRX && PRX.end){
+      paintClock("prxclock", PRX.end);
+      if (!PRX.warned && PRX.end - Date.now() <= 60000){ PRX.warned = true; toast(t("oneMin")); }
+      if (Date.now() >= PRX.end) prxTimeUp();
+    } else if (!(T && T.secEnd) && !(PRX && PRX.end)) { clearInterval(clockTimer); clockTimer = null; }
+  }, 1000);
+}
+function sectionStart(){ T.secEnd = Date.now() + TEST_MIN[SK[T.si]] * 60000; T.warned = false; startClock(); }
+function testTimeUp(){
+  // keep what was answered for the current question, mark the rest of the section as not answered
+  stopRecog();
+  const sk = SK[T.si], it = T.cur;
+  const answered = canGoT();
+  let r = answered ? scoreItem(it) : {s:0, ans:"(" + t("noTime") + ")"};
+  if (!(r.s >= 0)) r = {s:0, ans:r.ans};
+  T.resp[sk].push({id:it.id, b:it.b, s:Math.max(0, Math.min(1, r.s)), ans:r.ans});
+  T.done += PER_SKILL[sk] - T.resp[sk].length + 1;
+  T.timeUp = (T.timeUp || []).concat(sk);
+  T.si++;
+  toast(t("timeUpSec", {sk:t(sk)}));
+  if (T.si >= SK.length){ T.secEnd = 0; finishTest(); return; }
+  setItem(pickNext(SK[T.si])); sectionStart(); render(); window.scrollTo(0, 0);
+}
+function prxTimeUp(){
+  const a = document.getElementById("prxtext"); if (a) PRX.text = a.value;
+  const d = document.getElementById("prxdict"); if (d) PRX.dictText = d.value;
+  if (PRX.skill === "read" || PRX.skill === "listen"){ if (PRX.sel !== null && !PRX.fb) PRX.answers[PRX.i] = PRX.sel; }
+  prxStopRec(); PRX.end = 0; PRX.timeUp = true; toast(t("timeUp"));
+  prxFinish();
+}
 function testNext(){
   const it = T.cur, sk = SK[T.si];
   const r = scoreItem(it);
@@ -860,7 +920,8 @@ function testNext(){
   T.done++;
   if (T.resp[sk].length >= PER_SKILL[sk]){
     T.si++;
-    if (T.si >= SK.length){ finishTest(); return; }
+    if (T.si >= SK.length){ T.secEnd = 0; finishTest(); return; }
+    sectionStart();
   }
   setItem(pickNext(SK[T.si])); render(); window.scrollTo(0, 0);
 }
@@ -1620,8 +1681,8 @@ const SCREENS = {
     return topBar({back:S.results ? "goProgress" : "goChoice", title:t("testIntro")}) + `<main>
       <div class="hero"><div class="logo">📝</div></div>
       <div class="card"><div class="opts">
-        ${SK.map(k=>`<div class="row"><span style="font-size:28px">${SKI[k]}</span><b class="grow">${t(k)}</b><span class="muted small">${PER_SKILL[k]}</span></div>`).join("")}
-      </div></div>
+        ${SK.map(k=>`<div class="row"><span style="font-size:28px">${SKI[k]}</span><b class="grow">${t(k)}</b><span class="muted small">${PER_SKILL[k]} · ⏱ ${TEST_MIN[k]} min</span></div>`).join("")}
+      </div></div><p class="note small">⏱ ${t("timeRule")}</p>
       <p><b>${t("testLen")}</b></p><p>${t("adapt")}</p><p>${t("noFail")}</p><p class="note">🤫 ${t("quiet")}</p></main>
       <div class="foot"><button class="btn primary big" data-a="startTest">${t("start")} →</button></div>`;
   },
@@ -1657,7 +1718,7 @@ const SCREENS = {
     else body = speakTestUI(it);
     return topBar({back:"askLeave", title:t("of",{a:n,b:TOTAL_Q})}) + `<main>
       ${bar(n/TOTAL_Q*100)}
-      <span class="chip">${SKI[skill]} ${t(skill)}</span>
+      <div class="row"><span class="chip">${SKI[skill]} ${t(skill)}</span><span class="grow"></span>${T.secEnd ? clockHTML("tclock", T.secEnd) : ""}</div>
       ${instr("it_"+it.t)}${body}</main>
       <div class="foot"><button class="btn primary" data-a="testNext" ${canGoT()?"":"disabled"}>${t("next")} →</button></div>`;
   },
@@ -1896,7 +1957,7 @@ const A = {
   testNext(){ testNext(); },
   askLeave(){ sheet = {q:t("leaveQ"), buttons:`<button class="btn primary" data-a="closeSheet">${t("stay")}</button><button class="btn ghost" data-a="leaveTest">${t("leave")}</button>`}; render(); },
   closeSheet(){ sheet = null; render(); },
-  leaveTest(){ sheet = null; stopRecog(); T = null; Rec.reset(); go(S.results ? "home" : "choice"); },
+  leaveTest(){ sheet = null; stopRecog(); if (T) T.secEnd = 0; T = null; Rec.reset(); go(S.results ? "home" : "choice"); },
   play(v){ speak(v); },
   sayInstr(v){ sayInstr(v); },
   async rec(){
@@ -2852,7 +2913,9 @@ function prxPick(skill, band){
 }
 function prxStart(skill, band){
   const set = prxPick(skill, band);
-  PRX = {skill, band, set, i:0, sel:null, fb:null, answers:[], text:"", plays:0, finals:[], interim:"", conf:[], rec:false, startAt:0, showT:false, typed:skill === "speak" && speechBlocked()};
+  PRX = {skill, band, set, i:0, sel:null, fb:null, answers:[], text:"", plays:0, finals:[], interim:"", conf:[], rec:false, startAt:0, showT:false, typed:skill === "speak" && speechBlocked(),
+    mins:PRX_MIN[skill][band], end:Date.now() + PRX_MIN[skill][band] * 60000};
+  startClock();
   go("prx"); window.scrollTo(0, 0);
   if (skill === "speak" && set.prompt) askAloudSoon(set.prompt, set.pts);
 }
@@ -2884,6 +2947,8 @@ function toBand(band, ratio){   // turn a score inside a band into the 0-100 sca
   return Math.round(ratio >= 0.5 ? lo + (ratio - 0.5) * 2 * (hi - lo) : Math.max(0, lo - (0.5 - ratio) * 30));
 }
 function prxFinish(){
+  if (PRX.end){ PRX.used = Date.now() - (PRX.end - PRX.mins * 60000); PRX.end = 0; }
+  else if (PRX.timeUp) PRX.used = PRX.mins * 60000;
   const sk = PRX.skill, set = PRX.set, band = PRX.band; let pct, extra = {};
   if (sk === "read" || sk === "listen"){
     const right = PRX.answers.filter((a, i) => a === set.qs[i].ans).length;
@@ -2944,14 +3009,14 @@ Object.assign(SCREENS, {
   prxPick(){
     const sk = PRX.skill, cur = prxBand(sk);
     return topBar({back:"openSkills", title:`${SKI[sk]} ${t(sk)}`}) + `<main>
-      <p class="q">${t("levelPick")}</p>
+      <p class="q">${t("levelPick")}</p><p class="note small">⏱ ${t("timeRule")}</p>
       ${["A","B","C"].map(b => `<button class="convcard ${b === cur ? "aicard" : ""}" data-a="prxGo" data-v="${b}"><span class="face">${b === "A" ? "🌱" : b === "B" ? "🌿" : "🌳"}</span><span class="grow"><b class="ctitle">${t("band" + b)}</b>
-        <span class="muted small">${PRACTICE[sk][b].map(x => esc(x.title)).join(" · ")}</span></span><span class="go">›</span></button>`).join("")}
+        <span class="muted small">⏱ ${PRX_MIN[sk][b]} min · ${PRACTICE[sk][b].map(x => esc(x.title)).join(" · ")}</span></span><span class="go">›</span></button>`).join("")}
     </main>${nav("learn")}`;
   },
   prx(){
     const sk = PRX.skill, set = PRX.set, head = topBar({back:"openSkills", title:`${SKI[sk]} ${esc(set.title)}`});
-    const chip = `<span class="chip">${t("band" + PRX.band)}</span>`;
+    const chip = `<div class="row"><span class="chip">${t("band" + PRX.band)}</span><span class="grow"></span>${PRX.end ? clockHTML("prxclock", PRX.end) : ""}</div>`;
     if (sk === "read" || sk === "listen"){
       if (PRX.i >= set.qs.length){   // listening dictation step
         return head + `<main>${chip}<p class="q">✍️ ${t("dictTask")}</p>
@@ -2990,7 +3055,7 @@ Object.assign(SCREENS, {
   },
   prxDone(){
     const sk = PRX.skill, set = PRX.set, x = PRX.extra, lv = levelOf(PRX.pct), b = PRX.band;
-    let body = "";
+    let body = PRX.used ? `<p class="note small">${PRX.timeUp ? "⏰ " + t("timeRanOut", {m:PRX.mins}) : "⏱ " + t("timeUsed", {u:mmss(PRX.used), m:PRX.mins})}</p>` : "";
     if (sk === "read" || sk === "listen"){
       body += `<div class="card"><p class="q">🔎 ${t("reviewAns")}</p>${set.qs.map((q, i) => { const ok = PRX.answers[i] === q.ans;
         return `<div class="mk"><p><b>${ok ? "✓" : "✗"} ${esc(q.q)}</b></p>${ok ? "" : `<p class="small">${t("youChose",{x:esc(q.opts[PRX.answers[i]] || "—")})}</p>`}<p class="small">✅ ${esc(q.opts[q.ans])}</p><p class="small muted">${esc(q.why)}</p></div>`; }).join("")}</div>`;
@@ -3017,7 +3082,7 @@ Object.assign(SCREENS, {
   }
 });
 Object.assign(A, {
-  openSkills(){ prxStopRec(); PRX = null; go("skills"); },
+  openSkills(){ prxStopRec(); if (PRX) PRX.end = 0; PRX = null; go("skills"); },
   prxOpen(v){ PRX = {skill:v}; go("prxPick"); },
   prxGo(v){ const sk = PRX.skill; S.prxBand = Object.assign({}, S.prxBand, {[sk]:v}); save(); prxStopRec(); prxStart(sk, v); },
   toggleOnce(){ S.examOnce = !S.examOnce; save(); render(); },
