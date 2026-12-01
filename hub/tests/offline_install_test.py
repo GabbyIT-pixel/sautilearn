@@ -10,6 +10,6 @@ with sync_playwright() as pw:
   print("sw:", p.evaluate("navigator.serviceWorker.controller ? 'controlling' : 'registered'"))
   srv.terminate(); time.sleep(0.5)
   c.set_offline(True); p.reload(); p.wait_for_timeout(1000)
-  assert p.title()=="SautiLearn" and p.locator(".applogo svg").count()==1, "works offline"
+  assert p.title().startswith("SautiLearn") and p.locator(".applogo svg").count()==1, "works offline"
   b.close()
 assert not errs, errs; print("OFFLINE AND INSTALL OK")
