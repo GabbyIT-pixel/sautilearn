@@ -16,6 +16,9 @@ REQUESTS = []
 
 def reply_for(messages, json_mode):
     last = messages[-1]["content"]
+    if json_mode and "FULL MARKS" in last:
+        txt = last.split("Learner's answer:\n", 1)[-1].strip()
+        return json.dumps({"revised": txt.replace("she have", "she has").replace("i ", "I ") + " For example, [a real example from your camp]."})
     if json_mode and "listening test" in last:
         return json.dumps({"title": "Borrowing a bicycle", "lines": [
             ["m", "Talia, could I borrow your bicycle tomorrow morning? Mine has a flat tyre."],

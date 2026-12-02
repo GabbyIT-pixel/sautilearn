@@ -462,6 +462,24 @@ class Hub:
                 return out
         raise ValueError("no valid listening test")
 
+    # -- /api/revise: the learner's own answer, rewritten for full marks
+    def revise(self, body):
+        text = str(body.get("text", ""))[:2500].strip()
+        if not text or UNSAFE.search(text) or PRIVATE.search(text):
+            raise ValueError("nothing to revise")
+        level = str(body.get("level", "B1"))[:3]
+        task = re.sub(r"\s+", " ", str(body.get("task", "")))[:400]
+        missing = ", ".join(str(m)[:80] for m in (body.get("missing") or [])[:6] if isinstance(m, str)) or "none"
+        kind = body.get("kind")
+        extra = {"email": "It is an email: include a greeting and a closing.", "essay": "It is an essay: use paragraphs and a conclusion.",
+                 "summary": "It is a summary: keep it 40-60 words.", "talk": "It is spoken: keep natural spoken sentences."}.get(kind, "")
+        prompt = REVISE_PROMPT.format(level=level, task=task or "answer the question", missing=missing, extra=extra, text=text)
+        for attempt in range(2):
+            out = clean_revised(parse_json(self.run([{"role": "user", "content": prompt}], 700, json_mode=True)), text)
+            if out:
+                return {"revised": out}
+        raise ValueError("no revision")
+
     # -- /api/feedback
     def feedback(self, body):
         level = body.get("level") if body.get("level") in LEVELS else "A2"
@@ -480,6 +498,26 @@ Everyday topic such as school, work, training, health, sport, community, family,
 Include at least one change of plan or a reason, and one opinion. Kind, safe, no romance, no violence.
 Then 4 multiple-choice questions: main idea, two details, one inference or opinion. Each has exactly 3 short options and one right answer.
 Return ONLY JSON: {{"title":"...","lines":[["f","..."],["m","..."]],"qs":[{{"q":"...","opts":["...","...","..."],"ans":0,"why":"short quote from the conversation"}}],"dict":"one short sentence from the conversation"}}"""
+
+
+REVISE_PROMPT = """You are an English teacher. Rewrite the learner's answer so that it would get FULL MARKS for this task at level {level}.
+Task: {task}
+Points the answer is missing: {missing}
+Rules: keep the learner's own ideas, facts and order; correct every mistake; add linking words, a reason and an example where needed,
+and the missing points; use precise vocabulary suitable for {level}; at most 40% longer than the original. Do NOT invent personal facts:
+if a detail only the learner knows is needed, write a short hint in [square brackets] for the learner to fill. {extra}
+Return ONLY JSON: {{"revised":"the full revised answer"}}
+Learner's answer:
+{text}"""
+
+
+def clean_revised(raw, text):
+    if not isinstance(raw, dict) or not isinstance(raw.get("revised"), str):
+        return None
+    r = raw["revised"].strip()
+    if not r or len(r) > 2 * len(text) + 400 or UNSAFE.search(r) or PRIVATE.search(r):
+        return None
+    return r
 
 
 def clean_listening(raw):
@@ -558,7 +596,7 @@ def make_handler(hub):
 
         def do_POST(self):
             path = self.path.split("?")[0]
-            if path not in ("/api/chat", "/api/feedback", "/api/tts", "/api/listening"):
+            if path not in ("/api/chat", "/api/feedback", "/api/tts", "/api/listening", "/api/revise"):
                 return self.send(404, {"error": "not found"})
             if hub.too_fast(self.client_address[0]):
                 return self.send(429, {"error": "slow down"})
@@ -580,7 +618,7 @@ def make_handler(hub):
                 except Exception:
                     return self.send(502, {"error": "voice failed"})
             try:
-                out = hub.chat(body) if path == "/api/chat" else hub.listening(body) if path == "/api/listening" else hub.feedback(body)
+                out = hub.chat(body) if path == "/api/chat" else hub.listening(body) if path == "/api/listening" else hub.revise(body) if path == "/api/revise" else hub.feedback(body)
                 return self.send(200, out)
             except TimeoutError:
                 return self.send(503, {"error": "busy"})

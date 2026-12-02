@@ -14,7 +14,7 @@ def fm_ok(p, where, need_model=True):
     html = p.inner_html("main"); txt = p.inner_text("main")
     assert "How to get full marks" in txt or "For full marks" in txt, (where, txt[:400])
     assert "<del>" in html and "<ins>" in html, (where, "mistakes and corrections are marked")
-    if need_model: assert "full-marks answer" in txt.lower() or "For full marks" in txt, where
+    if need_model: assert "revised for full marks" in txt or "For full marks" in txt or "should have read" in txt, where
     assert not BRANDS.search(txt), (where, BRANDS.search(txt).group(0))
     print("ok:", where)
 
@@ -31,7 +31,8 @@ def main():
             p.fill("#prxtext", "dear committee. the water point near my house is broken. my mother she go far to get water and the childrens are tired. please send someone.")
             p.evaluate("document.getElementById('prxsend').disabled = false"); p.click('[data-a="prxSubmit"]')
             fm_ok(p, "writing practice"); t = p.inner_text("main")
-            assert "Add this point" in t and "more words" in t and "Dear Water Committee" in t, t[:800]
+            assert "Add this point" in t and "add: say how long" in t and "Yours sincerely" in t and "water point near my house is broken" in t, t[:1200]
+            assert "Dear Water Committee" not in t, "no unrelated model answer"
             assert "My mother goes" in t and "children are" in t, "corrected sentence"
             p.screenshot(path="/tmp/fm_write.png", full_page=True)
             # speaking: talk (typed)
@@ -44,7 +45,7 @@ def main():
             for ans in ["i live in camp with my mother", "I like play football", "my friend he is Eric", "last weekend i go to church"]:
                 p.wait_for_function("PRX.stage === 'answer'"); p.fill("#prxtext", ans); p.click('[data-a="prxInterNext"]')
             p.wait_for_function("S.screen === 'prxDone'")
-            fm_ok(p, "speaking questions"); assert p.locator('[data-a="fmHearI"]').count() == 4 and "I live in Nyabiheke camp" in p.inner_text("main")
+            fm_ok(p, "speaking questions"); assert p.locator('[data-a="fmHearI"]').count() == 4 and "I live in camp with my mother" in p.inner_text("main") and "I like playing football" in p.inner_text("main")
             # read aloud
             p.evaluate("prxStart('speak','A'); PRX.set = PRACTICE.speak.A.find(x => x.kind === 'read'); PRX.typed = true; PRX.stage = 'qs'; render()")
             p.fill("#prxtext", "My name is Grace. I live in Rwanda. Every morning I walk to school."); p.click('[data-a="prxSpeakDone"]'); p.wait_for_function("S.screen === 'prxDone'", timeout=5000)
@@ -52,7 +53,7 @@ def main():
             # 2-minute talk (exam skills)
             p.evaluate("ltNew(); LT.typed = true; ltStart(); S.screen = 'lt'; render()")
             p.fill("#lttype", "My favourite food is rice. I eats it every day. It is more good than beans."); p.evaluate("ltStop()")
-            fm_ok(p, "2-minute talk"); assert "My favourite food is isombe" in p.inner_text("main") or "Mr Habimana" in p.inner_text("main") or "programming" in p.inner_text("main") or "library" in p.inner_text("main")
+            fm_ok(p, "2-minute talk"); assert "I eat it every day" in p.inner_text("main") and "better than beans" in p.inner_text("main")
             # exam writing task
             p.evaluate("WT = {task:0, text:'', stage:'write'}; S.screen = 'wt'; render()")
             p.fill("#wttext", "hi eric. you want come to watch football with me. we meet at field. bring water"); p.evaluate("document.getElementById('wtsend').disabled = false"); p.click('[data-a="wtSend"]')
@@ -73,7 +74,7 @@ def main():
             p.evaluate("LL = null; go('skills')")
             # level check review
             p.evaluate("""S.review = [{id: BANK.findIndex(x => x.t === 'free'), s:0.4, ans:'i like my school because it have many teacher'}, {id: BANK.findIndex(x => x.t === 'dict'), s:0.5, ans:'the bus comes at nine'}]; go('review')""")
-            html = p.inner_html("main"); assert "<del>" in html and "<ins>" in html and "full-marks answer" in p.inner_text("main").lower(); print("ok: level check review")
+            html = p.inner_html("main"); assert "<del>" in html and "<ins>" in html and "revised for full marks" in p.inner_text("main") and "it has many teachers" in p.inner_text("main"); print("ok: level check review")
             # no brand names on any screen
             for scr in ["home", "skills", "exam", "progress", "talk"]:
                 p.evaluate(f"go('{scr}')"); assert not BRANDS.search(p.inner_text("body")), scr
