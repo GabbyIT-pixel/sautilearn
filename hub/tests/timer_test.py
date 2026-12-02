@@ -17,19 +17,16 @@ def main():
             p.on("pageerror", lambda e: errs.append(str(e)))
             p.goto(f"http://127.0.0.1:{PORT}/index.html"); p.wait_for_timeout(300)
             p.evaluate("S.profile={name:'G',av:'🦁'}; S.screen='testIntro'; render()")
-            assert "min" in p.inner_text("main") and "IELTS" in p.inner_text("main")
+            assert "min" in p.inner_text("main") and "Duolingo" in p.inner_text("main")
             p.click('[data-a="startTest"]'); p.wait_for_timeout(300)
             assert p.locator("#tclock").count() == 1, "clock not shown in level check"
             print("level check clock:", p.inner_text("#tclock"))
-            # listening: answer one question, then let time run out
+            # each question has its own short timer: when it runs out the test moves on
+            sec = p.evaluate("(T.secEnd - Date.now()) / 1000"); assert sec <= p.evaluate("ITEM_SEC[T.cur.t]"), sec
             p.evaluate("T.sel = T.order[0]; testNext()")
-            p.evaluate("T.secEnd = Date.now() + 1200"); p.wait_for_timeout(2600)
-            assert p.evaluate("T.si") == 1, p.evaluate("T.si")
-            assert p.evaluate("T.resp.listen.length") == 2
-            assert p.locator("#tclock").count() == 1
-            # run out of time in every other section, with nothing answered
-            for k in range(3):
-                p.evaluate("T.secEnd = Date.now() - 10"); p.wait_for_timeout(1300)
+            for k in range(30):
+                if p.evaluate("S.screen") != "test": break
+                p.evaluate("T.secEnd = Date.now() - 10"); p.wait_for_timeout(1150)
             assert p.evaluate("S.screen") in ("results", "review"), p.evaluate("S.screen")
             res = p.evaluate("S.results"); print("results after time-outs:", res)
             assert all(v == v and v is not None for v in res.values())
@@ -38,7 +35,7 @@ def main():
             # practice: writing ends when time is up and the text written so far is marked
             p.evaluate("S.screen='home'; render(); prxStart('write','B')"); p.wait_for_timeout(200)
             assert p.locator("#prxclock").count() == 1
-            assert "20:00" in p.inner_text("#prxclock") or "19:5" in p.inner_text("#prxclock"), p.inner_text("#prxclock")
+            assert "7:00" in p.inner_text("#prxclock") or "6:5" in p.inner_text("#prxclock"), p.inner_text("#prxclock")
             p.fill("#prxtext", "I think young people should learn English because it helps them find work")
             p.evaluate("PRX.end = Date.now() + 1100"); p.wait_for_timeout(1500)
             assert p.locator("#prxclock.warn").count() == 1   # last minute turns red
@@ -50,8 +47,8 @@ def main():
             p.evaluate("prxStart('read','A')"); p.wait_for_timeout(200)
             p.evaluate("PRX.end = Date.now() - 10"); p.wait_for_timeout(1300)
             assert p.evaluate("S.screen") == "prxDone" and p.evaluate("PRX.extra.right") == 0
-            # practice: listening finished in time shows the time used
-            p.evaluate("prxStart('listen','A')"); p.wait_for_timeout(200)
+            # practice: reading finished in time shows the time used
+            p.evaluate("prxStart('read','B')"); p.wait_for_timeout(200)
             p.evaluate("PRX.end -= 65000; prxFinish()"); p.wait_for_timeout(200)
             assert "You finished in 1:0" in p.inner_text("main"), p.inner_text("main")[:300]
             # speaking practice is timed too, leaving stops the clock

@@ -242,6 +242,10 @@ textarea.tall{min-height:220px}.pt{margin:4px 0}.pt.ok{color:var(--good)}.pt.no{
 /* writing helpers are not allowed: hide anything they draw on the page */
 grammarly-extension,grammarly-popups,grammarly-desktop-integration,grammarly-mirror,grammarly-card,[data-grammarly-part],[class*="gr_-editor"],[class*="grammarly"],
 lt-toolbar,lt-highlighter,lt-mirror,lt-div,lt-span,lt-card,quillbot-extension,wordtune-extension{display:none!important;visibility:hidden!important;pointer-events:none!important}
+.dlg{display:flex;justify-content:center;gap:22px;margin:14px 0}
+.spk{display:flex;flex-direction:column;align-items:center;gap:6px;opacity:.55;transition:opacity .2s,transform .2s}
+.spk img{width:92px;height:92px;border-radius:50%;object-fit:cover;border:4px solid transparent}
+.spk.on{opacity:1;transform:scale(1.06)}.spk.on img{border-color:#16B3A3;box-shadow:0 0 0 6px rgba(22,179,163,.18)}
 </style>
 </head>
 <body data-gramm="false" data-gramm_editor="false" data-enable-grammarly="false" data-lt-active="false" spellcheck="false">
@@ -459,13 +463,27 @@ const TX = {
   helperUsed:["A writing helper ({h}) was found in this browser.","Igikoresho gifasha kwandika ({h}) cyabonetse muri iyi browser."],
   fairNote:["Your score shows your real level only when you work alone.","Amanota yawe yerekana urwego rwawe nyarwo iyo ukoze wenyine."],
   timeLeft:["left","bisigaye"],
+  timeUpQ:["Time is up for this question.","Igihe cy'iki kibazo kirarangiye."],
+  twoPlays:["You can play each recording only 2 times.","Buri jwi ushobora kuryumva inshuro 2 gusa."],
+  clipTask:["Each question has its own recording. You can play it 2 times.","Buri kibazo gifite amajwi yacyo. Ushobora kuyumva inshuro 2."],
+  dlgRule:["You will hear a conversation ONE time only. Then answer {n} questions about it. Take notes while you listen.","Uzumva ikiganiro inshuro IMWE gusa. Hanyuma usubize ibibazo {n} kuri cyo. Andika ibyo wumva."],
+  dlgTip:["Listen for who wants what, the reasons (after because, but, so) and any changes of plan.","Tegera amatwi uwifuza iki, impamvu (nyuma ya because, but, so) n'impinduka z'imigambi."],
+  dlgStart:["Start the conversation","Tangira ikiganiro"],
+  dlgListening:["Listening… it plays only once","Turumva… cyumvwa rimwe gusa"],
+  dlgAnswer:["Answer from what you heard. The conversation will not play again.","Subiza ukurikije ibyo wumvise. Ikiganiro ntikizongera kumvwa."],
+  lineOf:["Part {a} of {b}","Igice {a} kuri {b}"],
+  noAudioRead:["This phone cannot play the voices, so read the conversation instead.","Iyi telefone ntishobora gusoma amajwi, soma ikiganiro."],
+  lateN:["{n} question(s) ran out of time. Try to answer a bit faster.","Ibibazo {n} byarangiriweho n'igihe. Gerageza gusubiza vuba gato."],
+  lxDescA:["⏱ {s} s per question · 6 short recordings, 2 plays each","⏱ {s} s ku kibazo · amajwi 6 magufi, inshuro 2 buri jwi"],
+  lxDescB:["⏱ {s} s per question · 6 everyday situations, 2 plays each","⏱ {s} s ku kibazo · ibihe 6 bya buri munsi, inshuro 2"],
+  lxDescC:["⏱ {s} s per question · one conversation, heard once, then 4–5 questions","⏱ {s} s ku kibazo · ikiganiro kimwe, cyumvwa rimwe, hanyuma ibibazo 4–5"],
   oneMin:["1 minute left!","Hasigaye umunota 1!"],
   timeUp:["Time is up! Here is your result.","Igihe kirarangiye! Dore amanota yawe."],
   timeUpSec:["Time is up for {sk}. Moving on.","Igihe cya {sk} kirarangiye. Dukomeje."],
   noTime:["no time","nta gihe"],
   timeRanOut:["Time ran out ({m} min). Unanswered questions count as wrong. Next time, keep an eye on the clock.","Igihe cyarangiye (iminota {m}). Ibibazo bidasubijwe bibarwa nk'ibitari byo. Ubutaha, jya ureba isaha."],
   timeUsed:["You finished in {u} of {m} minutes.","Warangije mu {u} ku minota {m}."],
-  timeRule:["Each part has a time limit, like IELTS and TOEFL.","Buri gice gifite igihe ntarengwa, nko muri IELTS na TOEFL."],
+  timeRule:["Each question has its own short timer, like the Duolingo English Test.","Buri kibazo gifite igihe gito cyacyo, nko mu kizamini cya Duolingo."],
   offMic:["No internet: this phone cannot turn your voice into text right now.","Nta interineti: iyi telefone ntishobora guhindura ijwi ryawe inyandiko ubu."],
   kbMic:["Tap the box and press 🎤 on your keyboard to speak, or type.","Kanda mu kazu ukande 🎤 kuri clavier uvuge, cyangwa wandike."],
   kbMicLong:["Speaking without internet: tap any answer box and press 🎤 on your keyboard. Android: Gboard → Settings → Voice typing → Offline speech recognition → download English (one time, with Wi-Fi). iPhone: Settings → General → Keyboard → Enable Dictation.","Kuvuga nta interineti: kanda mu kazu k'igisubizo ukande 🎤 kuri clavier. Android: Gboard → Settings → Voice typing → Offline speech recognition → kuramo English (rimwe, ukoresheje Wi-Fi). iPhone: Settings → General → Keyboard → Enable Dictation."],
@@ -827,6 +845,7 @@ function setItem(it){
   T.sel = null; T.multi = []; T.typed = it.t === "fix" ? it.wrong : ""; T.ct = [];
   T.picked = []; T.pool = it.t === "build" ? shuffle(it.words.map((_, i) => i)) : null;
   T.plays = 0; T.heard = ""; T.self = null; T.speechFail = speechBlocked(); T.listening = false;
+  itemClock(it);
   if (it.sk === "speak" && it.prompt && it.t !== "repeat" && it.t !== "aloud") askAloudSoon(it.prompt);
 }
 const isSpeak = it => it.sk === "speak";
@@ -879,56 +898,59 @@ function scoreItem(it){
 }
 // ---------- Time limits (like IELTS / TOEFL: every part has a fixed time) ----------
 // Level check: minutes for each whole section. Skills practice: minutes by skill and band.
-const TEST_MIN = {listen:7, read:9, write:12, speak:6};
-const PRX_MIN = {listen:{A:5, B:7, C:9}, read:{A:6, B:10, C:15}, write:{A:12, B:20, C:30}, speak:{A:3, B:4, C:5}};
+// Short timers for each question, like the Duolingo English Test.
+const ITEM_SEC = {lc:40, rc:60, dict:60, ctest:120, words:60, build:45, fix:60, free:180, repeat:30, aloud:30, describe:90};
+const LQ_SEC = {A:40, B:45, C:30};          // listening: seconds for each question (2 plays fit inside)
+const DICT_SEC = 60;
+const PRX_MIN = {listen:{A:0, B:0, C:0}, read:{A:3, B:5, C:7}, write:{A:5, B:7, C:10}, speak:{A:1.5, B:2, C:3}};
+const TEST_MIN = Object.fromEntries(SK.map(k => [k, Math.round(BANK.filter(x => x.sk === k).slice(0, 40).reduce((a, x) => a + (ITEM_SEC[x.t] || 60), 0) / Math.max(1, BANK.filter(x => x.sk === k).slice(0, 40).length) * PER_SKILL[k] / 60)]));
 let clockTimer = null;
 const mmss = ms => { const s = Math.max(0, Math.ceil(ms / 1000)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`; };
-const clockHTML = (id, end) => `<div class="clockbar ${end - Date.now() <= 60000 ? "warn" : ""}" id="${id}" role="timer">⏱ <b>${mmss(end - Date.now())}</b> <span class="small">${t("timeLeft")}</span></div>`;
+const warnAt = () => (S.screen === "test" || (PRX && !PRX.mins)) ? 10000 : 60000;
+const clockHTML = (id, end) => `<div class="clockbar ${end - Date.now() <= warnAt() ? "warn" : ""}" id="${id}" role="timer">⏱ <b>${mmss(end - Date.now())}</b> <span class="small">${t("timeLeft")}</span></div>`;
 function paintClock(id, end){
   const el = document.getElementById(id); if (!el) return;
   const left = end - Date.now(); el.querySelector("b").textContent = mmss(left);
-  if (left <= 60000) el.classList.add("warn");
+  if (left <= warnAt()) el.classList.add("warn");
 }
 function startClock(){
   clearInterval(clockTimer);
   clockTimer = setInterval(() => {
     if (S.screen === "test" && T && T.secEnd){
       paintClock("tclock", T.secEnd);
-      if (!T.warned && T.secEnd - Date.now() <= 60000){ T.warned = true; toast(t("oneMin")); }
       if (Date.now() >= T.secEnd) testTimeUp();
     } else if (S.screen === "prx" && PRX && PRX.end){
       paintClock("prxclock", PRX.end);
-      if (!PRX.warned && PRX.end - Date.now() <= 60000){ PRX.warned = true; toast(t("oneMin")); }
+      if (!PRX.warned && PRX.mins && PRX.end - Date.now() <= 60000){ PRX.warned = true; toast(t("oneMin")); }
       if (Date.now() >= PRX.end) prxTimeUp();
     } else if (!(T && T.secEnd) && !(PRX && PRX.end)) { clearInterval(clockTimer); clockTimer = null; }
   }, 1000);
 }
-function sectionStart(){ T.secEnd = Date.now() + TEST_MIN[SK[T.si]] * 60000; T.warned = false; startClock(); }
+function sectionStart(){ startClock(); }
+function itemClock(it){ T.secEnd = Date.now() + (ITEM_SEC[it.t] || 60) * 1000; startClock(); }
 function testTimeUp(){
-  // keep what was answered for the current question, mark the rest of the section as not answered
-  stopRecog();
-  const sk = SK[T.si], it = T.cur;
-  const answered = canGoT();
-  let r = answered ? scoreItem(it) : {s:0, ans:"(" + t("noTime") + ")"};
-  if (!(r.s >= 0)) r = {s:0, ans:r.ans};
-  T.resp[sk].push({id:it.id, b:it.b, s:Math.max(0, Math.min(1, r.s)), ans:r.ans});
-  T.done += PER_SKILL[sk] - T.resp[sk].length + 1;
-  T.timeUp = (T.timeUp || []).concat(sk);
-  T.si++;
-  toast(t("timeUpSec", {sk:t(sk)}));
-  if (T.si >= SK.length){ T.secEnd = 0; finishTest(); return; }
-  setItem(pickNext(SK[T.si])); sectionStart(); render(); window.scrollTo(0, 0);
+  // time for this question is over: keep what was answered, otherwise it counts as not answered
+  stopRecog(); T.secEnd = 0;
+  T.late = (T.late || 0) + 1;
+  toast(t("timeUpQ"));
+  testNext(!canGoT());
 }
 function prxTimeUp(){
+  if (PRX.skill === "listen"){
+    if (PRX.i >= PRX.set.qs.length){ const d = document.getElementById("prxdict"); PRX.dictText = d ? d.value : ""; PRX.end = 0; PRX.late++; toast(t("timeUpQ")); prxFinish(); return; }
+    if (PRX.stage === "qs" && !PRX.fb) prxAutoCheck();
+    return;
+  }
   const a = document.getElementById("prxtext"); if (a) PRX.text = a.value;
   const d = document.getElementById("prxdict"); if (d) PRX.dictText = d.value;
   if (PRX.skill === "read" || PRX.skill === "listen"){ if (PRX.sel !== null && !PRX.fb) PRX.answers[PRX.i] = PRX.sel; }
   prxStopRec(); PRX.end = 0; PRX.timeUp = true; toast(t("timeUp"));
   prxFinish();
 }
-function testNext(){
+function testNext(noAnswer){
   const it = T.cur, sk = SK[T.si];
-  const r = scoreItem(it);
+  let r = noAnswer ? {s:0, ans:"(" + t("noTime") + ")"} : scoreItem(it);
+  if (!(r.s >= 0)) r = {s:0, ans:r.ans};
   T.resp[sk].push({id:it.id, b:it.b, s:Math.max(0, Math.min(1, r.s)), ans:r.ans});
   T.done++;
   if (T.resp[sk].length >= PER_SKILL[sk]){
@@ -1698,7 +1720,7 @@ const SCREENS = {
     return topBar({back:S.results ? "goProgress" : "goChoice", title:t("testIntro")}) + `<main>
       <div class="hero"><div class="logo">📝</div></div>
       <div class="card"><div class="opts">
-        ${SK.map(k=>`<div class="row"><span style="font-size:28px">${SKI[k]}</span><b class="grow">${t(k)}</b><span class="muted small">${PER_SKILL[k]} · ⏱ ${TEST_MIN[k]} min</span></div>`).join("")}
+        ${SK.map(k=>`<div class="row"><span style="font-size:28px">${SKI[k]}</span><b class="grow">${t(k)}</b><span class="muted small">${PER_SKILL[k]} · ⏱ ~${TEST_MIN[k]} min</span></div>`).join("")}
       </div></div><p class="note small">⏱ ${t("timeRule")}</p>
       <p><b>${t("testLen")}</b></p><p>${t("adapt")}</p><p>${t("noFail")}</p><p class="note">🤫 ${t("quiet")}</p></main>
       <div class="foot"><button class="btn primary big" data-a="startTest">${t("start")} →</button></div>`;
@@ -1707,10 +1729,10 @@ const SCREENS = {
     const it = T.cur, skill = SK[T.si], n = T.done + 1;
     const optsHtml = () => `<div class="opts">${T.order.map(i=>`<button class="opt ${T.sel===i?"on":""}" data-a="tsel" data-v="${i}">${esc(it.opts[i])}</button>`).join("")}</div>`;
     let body = "";
-    if (it.t === "lc") body = `<button class="btn play" data-a="play" data-v="${esc(it.audio)}">🔊 ${t("play")}</button><p class="q">${esc(it.q)}</p>${optsHtml()}`;
+    if (it.t === "lc") body = `<button class="btn play" data-a="tplay" ${T.plays >= 2 ? "disabled" : ""}>🔊 ${t(T.plays ? "playAgain" : "play")}</button><p class="muted small center">${t("playsLeft",{n:2 - T.plays})}</p><p class="q">${esc(it.q)}</p>${optsHtml()}`;
     else if (it.t === "rc") body = `<div class="passage">${esc(it.text)}</div><p class="q">${esc(it.q)}</p>${optsHtml()}`;
     else if (it.t === "dict"){
-      const left = 3 - T.plays;
+      const left = 2 - T.plays;
       body = `<button class="btn play" data-a="tplay" ${left<=0?"disabled":""}>🔊 ${t("play")}</button>
         <p class="muted small center">${t("playsLeft",{n:left})}</p>
         <input type="text" data-in="typed" placeholder="${t("typeHere")}" value="${esc(T.typed)}" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">`;
@@ -2047,7 +2069,7 @@ const A = {
   tmulti(v){ const i = +v; T.multi = T.multi.includes(i) ? T.multi.filter(x => x !== i) : T.multi.concat(i); render(); },
   tpick(v){ T.picked.push(+v); render(); },
   tunpick(v){ T.picked.splice(+v, 1); render(); },
-  tplay(){ if (T.plays >= 3) return; T.plays++; speak(T.cur.audio); render(); },
+  tplay(){ if (T.plays >= 2){ toast(t("twoPlays")); return; } T.plays++; speak(T.cur.audio); render(); },
   recT(){ if (T.listening){ try { recog && recog.stop(); } catch(e){} } else { T.heard = ""; startRecog(); } },
   goResults(){ go("results"); },
   goReview(){ go("review"); },
@@ -2854,6 +2876,225 @@ Object.assign(TX, {
 });
 
 // ---------------- content ----------------
+// ================= LISTENING: one short recording per question (Duolingo style), and   =================
+// ================= advanced conversations heard ONCE, then several questions.           =================
+// New items are made automatically: a generator builds fresh questions from real-life
+// situations (names, times, prices, days and places change every time), a content pack
+// (content.json) brings new questions and conversations when the phone is online, and the
+// camp Hub's AI can write brand-new conversations.
+const LX = (() => {
+  const R = a => a[Math.floor(Math.random() * a.length)];
+  const NAMES = {f:["Aline","Grace","Diane","Esther","Ange","Sandrine","Claudine","Joy","Divine","Alice"], m:["Eric","Jean","Patrick","Moses","David","Samuel","Olivier","Emmanuel","Kevin","Fabrice"]};
+  const PLACES = ["the market","the health centre","the school","the youth centre","the library","the football field","the church","the water point","the office","the bus stop"];
+  const DAYS = ["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"];
+  const TIMES = [["eight o'clock","8:00"],["half past nine","9:30"],["a quarter past ten","10:15"],["eleven o'clock","11:00"],["half past two","2:30"],["a quarter to four","3:45"],["five o'clock","5:00"],["six thirty","6:30"]];
+  const PRICES = [200, 300, 500, 700, 800, 1000, 1500, 2000, 2500, 3000];
+  const FOOD = ["bananas","mangoes","tomatoes","avocados","eggs","oranges","onions","potatoes"];
+  const fr = n => n.toLocaleString("en-US") + " francs";
+  const NUMW = {2:"two",3:"three",4:"four",5:"five",6:"six",7:"seven",8:"eight",9:"nine",10:"ten",12:"twelve"};
+  const TEEN = [[13,"thirteen","thirty"],[14,"fourteen","forty"],[15,"fifteen","fifty"],[16,"sixteen","sixty"],[17,"seventeen","seventy"],[18,"eighteen","eighty"],[19,"nineteen","ninety"]];
+  function mc(right, wrong){ const all = [right, ...[...new Set(wrong.filter(w => w !== right))].slice(0, 2)]; const order = shuffle([0, 1, 2].slice(0, all.length)); return {opts:order.map(i => all[i]), ans:order.indexOf(0)}; }
+  function others(pool, x, n){ return shuffle(pool.filter(y => y !== x)).slice(0, n); }
+  const gender = () => Math.random() < 0.5 ? "f" : "m";
+
+  // ---- A: short, clear sentences; one fact per recording
+  const GEN_A = [
+    () => { const w = gender(), n = R(NAMES[w]), p = R(PLACES), tm = R(TIMES);
+      return {who:w, audio:`${n} has a meeting at ${p} at ${tm[0]}.`, q:"When is the meeting?", ...mc(tm[1], others(TIMES, tm, 2).map(x => x[1])), why:`"At ${tm[0]}" = ${tm[1]}.`, tag:"numbers"}; },
+    () => { const w = gender(), [, teen, ty] = R(TEEN), who = R(["sister","brother","cousin","friend"]);
+      return {who:w, audio:`My ${who} is ${teen} years old.`, q:`How old is the ${who}?`, ...mc(teen, [ty, R(TEEN.filter(x => x[1] !== teen))[1]]), why:`Listen to the end of the number: -teen is short and stressed at the end; -ty is stressed at the start.`, tag:"numbers"}; },
+    () => { const w = gender(), f = R(FOOD), pr = R(PRICES);
+      return {who:w, audio:`A kilo of ${f} costs ${fr(pr)} today.`, q:`How much is a kilo of ${f}?`, ...mc(fr(pr), others(PRICES, pr, 2).map(fr)), why:`"${fr(pr)}".`, tag:"numbers"}; },
+    () => { const w = gender(), p = R(PLACES), d = R(DAYS);
+      return {who:w, audio:`Remember, ${p} is closed on ${d}.`, q:`When is ${p} closed?`, ...mc(`On ${d}`, others(DAYS, d, 2).map(x => "On " + x)), why:`"Closed on ${d}".`, tag:"details"}; },
+    () => { const w = gender(), k = R([2,3,4,5,6,8,10,12]), f = R(FOOD);
+      return {who:w, audio:`Can you buy ${NUMW[k]} ${f} at the market for me, please?`, q:`How many ${f}?`, ...mc(String(k), others([2,3,4,5,6,8,10,12], k, 2).map(String)), why:`"${NUMW[k]} ${f}".`, tag:"numbers"}; },
+    () => { const w = gender(), p = R(PLACES), p2 = R(PLACES.filter(x => x !== p));
+      return {who:w, audio:`Go straight and turn left at ${p}. The clinic is next to ${p2}.`, q:"Where is the clinic?", ...mc(`Next to ${p2}`, [`Next to ${p}`, `Behind ${R(PLACES.filter(x => x !== p && x !== p2))}`]), why:`"The clinic is next to ${p2}." You turn left at ${p}, but the clinic is next to ${p2}.`, tag:"details"}; },
+    () => { const w = gender(), n = R(NAMES[w]), job = R([["a teacher","teaches children"],["a nurse","works at the health centre"],["a tailor","makes clothes"],["a driver","drives a bus"],["a farmer","grows beans and maize"]]);
+      return {who:w, audio:`This is my friend ${n}. ${w === "f" ? "She" : "He"} ${job[1]}.`, q:`What is ${n}'s job?`, ...mc(job[0], ["a teacher","a nurse","a tailor","a driver","a farmer"].filter(x => x !== job[0]).sort(() => Math.random() - 0.5)), why:`"${job[1]}" — that is ${job[0]}.`, tag:"main"}; },
+    () => { const w = gender(), wt = R([["It's raining, so take an umbrella.","rainy"],["It's very hot today, so drink a lot of water.","hot"],["It's cold this morning, so wear a jacket.","cold"]]);
+      return {who:w, audio:wt[0], q:"What is the weather like?", ...mc(wt[1], ["rainy","hot","cold"].filter(x => x !== wt[1])), why:`"${wt[0]}"`, tag:"main"}; }
+  ];
+  // ---- B: longer, with a change of plan, a reason or an opinion (you must listen to the end)
+  const GEN_B = [
+    () => { const w = gender(), [a, b] = shuffle(TIMES).slice(0, 2);
+      return {who:w, audio:`I wanted to take the bus at ${a[0]}, but it was full, so I waited and took the next one at ${b[0]}.`, q:"Which bus did the speaker take?", ...mc(`At ${b[1]}`, [`At ${a[1]}`, `At ${R(TIMES.filter(x => x !== a && x !== b))[1]}`]), why:`The first bus (${a[1]}) was full. "So I took the next one at ${b[0]}." Listen to the end: plans change after "but".`, tag:"details"}; },
+    () => { const w = gender(), [d1, d2] = shuffle(DAYS).slice(0, 2), what = R(["computer class","English club","tailoring course","football training"]);
+      return {who:w, audio:`The ${what} was going to start on ${d1}, but the trainer is sick, so it has moved to ${d2}.`, q:`When will the ${what} start?`, ...mc(`On ${d2}`, [`On ${d1}`, `On ${R(DAYS.filter(x => x !== d1 && x !== d2))}`]), why:`"It has moved to ${d2}." ${d1} was the old plan.`, tag:"details"}; },
+    () => { const w = gender(), n = R(NAMES[w]), P = w === "f" ? ["she","her"] : ["he","his"], r = R([["I have to help my mother at the market", `${P[0]} has to help ${P[1]} mother at the market`], ["I have an exam the next morning", `${P[0]} has an exam the next morning`], ["my little brother is sick", `${P[1]} little brother is sick`]]);
+      return {who:w, audio:`I'm ${n}. I'd really love to come to the match on Saturday, but ${r[0]}. Maybe next time!`, q:`Will ${n} go to the match?`, ...mc("No, because " + r[1], ["Yes, on Saturday", `Yes, but ${P[0]} will be late`]), why:`"I'd love to… but…" means no. The reason comes after "but".`, tag:"main"}; },
+    () => { const w = gender(), pr = R([1000, 2000, 3000, 4000]);
+      return {who:w, audio:`Tickets for the concert are ${fr(pr)} for adults, and children pay half price.`, q:"How much is a ticket for a child?", ...mc(fr(pr / 2), [fr(pr), fr(pr * 2)]), why:`Half of ${fr(pr)} is ${fr(pr / 2)}.`, tag:"numbers"}; },
+    () => { const w = gender(), lk = R([["the film was too long, but the music was amazing","the music"],["the food was a bit cold, but the people were so friendly","the people"],["the bus was slow, but the view of the hills was beautiful","the view"]]);
+      return {who:w, audio:`Honestly, ${lk[0]}.`, q:"What did the speaker like?", ...mc(lk[1], ["the film","the food","the bus","the weather"].filter(x => !lk[0].includes(x.slice(4))).slice(0, 2)), why:`Positive words come after "but": "${lk[0].split("but ")[1]}".`, tag:"main"}; },
+    () => { const w = gender(), b = R(["A","B","C","D"]), b2 = R(["A","B","C","D"].filter(x => x !== b));
+      return {who:w, audio:`Attention please. The water point near block ${b} is broken. Until it is repaired, please use the one near block ${b2}.`, q:"Where should people get water now?", ...mc(`Near block ${b2}`, [`Near block ${b}`, "At the school"]), why:`"Until it is repaired, please use the one near block ${b2}."`, tag:"details"}; },
+    () => { const w = gender(), n = R(NAMES.f.concat(NAMES.m)), s = R([["borrow your dictionary","a dictionary"],["use your phone to call my uncle","a phone"],["get some help with my maths homework","help with homework"]]);
+      return {who:w, audio:`Hi, sorry to bother you. Could I possibly ${s[0]}? It's quite urgent.`, q:"What does the speaker want?", ...mc(s[1], ["a dictionary","a phone","help with homework","money"].filter(x => x !== s[1]).slice(0, 2)), why:`"Could I possibly ${s[0]}?" is a polite request.`, tag:"main"}; }
+  ];
+  // ---- authored clips (also part of the mix)
+  const CLIPS_A = [
+    {who:"f", audio:"The health centre opens at eight in the morning.", q:"When does the health centre open?", opts:["At 7 am","At 8 am","At 8 pm"], ans:1, why:"\"Eight in the morning\" = 8 am.", tag:"numbers"},
+    {who:"m", audio:"Hi, I'm Eric. I live with my aunt and two cousins.", q:"Who does Eric live with?", opts:["His parents","His aunt and cousins","His brother"], ans:1, why:"\"I live with my aunt and two cousins.\"", tag:"details"},
+    {who:"f", audio:"Children's vaccinations are on Tuesday. Please bring your card.", q:"What must you bring?", opts:["Your card","Money","Food"], ans:0, why:"\"Please bring your card.\"", tag:"details"},
+    {who:"m", audio:"I play football every evening after school.", q:"When does he play football?", opts:["In the morning","Every evening","On Sundays only"], ans:1, why:"\"Every evening after school.\"", tag:"details"}
+  ];
+  const CLIPS_B = [
+    {who:"f", audio:"The hotel needs two trainee receptionists. No experience is needed, because the three-month training is paid.", q:"Do you need experience for the job?", opts:["Yes, three months","No, there is paid training","Yes, at another hotel"], ans:1, why:"\"No experience is needed, because the training is paid.\"", tag:"details"},
+    {who:"m", audio:"We want to start a reading club, but we don't have many books for small children, so maybe we can write simple stories ourselves.", q:"What is the problem?", opts:["No time","Not enough children's books","The library is closed"], ans:1, why:"\"We don't have many books for small children.\"", tag:"main"},
+    {who:"f", audio:"I'm not sure the trip is a good idea. It's the rainy season, and the road to the lake gets very muddy.", q:"How does the speaker feel about the trip?", opts:["Excited","Worried about the road","Happy about the rain"], ans:1, why:"\"I'm not sure… the road gets very muddy\" shows doubt.", tag:"main"}
+  ];
+  // ---- C: conversations between two people (heard once), then 4-5 questions
+  const DLG_C = [
+    {id:"dC1", title:"Planning a community clean-up", lines:[
+      ["f","Rowan, have you heard about the clean-up on Saturday? The youth committee wants everyone at the football field by seven."],
+      ["m","Seven? That's early. I usually help my uncle in his shop on Saturday mornings."],
+      ["f","I know, but it gets too hot after ten. Could you ask him if you can start at the shop a bit later?"],
+      ["m","I suppose so. He's usually flexible if I tell him in advance. What do we need to bring?"],
+      ["f","Gloves if you have them. The committee is providing bags and water, and there'll be tea afterwards."],
+      ["m","Fine, count me in. But honestly, I think we should do this every month, not once a year. One day doesn't change much."],
+      ["f","That's exactly what I'm going to suggest at the next meeting."]],
+     qs:[{q:"Why does the clean-up start early?", opts:["The field is busy later","It gets too hot after ten","The committee meets at ten"], ans:1, why:"Talia: \"It gets too hot after ten.\""},
+         {q:"What is Rowan's problem at first?", opts:["He has no gloves","He helps his uncle on Saturday mornings","He doesn't like the committee"], ans:1, why:"\"I usually help my uncle in his shop on Saturday mornings.\""},
+         {q:"What does the committee provide?", opts:["Gloves and tea","Bags and water","Only water"], ans:1, why:"\"The committee is providing bags and water.\" Gloves: bring your own."},
+         {q:"What is Rowan's opinion?", opts:["A clean-up is a waste of time","It should happen more often","It should start later"], ans:1, why:"\"We should do this every month, not once a year.\""},
+         {q:"How does Talia respond to his opinion?", opts:["She disagrees","She already plans to propose it","She is surprised"], ans:1, why:"\"That's exactly what I'm going to suggest at the next meeting.\""}],
+     dict:"I think we should do this every month."},
+    {id:"dC2", title:"Choosing a course", lines:[
+      ["m","I've got two offers: a six-month electrician course in Kigali, or a three-month phone-repair course here in the camp."],
+      ["f","The electrician one sounds more useful in the long term. Electricians are needed everywhere."],
+      ["m","True, but I'd have to find somewhere to stay in Kigali, and the transport alone would cost a lot."],
+      ["f","Is there a scholarship? Sometimes they cover accommodation."],
+      ["m","There's one, but only for students with a secondary certificate, and I haven't finished mine yet."],
+      ["f","Then maybe do the phone-repair course now, finish your certificate, and apply for the electrician course next year."],
+      ["m","That actually makes sense. I'd be earning something in the meantime."]],
+     qs:[{q:"Which course is longer?", opts:["Phone repair","Electrician","They are the same"], ans:1, why:"Electrician: six months; phone repair: three months."},
+         {q:"Why is the Kigali course difficult for him?", opts:["It is too easy","Accommodation and transport costs","His family disagrees"], ans:1, why:"\"I'd have to find somewhere to stay… the transport alone would cost a lot.\""},
+         {q:"Why can't he get the scholarship now?", opts:["He is too old","He hasn't finished his secondary certificate","He applied too late"], ans:1, why:"\"Only for students with a secondary certificate, and I haven't finished mine yet.\""},
+         {q:"What does Talia suggest?", opts:["Forget the electrician course","Do phone repair now and electrician later","Move to Kigali immediately"], ans:1, why:"\"Do the phone-repair course now… apply for the electrician course next year.\""},
+         {q:"How does he feel about her idea at the end?", opts:["He thinks it is sensible","He is angry","He is unsure"], ans:0, why:"\"That actually makes sense.\""}],
+     dict:"That actually makes sense."},
+    {id:"dC3", title:"A problem at the clinic", lines:[
+      ["f","Good morning. I'd like to see a nurse, please. My son has had a fever since yesterday."],
+      ["m","I'm sorry to hear that. Has he got a health card?"],
+      ["f","Yes, but I left it at home. We live quite far, in village four."],
+      ["m","Don't worry, we can register him today with your name and his date of birth, but please bring the card next time."],
+      ["f","Thank you. How long is the wait?"],
+      ["m","There are about ten people before you, so roughly forty minutes. But if his fever gets higher or he starts vomiting, tell me immediately and he'll be seen first."]],
+     qs:[{q:"Why has the woman come to the clinic?", opts:["For a vaccination","Her son has a fever","To get a new card"], ans:1, why:"\"My son has had a fever since yesterday.\""},
+         {q:"What is the problem with the health card?", opts:["It is expired","She left it at home","It has the wrong name"], ans:1, why:"\"I left it at home.\""},
+         {q:"How long will she probably wait?", opts:["About ten minutes","About forty minutes","About four hours"], ans:1, why:"\"Roughly forty minutes.\" Ten is the number of people."},
+         {q:"When will her son be seen first?", opts:["If he gets worse","If she pays more","If she comes back tomorrow"], ans:0, why:"\"If his fever gets higher or he starts vomiting… he'll be seen first.\""}],
+     dict:"Please bring the card next time."},
+    {id:"dC4", title:"A short talk on climate", lines:[
+      ["f","When people discuss climate change, they often imagine melting ice far away. In East Africa, however, the effects are already visible: rainy seasons that arrive late, then suddenly flood the fields."],
+      ["f","Interestingly, some of the most effective responses are not high-tech at all. Planting trees on hillsides, for instance, reduces landslides and keeps water in the soil."],
+      ["f","The challenge is less about inventing solutions than about sharing the ones that already work."]],
+     qs:[{q:"What is the speaker's main point?", opts:["Climate change only affects cold regions","Simple, proven solutions need to be shared","Farmers should stop following tradition"], ans:1, why:"The last sentence: the challenge is sharing solutions that already work."},
+         {q:"What low-tech response is given as an example?", opts:["Weather apps","Planting trees on hillsides","Building dams"], ans:1, why:"\"Planting trees on hillsides, for instance…\""},
+         {q:"\"Interestingly\" introduces…", opts:["a surprising point","a summary","a disagreement"], ans:0, why:"\"Interestingly\" signals something unexpected."}],
+     dict:"The challenge is sharing the solutions that already work."}
+  ];
+  // ---- C generator: the same kind of conversation with new people, days, times and reasons
+  function genDialogue(){
+    const [d1, d2] = shuffle(DAYS).slice(0, 2), [t1] = shuffle(TIMES), ev = R([["a football tournament","the football field"],["a talent show","the youth centre"],["a career day","the school hall"]]);
+    const reason = R([["I promised to take my grandmother to the hospital","to take his grandmother to the hospital"],["I have to finish a tailoring order for a customer","to finish a tailoring order"],["my exam results come out that day and I need to go to school","to collect his exam results"]]);
+    const price = R([500, 1000, 1500]);
+    return {id:"gC" + Date.now().toString(36), title:"Making plans: " + ev[0], gen:true, lines:[
+      ["f",`Have you heard? There's ${ev[0]} at ${ev[1]} on ${d1}, starting at ${t1[0]}.`],
+      ["m",`On ${d1}? I'd love to go, but ${reason[0]}.`],
+      ["f",`Oh no. Is there any way you could change that?`],
+      ["m",`Not really, it's important. Will there be another one?`],
+      ["f",`Yes, actually. They're repeating it on ${d2}, because so many people registered. Entry is ${fr(price)}, but it's free for volunteers.`],
+      ["m",`Then I'll go on ${d2}, and I'll volunteer. I'd rather help than pay!`]],
+     qs:[{q:"Where is the event?", ...mc("At " + ev[1], others(PLACES.concat(["the school hall"]), ev[1], 2).map(x => "At " + x)), why:`"There's ${ev[0]} at ${ev[1]}."`},
+         {q:`Why can't he go on ${d1}?`, ...mc("He needs " + reason[1], ["He has no money", "He isn't interested in it"]), why:`"I'd love to go, but ${reason[0]}."`},
+         {q:"Why is the event repeated?", ...mc("Many people registered", ["The first one was cancelled", "It rained"]), why:"\"Because so many people registered.\""},
+         {q:"How much will he pay?", ...mc("Nothing, he will volunteer", [fr(price), fr(price * 2)]), why:`Entry is ${fr(price)}, "but it's free for volunteers", and he decides to volunteer.`},
+         {q:"When will he go?", ...mc("On " + d2, ["On " + d1, "He won't go"]), why:`"Then I'll go on ${d2}."`}],
+     dict:"I'd rather help than pay."};
+  }
+  // ---- content pack (new questions and conversations without updating the app)
+  let PACK = {A:[], B:[], C:[]};
+  try { const p = JSON.parse(localStorage.getItem("sautilearn-content") || "null"); if (p && p.listen) PACK = Object.assign(PACK, p.listen); } catch(e){}
+  function validClip(c){ return c && typeof c.audio === "string" && typeof c.q === "string" && Array.isArray(c.opts) && c.opts.length >= 2 && c.ans >= 0 && c.ans < c.opts.length; }
+  function validDlg(d){ return d && Array.isArray(d.lines) && d.lines.length >= 2 && d.lines.every(l => Array.isArray(l) && /^[fm]$/.test(l[0]) && typeof l[1] === "string") && Array.isArray(d.qs) && d.qs.length >= 2 && d.qs.every(validClip0); }
+  function validClip0(q){ return q && typeof q.q === "string" && Array.isArray(q.opts) && q.ans >= 0 && q.ans < q.opts.length; }
+  async function update(force){
+    // at most once a day, only with internet and never on Data Saver
+    try {
+      if (!navigator.onLine || (navigator.connection && navigator.connection.saveData)) return false;
+      const last = +(localStorage.getItem("sautilearn-content-at") || 0);
+      if (!force && Date.now() - last < 864e5) return false;
+      const ctl = new AbortController(); const tm = setTimeout(() => ctl.abort(), 8000);
+      const r = await fetch("content.json", {cache:"no-cache", signal:ctl.signal}); clearTimeout(tm);
+      localStorage.setItem("sautilearn-content-at", String(Date.now()));
+      if (!r.ok) return false;
+      const j = await r.json(); const L = j && j.listen || {};
+      const clean = {A:(L.A || []).filter(validClip).slice(0, 300), B:(L.B || []).filter(validClip).slice(0, 300), C:(L.C || []).filter(validDlg).slice(0, 100)};
+      PACK = clean; localStorage.setItem("sautilearn-content", JSON.stringify({version:j.version || 0, listen:clean}));
+      return true;
+    } catch(e){ return false; }
+  }
+  // ---- the Hub's AI writes a fresh conversation (validated before use)
+  async function hubDialogue(){
+    if (!HUB.ai) return null;
+    try {
+      const r = await hubPost("/api/listening", {level:"C"}, 25000);
+      return validDlg(r) ? Object.assign({id:"hC" + Date.now().toString(36), title:r.title || "New conversation", gen:true}, r) : null;
+    } catch(e){ return null; }
+  }
+  const key = s => s.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim().slice(0, 80);
+  function seen(){ try { return new Set(JSON.parse(localStorage.getItem("sautilearn-heard") || "[]")); } catch(e){ return new Set(); } }
+  function remember(items){ const s = [...seen(), ...items.map(key)].slice(-400); try { localStorage.setItem("sautilearn-heard", JSON.stringify(s)); } catch(e){} }
+  // one practice set: 6 different recordings (A/B) or one conversation (C)
+  function buildSet(band){
+    if (band === "C"){
+      const sn = seen();
+      const pool = [...DLG_C, ...PACK.C].filter(d => !sn.has(key(d.lines.map(l => l[1]).join(" "))));
+      const d = pool.length && Math.random() < 0.65 ? R(pool) : genDialogue();
+      remember([d.lines.map(l => l[1]).join(" ")]);
+      return {id:d.id || "pC", title:d.title || "Conversation", kind:"dialogue", lines:d.lines, qs:d.qs, dict:d.dict};
+    }
+    const gens = band === "A" ? GEN_A : GEN_B, fixed = (band === "A" ? CLIPS_A : CLIPS_B).concat(PACK[band] || []);
+    const sn = seen(), out = [], used = new Set();
+    const fresh = shuffle(fixed.filter(c => !sn.has(key(c.audio)))).slice(0, 2);
+    fresh.forEach(c => { out.push(Object.assign({}, c)); used.add(key(c.audio)); });
+    const gorder = shuffle(gens.map((_, i) => i)); let gi = 0, guard = 0;
+    while (out.length < 6 && guard++ < 40){
+      const c = gens[gorder[gi++ % gorder.length]]();
+      if (!used.has(key(c.audio))){ used.add(key(c.audio)); out.push(c); }
+    }
+    remember(out.map(c => c.audio));
+    const dictFrom = R(out);
+    return {id:"l" + band + Date.now().toString(36), title:band === "A" ? "Short everyday recordings" : "Everyday situations", kind:"clips", qs:out, dict:dictFrom.audio};
+  }
+  return {buildSet, update, hubDialogue, PACK:() => PACK, validDlg, genDialogue};
+})();
+
+// Play a conversation line by line with the right voice for each speaker.
+let DLG_PLAYING = null;
+function playLines(lines, onLine, onDone){
+  let i = 0, finished = false;
+  const done = ok => { if (finished) return; finished = true; clearTimeout(guard); DLG_PLAYING = null; onDone(ok); };
+  const words = lines.reduce((a, l) => a + l[1].split(/\s+/).length, 0);
+  const guard = setTimeout(() => done(true), words * 650 + lines.length * 1200 + 5000);   // some phones never fire "end"
+  if (!("speechSynthesis" in window)){ clearTimeout(guard); onDone(false); return; }
+  try { speechSynthesis.cancel(); } catch(e){}
+  DLG_PLAYING = {stop:() => { try { speechSynthesis.cancel(); } catch(e){} done(true); }};
+  const next = () => {
+    if (finished) return;
+    if (i >= lines.length) return done(true);
+    const [who, text] = lines[i]; onLine(who, i); i++;
+    const u = new SpeechSynthesisUtterance(text); u.lang = "en-GB"; u.rate = 0.92;
+    const keep = C; C = {partner:who}; partnerVoice(u); C = keep;
+    u.onend = () => setTimeout(next, 380); u.onerror = () => setTimeout(next, 380);
+    try { speechSynthesis.speak(u); } catch(e){ setTimeout(next, 380); }
+  };
+  next();
+}
+
 const PRACTICE = {
 read:{
  A:[
@@ -2979,19 +3220,43 @@ function prxPick(skill, band){
   const sets = PRACTICE[skill][band], done = ((S.prxDone || {})[skill] || []);
   return sets.find(x => !done.includes(x.id)) || sets[Math.floor(Math.random() * sets.length)];
 }
+let LX_NEXT_C = null;   // a fresh conversation written by the Hub AI, ready for next time
 function prxStart(skill, band){
-  const set = prxPick(skill, band);
+  let set = skill === "listen" ? (band === "C" && LX_NEXT_C ? LX_NEXT_C : LX.buildSet(band)) : prxPick(skill, band);
+  if (skill === "listen" && band === "C" && set === LX_NEXT_C){ LX_NEXT_C = null; set = {id:set.id, title:set.title, kind:"dialogue", lines:set.lines, qs:set.qs, dict:set.dict}; }
+  if (skill === "listen" && band === "C" && HUB.ai) LX.hubDialogue().then(d => { if (d) LX_NEXT_C = d; });
   integReset();
   PRX = {skill, band, set, i:0, sel:null, fb:null, answers:[], text:"", plays:0, finals:[], interim:"", conf:[], rec:false, startAt:0, showT:false, typed:skill === "speak" && speechBlocked(),
-    mins:PRX_MIN[skill][band], end:Date.now() + PRX_MIN[skill][band] * 60000};
+    mins:PRX_MIN[skill][band], end:PRX_MIN[skill][band] ? Date.now() + PRX_MIN[skill][band] * 60000 : 0, late:0, stage:set.kind === "dialogue" ? "intro" : "qs"};
+  if (skill === "listen" && set.kind === "clips") prxQClock();
   startClock();
   go("prx"); window.scrollTo(0, 0);
   if (skill === "speak" && set.prompt) askAloudSoon(set.prompt, set.pts);
 }
+function prxQClock(sec){ PRX.end = Date.now() + (sec || LQ_SEC[PRX.band]) * 1000; PRX.warned = true; startClock(); }
+const prxMaxPlays = () => S.examOnce ? 1 : 2;
 function prxPlay(rate){
-  if (S.examOnce && PRX.plays >= 1){ toast(t("oncePlayed")); return; }
-  PRX.plays++; const keep = C; C = {partner:PRX.set.who || "f"};
-  speak(PRX.set.audio, rate); C = keep; render();
+  if (PRX.fb) { const q = PRX.set.qs[PRX.i]; const keep = C; C = {partner:q.who || "f"}; speak(q.audio, rate); C = keep; return; }   // after answering: listen again freely
+  if (PRX.plays >= prxMaxPlays()){ toast(t(S.examOnce ? "oncePlayed" : "twoPlays")); return; }
+  PRX.plays++; const q = PRX.set.qs[PRX.i]; const keep = C; C = {partner:q.who || "f"};
+  speak(q.audio, rate); C = keep; render();
+}
+// Advanced: the conversation plays once; the questions appear when it ends
+function prxDlgPlay(){
+  if (PRX.stage !== "intro") return;
+  PRX.stage = "playing"; PRX.end = 0; render();
+  playLines(PRX.set.lines, (who, i) => {
+    PRX.speaking = who; PRX.lineN = i + 1;
+    document.querySelectorAll(".spk").forEach(el => el.classList.toggle("on", el.dataset.who === who));
+    const n = document.getElementById("dlgn"); if (n) n.textContent = t("lineOf", {a:i + 1, b:PRX.set.lines.length});
+  }, ok => {
+    if (!PRX || PRX.stage !== "playing") return;
+    PRX.speaking = null; PRX.noAudio = !ok; PRX.stage = "qs"; prxQClock(); render(); window.scrollTo(0, 0);
+  });
+}
+function prxAutoCheck(){
+  // the time for this question is over: whatever is chosen is checked, nothing chosen = wrong
+  const q = PRX.set.qs[PRX.i]; PRX.answers[PRX.i] = PRX.sel; PRX.fb = PRX.sel === q.ans ? "good" : "no"; PRX.late++; PRX.end = 0; toast(t("timeUpQ")); render();
 }
 function prxListen(){
   if (speechBlocked()){ PRX.typed = true; render(); return; }
@@ -3016,14 +3281,15 @@ function toBand(band, ratio){   // turn a score inside a band into the 0-100 sca
   return Math.round(ratio >= 0.5 ? lo + (ratio - 0.5) * 2 * (hi - lo) : Math.max(0, lo - (0.5 - ratio) * 30));
 }
 function prxFinish(){
-  if (PRX.end){ PRX.used = Date.now() - (PRX.end - PRX.mins * 60000); PRX.end = 0; }
-  else if (PRX.timeUp) PRX.used = PRX.mins * 60000;
+  if (PRX.end && PRX.mins){ PRX.used = Date.now() - (PRX.end - PRX.mins * 60000); }
+  else if (PRX.timeUp && PRX.mins) PRX.used = PRX.mins * 60000;
+  PRX.end = 0;
   const sk = PRX.skill, set = PRX.set, band = PRX.band; let pct, extra = {};
   if (sk === "read" || sk === "listen"){
     const right = PRX.answers.filter((a, i) => a === set.qs[i].ans).length;
     let ratio = right / set.qs.length;
     if (sk === "listen" && set.dict){ const o = overlap(PRX.dictText || "", set.dict); extra.dict = o; ratio = ratio * 0.8 + o.p / 100 * 0.2; }
-    if (sk === "listen" && PRX.plays > 2) ratio *= 0.95;
+
     extra.right = right; pct = toBand(band, ratio);
   } else if (sk === "write"){
     const txt = PRX.text, sents = txt.split(/(?<=[.!?])\s+|\n+/).map(x => x.trim()).filter(Boolean), nW = wordsOf(txt).length;
@@ -3080,7 +3346,7 @@ Object.assign(SCREENS, {
     return topBar({back:"openSkills", title:`${SKI[sk]} ${t(sk)}`}) + `<main>
       <p class="q">${t("levelPick")}</p><p class="note small">⏱ ${t("timeRule")}</p>
       ${["A","B","C"].map(b => `<button class="convcard ${b === cur ? "aicard" : ""}" data-a="prxGo" data-v="${b}"><span class="face">${b === "A" ? "🌱" : b === "B" ? "🌿" : "🌳"}</span><span class="grow"><b class="ctitle">${t("band" + b)}</b>
-        <span class="muted small">⏱ ${PRX_MIN[sk][b]} min · ${PRACTICE[sk][b].map(x => esc(x.title)).join(" · ")}</span></span><span class="go">›</span></button>`).join("")}
+        <span class="muted small">${sk === "listen" ? t("lxDesc" + b, {s:LQ_SEC[b]}) : `⏱ ${PRX_MIN[sk][b]} min · ${PRACTICE[sk][b].map(x => esc(x.title)).join(" · ")}`}</span></span><span class="go">›</span></button>`).join("")}
     </main>${nav("learn")}`;
   },
   prx(){
@@ -3089,14 +3355,25 @@ Object.assign(SCREENS, {
     if (sk === "read" || sk === "listen"){
       if (PRX.i >= set.qs.length){   // listening dictation step
         return head + `<main>${chip}<p class="q">✍️ ${t("dictTask")}</p>
-          <div class="row" style="gap:8px"><button class="btn play" data-a="prxDictPlay">🔊 ${t("play")}</button></div>
+          <div class="row" style="gap:8px"><button class="btn play" data-a="prxDictPlay" ${(PRX.dictPlays || 0) >= prxMaxPlays() ? "disabled" : ""}>🔊 ${t("play")}</button><span class="muted small">${t("playsLeft",{n:prxMaxPlays() - (PRX.dictPlays || 0)})}</span></div>
           <textarea id="prxdict" placeholder="${t("typeHere")}" spellcheck="false" autocorrect="off" autocapitalize="off">${esc(PRX.dictText || "")}</textarea></main>
           <div class="foot"><button class="btn primary big" data-a="prxDictDone">${t("check")}</button></div>`;
       }
       const q = set.qs[PRX.i];
+      if (sk === "listen" && set.kind === "dialogue" && PRX.stage !== "qs"){
+        const who = ["f", "m"].filter(w => set.lines.some(l => l[0] === w));
+        const stage = `<div class="dlg">${who.map(w => `<div class="spk ${PRX.speaking === w ? "on" : ""}" data-who="${w}"><img src="${PARTNER_PHOTO[w]}" alt=""><b>${PARTNERS[w].name}</b></div>`).join("")}</div>`;
+        if (PRX.stage === "intro") return head + `<main>${chip}<div class="cue"><p class="q">🎧 ${esc(set.title)}</p><p class="small">${t("dlgRule",{n:set.qs.length})}</p></div>${stage}
+          <p class="note small">${t("dlgTip")}</p><textarea id="dlgnotes" placeholder="${t("notes")}" spellcheck="false">${esc(PRX.notes || "")}</textarea></main>
+          <div class="foot"><button class="btn primary big" data-a="prxDlgPlay">▶ ${t("dlgStart")}</button></div>`;
+        return head + `<main>${chip}${stage}<p class="center"><span class="livebox"><span class="dot"></span> ${t("dlgListening")}</span></p><p class="center muted small" id="dlgn">${t("lineOf",{a:PRX.lineN || 1, b:set.lines.length})}</p>
+          <textarea id="dlgnotes" placeholder="${t("notes")}" spellcheck="false">${esc(PRX.notes || "")}</textarea></main>`;
+      }
+      const dlgQs = sk === "listen" && set.kind === "dialogue";
       const src = sk === "read" ? `<div class="passage">${esc(set.text).replace(/\n/g, "<br>")}</div>`
-        : `<p class="muted small">${t("listenTask")}</p><div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn play" data-a="prxPlay" data-v="0.9">🔊 ${t("play")}</button><button class="btn ghost" data-a="prxPlay" data-v="0.7">🐢 ${t("playSlow")}</button><span class="muted small">${t("plays",{n:PRX.plays})}</span></div>
-          ${PRX.fb && PRX.showT ? `<div class="passage small">${esc(set.audio)}</div>` : PRX.fb ? `<button class="linkbtn" data-a="prxShowT">${t("showText")}</button>` : ""}`;
+        : dlgQs ? `${PRX.noAudio ? `<p class="note small">${t("noAudioRead")}</p><div class="passage small">${set.lines.map(l => `<b>${PARTNERS[l[0]].name}:</b> ${esc(l[1])}`).join("<br>")}</div>` : `<p class="muted small">${t("dlgAnswer")}</p>`}${PRX.notes ? `<p class="small muted">📝 ${esc(PRX.notes)}</p>` : ""}`
+        : `<p class="muted small">${t("clipTask")}</p><div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn play" data-a="prxPlay" data-v="0.9" ${!PRX.fb && PRX.plays >= prxMaxPlays() ? "disabled" : ""}>🔊 ${t(PRX.plays ? "playAgain" : "play")}</button><button class="btn ghost" data-a="prxPlay" data-v="0.7" ${!PRX.fb && PRX.plays >= prxMaxPlays() ? "disabled" : ""}>🐢 ${t("playSlow")}</button><span class="muted small">${PRX.fb ? "" : t("playsLeft",{n:prxMaxPlays() - PRX.plays})}</span></div>
+          ${PRX.fb && PRX.showT ? `<div class="passage small">${esc(q.audio)}</div>` : PRX.fb ? `<button class="linkbtn" data-a="prxShowT">${t("showText")}</button>` : ""}`;
       const opts = `<div class="opts">${q.opts.map((o, k) => { const cls = PRX.fb ? (k === q.ans ? "on right" : k === PRX.sel ? "wrong" : "") : (PRX.sel === k ? "on" : "");
         return `<button class="opt ${cls}" data-a="prxSel" data-v="${k}" ${PRX.fb ? "disabled" : ""}>${esc(o)}</button>`; }).join("")}</div>`;
       const fb = PRX.fb ? `<div class="fb ${PRX.fb}"><b>${PRX.fb === "good" ? "✓ " + t("good") : t("answerIs") + " " + esc(q.opts[q.ans])}</b><p class="small"><b>${t("whyRight")}</b> ${esc(q.why)}</p></div>` : "";
@@ -3129,7 +3406,8 @@ Object.assign(SCREENS, {
       body += `<div class="card"><p class="q">🔎 ${t("reviewAns")}</p>${set.qs.map((q, i) => { const ok = PRX.answers[i] === q.ans;
         return `<div class="mk"><p><b>${ok ? "✓" : "✗"} ${esc(q.q)}</b></p>${ok ? "" : `<p class="small">${t("youChose",{x:esc(q.opts[PRX.answers[i]] || "—")})}</p>`}<p class="small">✅ ${esc(q.opts[q.ans])}</p><p class="small muted">${esc(q.why)}</p></div>`; }).join("")}</div>`;
       if (x.dict) body += `<div class="card"><p class="q">✍️ ${t("dictTask")}</p><p>${t("dictScore",{p:x.dict.p})}</p><p class="small">✅ ${esc(set.dict)}</p>${x.dict.missed.length ? `<p class="small muted">${t("missedWords")} ${esc(x.dict.missed.join(", "))}</p>` : ""}</div>`;
-      if (sk === "listen") body += `<div class="card"><p class="q">🗒 ${t("transcript")}</p><p class="small">${esc(set.audio)}</p></div>`;
+      if (sk === "listen") body += `<div class="card"><p class="q">🗒 ${t("transcript")}</p><p class="small">${set.kind === "dialogue" ? set.lines.map(l => `<b>${PARTNERS[l[0]].name}:</b> ${esc(l[1])}`).join("<br>") : set.qs.map((q, i) => `${i + 1}. ${esc(q.audio)}`).join("<br>")}</p></div>`;
+      if (PRX.late) body += `<p class="note small">⏰ ${t("lateN",{n:PRX.late})}</p>`;
     } else if (sk === "write" || (sk === "speak" && set.kind === "talk")){
       body += critBlock(x.rc) + pointsCard(set.pts, x.cov) + mistakesCard(x.mk);
       if (sk === "speak") body += `<div class="card"><p class="q">🗒 ${t("youSaid")}</p><p>${esc(x.said || "—")}</p>${x.wpm ? `<p class="small muted">${t("pace",{n:x.wpm})}</p>` : ""}</div>`;
@@ -3151,20 +3429,22 @@ Object.assign(SCREENS, {
   }
 });
 Object.assign(A, {
-  openSkills(){ prxStopRec(); if (PRX) PRX.end = 0; PRX = null; go("skills"); },
+  openSkills(){ prxStopRec(); if (DLG_PLAYING) DLG_PLAYING.stop(); if (PRX){ PRX.end = 0; PRX.stage = "left"; } PRX = null; go("skills"); },
   prxOpen(v){ PRX = {skill:v}; go("prxPick"); },
   prxGo(v){ const sk = PRX.skill; S.prxBand = Object.assign({}, S.prxBand, {[sk]:v}); save(); prxStopRec(); prxStart(sk, v); },
   toggleOnce(){ S.examOnce = !S.examOnce; save(); render(); },
   prxPlay(v){ prxPlay(+v || 0.9); },
   prxShowT(){ PRX.showT = true; render(); },
   prxSel(v){ if (!PRX.fb){ PRX.sel = +v; render(); } },
-  prxCheck(){ const q = PRX.set.qs[PRX.i]; PRX.answers[PRX.i] = PRX.sel; PRX.fb = PRX.sel === q.ans ? "good" : "no"; render(); },
+  prxCheck(){ const q = PRX.set.qs[PRX.i]; PRX.answers[PRX.i] = PRX.sel; PRX.fb = PRX.sel === q.ans ? "good" : "no"; if (PRX.skill === "listen") PRX.end = 0; render(); },
   prxNext(){
-    PRX.i++; PRX.sel = null; PRX.fb = null; PRX.showT = false;
+    PRX.i++; PRX.sel = null; PRX.fb = null; PRX.showT = false; PRX.plays = 0;
     if (PRX.i >= PRX.set.qs.length && !(PRX.skill === "listen" && PRX.set.dict)) return prxFinish();
+    if (PRX.skill === "listen") prxQClock(PRX.i >= PRX.set.qs.length ? DICT_SEC : null);
     render(); window.scrollTo(0, 0);
   },
-  prxDictPlay(){ const keep = C; C = {partner:PRX.set.who || "f"}; speak(PRX.set.dict, 0.8); C = keep; },
+  prxDlgPlay(){ prxDlgPlay(); },
+  prxDictPlay(){ if ((PRX.dictPlays || 0) >= prxMaxPlays()){ toast(t("twoPlays")); return; } PRX.dictPlays = (PRX.dictPlays || 0) + 1; const keep = C; C = {partner:"f"}; speak(PRX.set.dict, 0.8); C = keep; render(); },
   prxDictDone(){ const el = document.getElementById("prxdict"); PRX.dictText = el ? el.value : ""; prxFinish(); },
   prxSubmit(){ const el = document.getElementById("prxtext"); if (el) PRX.text = el.value; if (wordsOf(PRX.text).length < 5) return; prxFinish(); },
   prxRecStart(){ PRX.finals = []; PRX.conf = []; PRX.startAt = Date.now(); prxListen(); },
@@ -3179,6 +3459,7 @@ document.addEventListener("input", e => {
   const b = document.getElementById("prxsend"); if (b) b.disabled = n < 5;
 });
 
+document.addEventListener("input", e => { if (e.target.id === "dlgnotes" && PRX) PRX.notes = e.target.value; });
 document.addEventListener("input", e => {
   const el = e.target; if (!T || S.screen !== "test") return;
   if (el.dataset.in === "heard") T.heard = el.value.trim();
@@ -3241,6 +3522,7 @@ try { if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol) &&
   navigator.serviceWorker.register("sw.js").catch(() => {});
   navigator.serviceWorker.addEventListener("message", e => { if (e.data === "offline-ready" && !S.offlineReady){ S.offlineReady = true; save(); toast(t("offReady")); render(); } });
 } } catch(e){}
+setTimeout(() => LX.update(), 6000);   // new listening questions, at most once a day
 srLocalCheck().then(() => { if (S.screen === "home") render(); });
 addEventListener("online", () => render()); addEventListener("offline", () => render());
 checkHub().then(() => { if (!HUB.ai && S.lai && LAI.state === "off") laiStart(S.lai); else if (S.screen === "talk") render(); });

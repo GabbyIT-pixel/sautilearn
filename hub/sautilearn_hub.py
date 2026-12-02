@@ -439,6 +439,16 @@ class Hub:
                 return {"reply": reply, "source": "ai", "mood": mood or guess_mood(reply)}
         return {"reply": "Sorry, I didn't understand. Can you say that again in a different way?", "source": "fallback"}
 
+    # -- /api/listening: a fresh conversation and questions for advanced listening
+    def listening(self, body):
+        level = body.get("level") if body.get("level") in ("B2", "C", "C1") else "C1"
+        for attempt in range(2):
+            raw = parse_json(self.run([{"role": "user", "content": LISTEN_PROMPT.format(level=level)}], 900, json_mode=True))
+            out = clean_listening(raw)
+            if out:
+                return out
+        raise ValueError("no valid listening test")
+
     # -- /api/feedback
     def feedback(self, body):
         level = body.get("level") if body.get("level") in LEVELS else "A2"
@@ -451,7 +461,47 @@ class Hub:
         return clean_feedback(raw, lines)
 
 
-STATIC = {"/manifest.webmanifest": "application/manifest+json", "/icon.svg": "image/svg+xml",
+LISTEN_PROMPT = """Write a NEW short English listening test for refugee youth (age 15-25) in Rwanda, level {level}.
+A natural conversation between two young people: Talia (code "f", a woman) and Rowan (code "m", a man).
+Everyday topic such as school, work, training, health, sport, community, family, plans. 5 to 8 turns, each 1-3 sentences.
+Include at least one change of plan or a reason, and one opinion. Kind, safe, no romance, no violence.
+Then 4 multiple-choice questions: main idea, two details, one inference or opinion. Each has exactly 3 short options and one right answer.
+Return ONLY JSON: {{"title":"...","lines":[["f","..."],["m","..."]],"qs":[{{"q":"...","opts":["...","...","..."],"ans":0,"why":"short quote from the conversation"}}],"dict":"one short sentence from the conversation"}}"""
+
+
+def clean_listening(raw):
+    """Accept an AI-written listening test only if every part is the right shape and safe."""
+    if not isinstance(raw, dict):
+        return None
+    lines = raw.get("lines")
+    if not isinstance(lines, list) or not 4 <= len(lines) <= 12:
+        return None
+    out_lines = []
+    for l in lines:
+        if not (isinstance(l, list) and len(l) == 2 and l[0] in ("f", "m") and isinstance(l[1], str) and 3 <= len(l[1].strip()) <= 400):
+            return None
+        out_lines.append([l[0], re.sub(r"\s+", " ", l[1]).strip()])
+    qs = raw.get("qs")
+    if not isinstance(qs, list) or not 3 <= len(qs) <= 6:
+        return None
+    out_qs = []
+    for q in qs:
+        if not isinstance(q, dict):
+            return None
+        opts = q.get("opts")
+        if not (isinstance(q.get("q"), str) and isinstance(opts, list) and len(opts) == 3 and all(isinstance(o, str) and o.strip() for o in opts)
+                and len(set(o.strip().lower() for o in opts)) == 3 and isinstance(q.get("ans"), int) and 0 <= q["ans"] < 3):
+            return None
+        out_qs.append({"q": q["q"].strip()[:200], "opts": [o.strip()[:120] for o in opts], "ans": q["ans"], "why": str(q.get("why", ""))[:240]})
+    text = " ".join(l[1] for l in out_lines) + " " + " ".join(q["q"] + " " + " ".join(q["opts"]) for q in out_qs)
+    if UNSAFE.search(text) or PRIVATE.search(text):
+        return None
+    title = str(raw.get("title") or "A new conversation")[:60]
+    dic = raw.get("dict") if isinstance(raw.get("dict"), str) and 3 <= len(raw.get("dict")) <= 120 else out_lines[0][1].split(".")[0] + "."
+    return {"title": title, "lines": out_lines, "qs": out_qs, "dict": dic}
+
+
+STATIC = {"/content.json": "application/json", "/manifest.webmanifest": "application/manifest+json", "/icon.svg": "image/svg+xml",
           "/icon-192.png": "image/png", "/icon-512.png": "image/png", "/apple-touch-icon.png": "image/png", "/sw.js": "text/javascript", "/icon-maskable-192.png": "image/png", "/icon-maskable-512.png": "image/png", "/SautiLearn.apk": "application/vnd.android.package-archive", "/.well-known/assetlinks.json": "application/json", "/partners/talia.jpg": "image/jpeg", "/partners/rowan.jpg": "image/jpeg"}
 
 
@@ -495,7 +545,7 @@ def make_handler(hub):
 
         def do_POST(self):
             path = self.path.split("?")[0]
-            if path not in ("/api/chat", "/api/feedback", "/api/tts"):
+            if path not in ("/api/chat", "/api/feedback", "/api/tts", "/api/listening"):
                 return self.send(404, {"error": "not found"})
             if hub.too_fast(self.client_address[0]):
                 return self.send(429, {"error": "slow down"})
@@ -517,7 +567,7 @@ def make_handler(hub):
                 except Exception:
                     return self.send(502, {"error": "voice failed"})
             try:
-                out = hub.chat(body) if path == "/api/chat" else hub.feedback(body)
+                out = hub.chat(body) if path == "/api/chat" else hub.listening(body) if path == "/api/listening" else hub.feedback(body)
                 return self.send(200, out)
             except TimeoutError:
                 return self.send(503, {"error": "busy"})

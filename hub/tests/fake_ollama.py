@@ -16,6 +16,18 @@ REQUESTS = []
 
 def reply_for(messages, json_mode):
     last = messages[-1]["content"]
+    if json_mode and "listening test" in last:
+        return json.dumps({"title": "Borrowing a bicycle", "lines": [
+            ["m", "Talia, could I borrow your bicycle tomorrow morning? Mine has a flat tyre."],
+            ["f", "Tomorrow morning I need it for school, but you can take it after two o'clock."],
+            ["m", "That's too late, the training starts at one. Maybe I'll ask my cousin."],
+            ["f", "Or fix the tyre tonight. The repair shop near the market only charges three hundred francs."],
+            ["m", "Good idea, that's cheaper than the bus anyway."]],
+            "qs": [{"q": "Why does Rowan need a bicycle?", "opts": ["His has a flat tyre", "He lost his", "He sold his"], "ans": 0, "why": "Mine has a flat tyre."},
+                   {"q": "When can he take Talia's bicycle?", "opts": ["In the morning", "After two o'clock", "At one o'clock"], "ans": 1, "why": "After two o'clock."},
+                   {"q": "How much does the repair cost?", "opts": ["Three hundred francs", "Three thousand francs", "It is free"], "ans": 0, "why": "Three hundred francs."},
+                   {"q": "What will Rowan probably do?", "opts": ["Take the bus", "Fix the tyre", "Miss the training"], "ans": 1, "why": "Good idea, that's cheaper."}],
+            "dict": "Mine has a flat tyre."})
     if json_mode:
         lines = [l[2:] for l in last.split("\n") if l.startswith("- ")]
         corr = []
