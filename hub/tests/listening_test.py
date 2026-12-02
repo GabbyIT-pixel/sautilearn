@@ -25,64 +25,12 @@ def main():
             p.goto(f"http://127.0.0.1:{PORT}/index.html"); p.wait_for_timeout(300)
             p.evaluate("S.profile={name:'G',av:'🦁'}; S.results={listen:40,read:40,write:40,speak:40}; S.examOnce=false; save(); go('skills')")
 
-            # ---- A: every question has its own, different recording; 2 plays only
-            p.click('[data-a="prxOpen"][data-v="listen"]')
-            assert "per question" in p.inner_text("main")
-            p.click('[data-a="prxGo"][data-v="A"]')
-            qs = p.evaluate("PRX.set.qs"); audios = [q["audio"] for q in qs]
-            assert len(qs) == 6 and len(set(audios)) == 6, audios
-            assert p.locator("#prxclock").count() == 1
-            left = p.evaluate("PRX.end - Date.now()"); assert 35000 < left <= 40000, left
-            for i, q in enumerate(qs):
-                p.evaluate("window.__spoken = []")
-                p.click('[data-a="prxPlay"][data-v="0.9"]'); p.click('[data-a="prxPlay"][data-v="0.7"]')
-                assert p.locator('[data-a="prxPlay"][data-v="0.9"]').is_disabled()
-                p.evaluate("prxPlay(0.9)")    # a third play is refused
-                said = [x["text"] for x in p.evaluate("window.__spoken")]
-                assert said == [q["audio"], q["audio"]], (said, q["audio"])
-                if i == 1:
-                    # time runs out with nothing chosen: checked as wrong, clock stops
-                    p.evaluate("PRX.end = Date.now() - 5"); p.wait_for_timeout(1300)
-                    assert p.evaluate("PRX.fb") == "no" and p.evaluate("PRX.end") == 0 and p.evaluate("PRX.late") == 1
-                else:
-                    p.click(f'[data-a="prxSel"][data-v="{q["ans"]}"]'); p.click('[data-a="prxCheck"]')
-                p.click('[data-a="prxNext"]')
-                if i < 5: assert p.evaluate("PRX.plays") == 0
-            assert p.locator("#prxdict").count() == 1
-            p.fill("#prxdict", p.evaluate("PRX.set.dict")); p.click('[data-a="prxDictDone"]')
-            out = p.inner_text("main")
-            assert "ran out of time" in out and "1." in out and "6." in out, out[:600]
-            print("A: 6 different recordings, 2 plays each, 40 s per question ok")
-            # the next set is new (generated), not the same questions again
-            p.click('[data-a="openSkills"]'); p.click('[data-a="prxOpen"][data-v="listen"]'); p.click('[data-a="prxGo"][data-v="A"]')
-            again = [q["audio"] for q in p.evaluate("PRX.set.qs")]
-            assert len(set(again) & set(audios)) <= 2, (again, audios)
-            print("next set is new: overlap", len(set(again) & set(audios)))
-
-            # ---- C: a conversation, heard ONCE, then several questions
-            p.click('[data-a="openSkills"]'); p.click('[data-a="prxOpen"][data-v="listen"]'); p.click('[data-a="prxGo"][data-v="C"]')
-            st = p.evaluate("PRX.set"); assert st["kind"] == "dialogue" and len(st["qs"]) >= 3
-            assert p.locator('[data-a="prxDlgPlay"]').count() == 1 and p.locator(".spk").count() >= 1
-            assert p.locator('[data-a="prxSel"]').count() == 0, "questions must be hidden before listening"
-            p.screenshot(path="/tmp/dlg_intro.png")
-            p.evaluate("window.__spoken = []"); p.click('[data-a="prxDlgPlay"]')
-            p.wait_for_function("PRX.stage === 'qs'", timeout=10000)
-            said = [x["text"] for x in p.evaluate("window.__spoken")]
-            assert said == [l[1] for l in st["lines"]], said
-            voices = [x["voice"] for x in p.evaluate("window.__spoken")]
-            for (who, _), v in zip(st["lines"], voices):
-                assert ("Male" in v) == (who == "m"), (who, v)
-            assert p.locator('[data-a="prxPlay"]').count() == 0 and p.locator('[data-a="prxDlgPlay"]').count() == 0
-            p.evaluate("window.__spoken = []; prxDlgPlay()"); assert p.evaluate("window.__spoken.length") == 0, "conversation must not play twice"
-            assert p.locator("#prxclock").count() == 1
-            p.screenshot(path="/tmp/dlg_qs.png")
-            for i, q in enumerate(st["qs"]):
-                p.click(f'[data-a="prxSel"][data-v="{q["ans"]}"]'); p.click('[data-a="prxCheck"]'); p.click('[data-a="prxNext"]')
-            if p.locator("#prxdict").count():
-                p.fill("#prxdict", st["dict"]); p.click('[data-a="prxDictDone"]')
-            out = p.inner_text("main"); assert all((("Talia:" if w == "f" else "Rowan:") in out) for w in {l[0] for l in st["lines"]}), out[:400]
-            print("C: conversation heard once with two voices, then", len(st["qs"]), "questions ok")
-
+            # (the practice screens are covered by listening_lab_test.py; here: the generator)
+            for band in ("A", "B"):
+                sets = [p.evaluate(f"LX.buildSet('{band}')") for _ in range(3)]
+                for st in sets: assert len(st["qs"]) == 6 and len({q["audio"] for q in st["qs"]}) == 6
+            c = p.evaluate("LX.buildSet('C')"); assert c["kind"] == "dialogue" and len(c["qs"]) >= 3
+            print("generator ok")
             # ---- content pack: new questions without updating the app
             ok = p.evaluate("LX.update(true)"); assert ok is True
             pk = p.evaluate("LX.PACK()"); assert len(pk["A"]) >= 4 and len(pk["C"]) >= 1, pk

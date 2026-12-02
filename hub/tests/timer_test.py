@@ -35,7 +35,7 @@ def main():
             # practice: writing ends when time is up and the text written so far is marked
             p.evaluate("S.screen='home'; render(); prxStart('write','B')"); p.wait_for_timeout(200)
             assert p.locator("#prxclock").count() == 1
-            assert "7:00" in p.inner_text("#prxclock") or "6:5" in p.inner_text("#prxclock"), p.inner_text("#prxclock")
+            assert "8:00" in p.inner_text("#prxclock") or "7:5" in p.inner_text("#prxclock"), p.inner_text("#prxclock")
             p.fill("#prxtext", "I think young people should learn English because it helps them find work")
             p.evaluate("PRX.end = Date.now() + 1100"); p.wait_for_timeout(1500)
             assert p.locator("#prxclock.warn").count() == 1   # last minute turns red
