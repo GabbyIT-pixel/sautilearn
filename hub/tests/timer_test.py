@@ -1,6 +1,7 @@
 """Every part has a time limit: level-check sections and skills practice end when time runs out."""
 import os, subprocess, time, sys
 from playwright.sync_api import sync_playwright
+import os as _o, sys as _s; _s.path.insert(0, _o.path.dirname(_o.path.abspath(__file__))); import _appready  # wait for the app to load
 
 ROOT = os.path.join(os.path.dirname(__file__), "..", "..", "prototype")
 PORT = 8798

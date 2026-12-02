@@ -5,6 +5,7 @@ Run:    python3 hub/tests/browser_test.py
 """
 import os, sys, subprocess, time, json
 from playwright.sync_api import sync_playwright
+import os as _o, sys as _s; _s.path.insert(0, _o.path.dirname(_o.path.abspath(__file__))); import _appready  # wait for the app to load
 HUB_DIR = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 fake = subprocess.Popen([sys.executable, HUB_DIR + "/tests/fake_ollama.py", "11500"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 time.sleep(0.8)

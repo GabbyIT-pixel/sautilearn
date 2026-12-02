@@ -2,6 +2,7 @@
 scores show the level the answers really showed (simple answers can't get high marks)."""
 import os, sys, subprocess, time
 from playwright.sync_api import sync_playwright
+import os as _o, sys as _s; _s.path.insert(0, _o.path.dirname(_o.path.abspath(__file__))); import _appready  # wait for the app to load
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.join(HERE, "data"))
 from grammar_corpus import BAD, BAD2, GOOD, CASES
 ROOT = os.path.join(HERE, "..", "..", "prototype"); PORT = 8808

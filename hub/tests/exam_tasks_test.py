@@ -2,6 +2,7 @@
 writing (IELTS Task 1 chart, Duolingo two-part writing) and speaking (questions heard once, timed answers)."""
 import os, subprocess, time, sys
 from playwright.sync_api import sync_playwright
+import os as _o, sys as _s; _s.path.insert(0, _o.path.dirname(_o.path.abspath(__file__))); import _appready  # wait for the app to load
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.join(HERE, "..", "..", "prototype"); PORT = 8810
 CHROME = os.environ.get("CHROME", "/usr/bin/google-chrome")
 MOCK = """window.__spoken = []; window.__say = 'I think young people find it hard because they need to work and help their families, for example my cousin left school to sell tomatoes.';

@@ -1,6 +1,7 @@
 """Exam skills: criteria calibration, Build a sentence, Speak for 2 minutes, Write a message, readiness card."""
 import subprocess, time, json
 from playwright.sync_api import sync_playwright
+import os as _o, sys as _s; _s.path.insert(0, _o.path.dirname(_o.path.abspath(__file__))); import _appready  # wait for the app to load
 srv = subprocess.Popen(["python3", "-m", "http.server", "8773", "--directory", __import__("os").path.join(__import__("os").path.dirname(__import__("os").path.abspath(__file__)), "..", "..", "prototype")], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 time.sleep(1)
 MOCK = """window.__say=''; window.SpeechRecognition = window.webkitSpeechRecognition = class {

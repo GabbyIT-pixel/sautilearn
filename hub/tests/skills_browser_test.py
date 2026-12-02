@@ -1,6 +1,7 @@
 """Skills practice: pick Reading, Listening, Writing or Speaking at a level; feedback and level update."""
 import os, subprocess, time
 from playwright.sync_api import sync_playwright
+import os as _o, sys as _s; _s.path.insert(0, _o.path.dirname(_o.path.abspath(__file__))); import _appready  # wait for the app to load
 PROTO = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "prototype")
 srv = subprocess.Popen(["python3", "-m", "http.server", "8783", "--directory", PROTO], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); time.sleep(1)
 MOCK = """window.__say=''; window.SpeechRecognition = window.webkitSpeechRecognition = class {

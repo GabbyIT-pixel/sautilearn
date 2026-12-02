@@ -1,6 +1,7 @@
 """Partner choice (Talia / Rowan), any-topic conversations, clean welcome screen."""
 import os, sys, subprocess, time, json
 from playwright.sync_api import sync_playwright
+import os as _o, sys as _s; _s.path.insert(0, _o.path.dirname(_o.path.abspath(__file__))); import _appready  # wait for the app to load
 HUB = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 fake = subprocess.Popen([sys.executable, HUB + "/tests/fake_ollama.py", "11501"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); time.sleep(0.8)
 hub = subprocess.Popen([sys.executable, HUB + "/sautilearn_hub.py", "--port", "8791", "--ai-url", "http://127.0.0.1:11501"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)

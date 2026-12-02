@@ -503,7 +503,7 @@ def clean_listening(raw):
     return {"title": title, "lines": out_lines, "qs": out_qs, "dict": dic}
 
 
-STATIC = {"/content.json": "application/json", "/manifest.webmanifest": "application/manifest+json", "/icon.svg": "image/svg+xml",
+STATIC = {"/app.js": "text/javascript; charset=utf-8", "/content.json": "application/json", "/manifest.webmanifest": "application/manifest+json", "/icon.svg": "image/svg+xml",
           "/icon-192.png": "image/png", "/icon-512.png": "image/png", "/apple-touch-icon.png": "image/png", "/sw.js": "text/javascript", "/icon-maskable-192.png": "image/png", "/icon-maskable-512.png": "image/png", "/SautiLearn.apk": "application/vnd.android.package-archive", "/.well-known/assetlinks.json": "application/json", "/partners/talia.jpg": "image/jpeg", "/partners/rowan.jpg": "image/jpeg"}
 
 

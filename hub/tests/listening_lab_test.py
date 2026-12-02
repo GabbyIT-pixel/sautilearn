@@ -3,6 +3,7 @@ Duolingo listen-and-type and interactive listening). Every task type runs, plays
 of times, and marks right and wrong answers correctly."""
 import os, subprocess, time, sys
 from playwright.sync_api import sync_playwright
+import os as _o, sys as _s; _s.path.insert(0, _o.path.dirname(_o.path.abspath(__file__))); import _appready  # wait for the app to load
 
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.join(HERE, "..", "..", "prototype"); PORT = 8809
 CHROME = os.environ.get("CHROME", "/usr/bin/google-chrome")
