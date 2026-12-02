@@ -133,7 +133,8 @@ FEEDBACK_PROMPT = (
     "You are an English teacher. Below are sentences written or spoken by a {level} learner whose first language is Kinyarwanda.\n"
     "Return ONLY a JSON object, with no other text, in this form:\n"
     '{{"corrections":[{{"orig":"exact learner sentence","fixed":"corrected sentence","why":"short simple reason"}}],'
-    '"words":[["useful word","simple meaning"]],"strengths":["short praise"],"tip":"one short practical tip"}}\n'
+    '"words":[["useful word","simple meaning"]],"strengths":["short praise"],"tip":"one short practical tip",'
+    '"better":[{{"orig":"exact learner sentence","model":"a full-marks version: correct, complete, with a reason or example, same meaning, 1-3 sentences"}}]}}\n'
     "Rules: check EVERY sentence carefully and correct every real grammar or word mistake (verb forms, -s endings, tenses, articles, "
     "plurals, word order, wrong words), at most 8 corrections (ignore missing capital letters and full stops, "
     "because speech was turned into text); copy \"orig\" exactly from the learner sentences; keep \"fixed\" as close to the original as possible; "
@@ -292,7 +293,7 @@ def norm(s):
 
 def clean_feedback(raw, lines):
     """Keep only feedback we can trust: corrections must quote what the learner really said."""
-    out = {"corrections": [], "words": [], "strengths": [], "tip": ""}
+    out = {"corrections": [], "words": [], "strengths": [], "tip": "", "better": []}
     if not isinstance(raw, dict):
         return out
     said = {norm(l): l for l in lines}
@@ -313,6 +314,16 @@ def clean_feedback(raw, lines):
             if len(w[0].split()) <= 3 and not UNSAFE.search(w[0] + " " + w[1]):
                 out["words"].append([w[0].strip().lower()[:40], w[1].strip()[:120]])
         if len(out["words"]) == 4:
+            break
+    out["better"] = []
+    for b in raw.get("better") or []:
+        if not isinstance(b, dict):
+            continue
+        orig, model = str(b.get("orig", "")), str(b.get("model", ""))
+        match = said.get(norm(orig)) or next((l for k, l in said.items() if norm(orig) and norm(orig) in k), None)
+        if match and model.strip() and len(model) <= 400 and norm(model) != norm(match) and not UNSAFE.search(model) and not PRIVATE.search(model):
+            out["better"].append({"orig": match, "model": model.strip()})
+        if len(out["better"]) == 8:
             break
     for s in raw.get("strengths") or []:
         if isinstance(s, str) and s.strip() and not UNSAFE.search(s):

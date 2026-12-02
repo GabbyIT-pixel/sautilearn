@@ -18,7 +18,7 @@ def main():
             p.on("pageerror", lambda e: errs.append(str(e)))
             p.goto(f"http://127.0.0.1:{PORT}/index.html"); p.wait_for_timeout(300)
             p.evaluate("S.profile={name:'G',av:'🦁'}; S.screen='testIntro'; render()")
-            assert "min" in p.inner_text("main") and "Duolingo" in p.inner_text("main")
+            assert "min" in p.inner_text("main") and "international" in p.inner_text("main")
             p.click('[data-a="startTest"]'); p.wait_for_timeout(300)
             assert p.locator("#tclock").count() == 1, "clock not shown in level check"
             print("level check clock:", p.inner_text("#tclock"))

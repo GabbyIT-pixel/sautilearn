@@ -3,7 +3,7 @@
 // straight from the device (fast even on slow mobile data). To save people's data
 // bundles, the app checks for an update at most once a day, with a small "has it
 // changed?" request, and never when the phone's Data Saver is on.
-const APP_VER = "1d27119be6";            // written by tools/stamp.py: a new app version installs a new offline copy
+const APP_VER = "7e88670280";            // written by tools/stamp.py: a new app version installs a new offline copy
 const CACHE = "sautilearn-v9-" + APP_VER;
 const DAY = 24 * 60 * 60 * 1000;
 const FILES = ["./", "./index.html", "./app.js?v=" + APP_VER, "./manifest.webmanifest", "./icon.svg", "./icon-192.png",

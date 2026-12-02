@@ -255,6 +255,13 @@ details summary{cursor:pointer;margin:6px 0}
 .gapin{font-size:18px;padding:12px;border:2px solid #E5DCCB;border-radius:12px;width:100%}
 .gapmark{background:#FDE68A;padding:0 6px;border-radius:6px}
 .chartfig{margin:10px 0;background:#fff;border-radius:12px;padding:8px}
+.fm .fmlab{font-size:13px;color:#5b6b6a;margin:12px 0 4px;font-weight:700}
+.fmtext{background:#fff;border:1px solid #E5DCCB;border-radius:12px;padding:10px 12px;line-height:1.6}
+.fmtext del{background:#FDE2E1;color:#9B1C1C;text-decoration:line-through;border-radius:4px;padding:0 2px}
+.fmtext ins{background:#DCFCE7;color:#14532D;text-decoration:none;border-radius:4px;padding:0 2px;font-weight:600}
+.fmtodo li{margin:4px 0}.fmq{border-top:1px dashed #E5DCCB;padding-top:8px;margin-top:8px}
+.slot{background:#FEF3C7;border:1px dashed #D97706;border-radius:6px;padding:0 4px;font-style:normal;color:#92400E}
+.fmconv{margin-top:6px;background:#F0FDF9;border-radius:10px;padding:6px 10px}
 </style>
 </head>
 <body data-gramm="false" data-gramm_editor="false" data-enable-grammarly="false" data-lt-active="false" spellcheck="false">
@@ -267,14 +274,14 @@ details summary{cursor:pointer;margin:6px 0}
 <a id="ldchrome" hidden style="font:700 15px system-ui;color:#0F766E;border:2px solid #0F766E;border-radius:14px;padding:10px 16px;text-decoration:none">Open in Chrome · Fungura muri Chrome</a>
 <span id="ldinapp" hidden style="font:13px system-ui;color:#5b6b6a;max-width:320px">You opened the link inside another app (like WhatsApp). For the microphone, voices and offline use, open it in Chrome.<br>Wafunguye ihuza muri porogaramu indi (nka WhatsApp). Kugira ngo mikoro, amajwi no gukoresha nta interineti bikore, fungura muri Chrome.</span>
 </div>
-<noscript><h1>SautiLearn</h1><p>Free English learning app for young people in Rwanda, from A1 to C2: adaptive level test, reading, listening, writing and speaking practice, AI conversation partners, exam skills (IELTS and TOEFL style) and help in Kinyarwanda. Works offline on any phone. Please turn on JavaScript to use the app.</p></noscript>
+<noscript><h1>SautiLearn</h1><p>Free English learning app for young people in Rwanda, from A1 to C2: adaptive level test, reading, listening, writing and speaking practice, AI conversation partners, exam skills for international English exams and help in Kinyarwanda. Works offline on any phone. Please turn on JavaScript to use the app.</p></noscript>
 <div class="phone" id="app" aria-live="polite"></div>
 <div id="toast" role="status"></div>
 <script>
 /* Loader: the first screen appears at once, then the app downloads with a progress bar.
    Retries by itself on a weak network. In WhatsApp, Facebook and other in-app browsers it offers Chrome. */
 (function(){
-  var SIZE = 410784, VER = "1d27119be6";
+  var SIZE = 437954, VER = "7e88670280";
   var $ = function(id){ return document.getElementById(id); };
   var ua = navigator.userAgent || "", android = /Android/i.test(ua);
   var inApp = /; wv\)|FBAN|FBAV|FB_IAB|Instagram|WhatsApp|Line\/|TikTok|Snapchat|Twitter|MicroMessenger/i.test(ua) || (/iPhone|iPad/i.test(ua) && !/Safari\//i.test(ua));

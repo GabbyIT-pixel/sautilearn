@@ -67,7 +67,9 @@ def main():
             p = ctx.new_page(); p.on("pageerror", lambda e: errs.append(str(e)))
             p.goto(f"http://127.0.0.1:{PORT}/index.html"); p.wait_for_timeout(300)
             p.evaluate("S.profile={name:'G',av:'🦁'}; S.results={listen:40,read:40,write:40,speak:40}; S.examOnce=false; save(); go('skills')")
-            for band in ("A", "B", "C", "C", "C"):
+            runs = ["A", "B"] + ["C"] * 10
+            for ri, band in enumerate(runs):
+                if band == "C" and ri >= 5 and {"interact", "discuss"} <= kinds: break   # both kinds of advanced task seen
                 for right in (True, False):
                     p.evaluate("go('skills')"); p.click('[data-a="prxOpen"][data-v="listen"]'); p.click(f'[data-a="prxGo"][data-v="{band}"]')
                     assert p.evaluate("S.screen") == "ll"
