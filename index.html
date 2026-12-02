@@ -381,7 +381,10 @@ const TX = {
   fbTitle:["Your feedback","Inama zawe"],
   convScore:["Conversation score","Amanota y'ikiganiro"],
   answers:["{n} answers","Ibisubizo {n}"],
-  evidence:["This conversation was added to your speaking and writing levels.","Iki kiganiro cyongewe ku rwego rwawe rwo kuvuga no kwandika."],
+  evidence:["Your speaking and writing levels moved a little toward this result.","Urwego rwawe rwo kuvuga no kwandika rwegereye gato aya manota."],
+  errsN:["{n} mistake(s) · accuracy {a}%","amakosa {n} · ukuri {a}%"],
+  scoreHow:["This is the level your answers showed: how much you said, how complex and varied your English was, and how many mistakes you made. Correct but very simple answers show a beginner level.","Uru ni urwego ibisubizo byawe byerekanye: ibyo wavuze, uko Icyongereza cyawe gikomeye kandi gitandukanye, n'amakosa wakoze. Ibisubizo by'ukuri ariko byoroshye cyane byerekana urwego rw'abatangizi."],
+  cappedNote:["This was a {lv} conversation with simple questions, so it can show at most {max}. To prove a higher level, choose a harder conversation and give longer answers with reasons and examples.","Iki cyari ikiganiro cya {lv} gifite ibibazo byoroshye, ntigishobora kwerekana urwego rurenze {max}. Kugira ngo werekane urwego rwo hejuru, hitamo ikiganiro gikomeye kandi utange ibisubizo birebire bifite impamvu n'ingero."],
   didWell:["You did well","Wakoze neza"],
   toFix:["Mistakes to fix","Amakosa yo gukosora"],
   noMistakes:["No common mistakes found. Well done!","Nta makosa asanzwe yabonetse. Wakoze neza!"],
@@ -445,6 +448,8 @@ const TX = {
   byAnswer:["Your answers, one by one","Ibisubizo byawe, kimwe kimwe"],
   sayInstead:["Say instead:","Vuga utya:"],
   strongerEx:["A stronger answer:","Igisubizo gikomeye:"],
+  lvUp:["Great answers! The questions will now be a bit harder ({lv}).","Ibisubizo byiza! Ibibazo bigiye gukomera gato ({lv})."],
+  rv_caps:["Use capital letters: 'I' and the first word of a sentence.","Koresha inyuguti nkuru: 'I' n'ijambo rya mbere ry'interuro."],
   rv_good:["Good answer: clear and complete.","Igisubizo cyiza: gisobanutse kandi cyuzuye."],
   rv_yesno:["Don't answer with only one word. Say a full sentence and add one detail.","Ntusubize ijambo rimwe gusa. Vuga interuro yuzuye wongereho ikintu kimwe."],
   rv_short:["Too short ({n} words). Aim for about {m} words: say what, then why.","Ni bigufi cyane (amagambo {n}). Gerageza amagambo nka {m}: vuga iki, hanyuma kubera iki."],
@@ -1221,7 +1226,7 @@ const ING = {learning:"learn", making:"make", coming:"come", studying:"study", p
 const PLURAL = {friend:"friends", book:"books", student:"students", thing:"things", day:"days", year:"years", problem:"problems", child:"children", person:"people", language:"languages", word:"words", teacher:"teachers", country:"countries", family:"families", girl:"girls", boy:"boys", place:"places", question:"questions"};
 const ERR_RULES = [
   {re:/\bi have (\d+|\w+) years( old)?\b/i, fix:m => `I am ${m[1]} years old`, why:["Use 'am' for age: I am 19 years old.","Ku myaka koresha 'am': I am 19 years old."]},
-  {re:/(?<!\b(?:does|do|did|can|could|will|would|should|must|may|might|to|let|make|help)\s)\b(he|she|it|my (?:mother|father|sister|brother|friend|teacher|aunt|uncle|cousin)|(?:the|my) (?:teacher|doctor|nurse|boy|girl|child)) (have|do|go|like|want|live|study|play|work|need|help|know|love|eat|say|make|come|think|speak|teach|walk|cook|sing|read|write|watch|give|take|get|feel|try|carry|wash)\b(?! (?:to|me to))/i, fix:m => `${m[1]} ${third(m[2])}`, why:["After he, she or it, add -s to the verb: she has, he likes.","Nyuma ya he, she cyangwa it, ongeraho -s ku nshinga: she has, he likes."]},
+  {re:/(?<!\b(?:does|do|did|can|could|will|would|should|must|may|might|to|let|make|help|can't|cannot|won't|couldn't|wouldn't|shouldn't|didn't|doesn't|don't|is|was|are|were)\s)\b(he|she|it|my (?:mother|father|sister|brother|friend|teacher|aunt|uncle|cousin)|(?:the|my) (?:teacher|doctor|nurse|boy|girl|child)) (have|do|go|like|want|live|study|play|work|need|help|know|love|eat|say|make|come|think|speak|teach|walk|cook|sing|read|write|watch|give|take|get|feel|try|carry|wash)\b(?! me to)/i, fix:m => `${m[1]} ${third(m[2])}`, why:["After he, she or it, add -s to the verb: she has, he likes.","Nyuma ya he, she cyangwa it, ongeraho -s ku nshinga: she has, he likes."]},
   {re:/\b(they|we|you|i|people|my friends|friends|my parents|children|students) (helps|likes|wants|goes|has|plays|lives|works|needs|knows|loves|says|makes|comes|thinks|speaks|does|studies|eats|tries)\b/i, fix:m => `${m[1]} ${UNS[m[2].toLowerCase()]}`, why:["No -s after I, you, we, they or plural words: they help.","Nta -s nyuma ya I, you, we, they cyangwa amagambo y'ubwinshi: they help."]},
   {re:/\b(want|wants|wanted|need|needs|like|likes|would like|try|tries|plan|plans|hope|hopes|going|have|has|decided|started) to (learning|making|coming|studying|playing|going|speaking|writing|reading|helping|working|meeting|getting|having|taking|running|swimming|living|using|practising|practicing|improving|visiting|finding|starting|becoming|buying|teaching|travelling)\b/i, fix:m => `${m[1]} to ${ING[m[2].toLowerCase()]}`, why:["After 'to', use the base verb: want to learn.","Nyuma ya 'to', koresha inshinga y'ibanze: want to learn."]},
   {re:/\b(many|several|two|three|four|five|a lot of|lots of) (friend|book|student|thing|day|year|problem|child|person|language|word|teacher|country|family|girl|boy|place|question)\b(?!s)/i, fix:m => `${m[1]} ${PLURAL[m[2].toLowerCase()]}`, why:["After many, two, a lot of…, use the plural: many friends.","Nyuma ya many, two, a lot of…, koresha ubwinshi: many friends."]},
@@ -1230,26 +1235,134 @@ const ERR_RULES = [
   {re:/\b(didn't|did not) (went|ate|came|took|saw|had|gave|did|bought|made|got)\b/i, fix:m => `${m[1]} ${BASE[m[2].toLowerCase()]}`, why:["After 'didn't', use the base verb: didn't go.","Nyuma ya 'didn't', koresha inshinga y'ibanze: didn't go."]},
   {re:/\bsince (one|two|three|four|five|six|\d+|a few|many) (days?|weeks?|months?|years?)\b/i, fix:m => `for ${m[1]} ${m[2]}`, why:["Use 'for' with a length of time: for two days. Use 'since' with a start point: since Monday.","Koresha 'for' ku gihe kimaze: for two days. Koresha 'since' ku gihe byatangiriye: since Monday."]},
   {re:/\bmore (better|bigger|easier|harder|smaller|faster)\b/i, fix:m => m[1], why:["Don't use 'more' with -er words: better, bigger.","Ntukoreshe 'more' hamwe n'amagambo arangira na -er: better."]},
-  {re:/\bpeople is\b/i, fix:() => "people are", why:["'People' is plural: people are.","'People' ni ubwinshi: people are."]},
+  {re:/\bpeople is\b/i, fix:m => keepCase(m[0], "people are"), why:["'People' is plural: people are.","'People' ni ubwinshi: people are."]},
+  {re:/\bexplain me (the \w+|it|this|that|how|what|why)\b/i, fix:m => /^(how|what|why)$/i.test(m[1]) ? `explain to me ${m[1]}` : `explain ${m[1]} to me`, why:["Say 'explain it to me' or 'explain to me how…', not 'explain me'.","Vuga 'explain it to me' cyangwa 'explain to me how…', ntuvuge 'explain me'."]},
   {re:/\bexplain me\b/i, fix:() => "explain to me", why:["Say 'explain to me'.","Vuga 'explain to me'."]},
-  {re:/\b(yesterday|last (?:week|year|month|night)),? i (go|eat|come|see|have|take|play|study|visit|help|watch)\b/i, fix:m => `${m[1]} I ${PAST[m[2].toLowerCase()]}`, why:["Use the past tense for finished time: Yesterday I went.","Koresha igihe cyashize ku byarangiye: Yesterday I went."]},
   {re:/\bi (is|are)\b/i, fix:() => "I am", why:["With 'I', use 'am': I am.","Hamwe na 'I', koresha 'am': I am."]},
   {re:/\ba (hour|apple|orange|idea|exam|engineer|uncle|interview|important)\b/i, fix:m => `an ${m[1]}`, why:["Use 'an' before a vowel sound: an hour, an idea.","Koresha 'an' imbere y'ijwi ry'inyajwi: an hour, an idea."]},
   {re:/\bi want that (you|he|she|they|we)\b/i, fix:m => `I want ${({you:"you",he:"him",she:"her",they:"them",we:"us"})[m[1].toLowerCase()]} to`, why:["Say 'I want you to ...', not 'I want that you ...'.","Vuga 'I want you to ...', ntuvuge 'I want that you ...'."]},
   {re:/\b(can|must|should|will) to (\w+)\b/i, fix:m => `${m[1]} ${m[2]}`, why:["No 'to' after can, must, should or will: I can go.","Nta 'to' nyuma ya can, must, should cyangwa will: I can go."]}
 ];
+// ---- More common learner mistakes (checked against every correct sentence in the app: no false alarms)
+const IRR = {went:["go","gone"], ate:["eat","eaten"], came:["come","come"], took:["take","taken"], saw:["see","seen"], had:["have","had"], gave:["give","given"],
+  did:["do","done"], bought:["buy","bought"], made:["make","made"], got:["get","got"], wrote:["write","written"], spoke:["speak","spoken"], broke:["break","broken"],
+  drank:["drink","drunk"], began:["begin","begun"], ran:["run","run"], swam:["swim","swum"], sang:["sing","sung"], knew:["know","known"], grew:["grow","grown"],
+  drove:["drive","driven"], rode:["ride","ridden"], forgot:["forget","forgotten"], chose:["choose","chosen"], fell:["fall","fallen"], flew:["fly","flown"],
+  taught:["teach","taught"], brought:["bring","brought"], thought:["think","thought"], found:["find","found"], told:["tell","told"], said:["say","said"],
+  sold:["sell","sold"], met:["meet","met"], left:["leave","left"], felt:["feel","felt"], slept:["sleep","slept"], paid:["pay","paid"], read:["read","read"],
+  heard:["hear","heard"], understood:["understand","understood"], became:["become","become"], sat:["sit","sat"], stood:["stand","stood"], won:["win","won"], lost:["lose","lost"]};
+const PART_OF = Object.fromEntries(Object.values(IRR).map(([b, p]) => [b, p]));
+const PAST_IRR = Object.fromEntries(Object.entries(IRR).map(([p, [b]]) => [b, p]));
+const VERBS = "play|swim|dance|read|sing|cook|study|watch|eat|go|learn|write|speak|run|travel|work|help|talk|listen|walk|draw|drive|visit|teach|sell|buy|live|stay|come|make|get|see|meet|clean|wash|sleep|pray|wait|use|practise|practice|improve|open|start|finish|call|ask|answer|understand|know|leave|take|give|bring|find|try|carry|need|want|like|love|feel|think|become|win|plant|build|fix|repair|sew|paint|drink|swim";
+const ger = v => { v = v.toLowerCase();
+  const ex = {run:"running", swim:"swimming", sit:"sitting", get:"getting", put:"putting", stop:"stopping", plan:"planning", begin:"beginning", win:"winning", shop:"shopping", travel:"travelling", die:"dying", lie:"lying", see:"seeing", be:"being", sew:"sewing"};
+  return ex[v] || (/[^aeiou]e$/.test(v) ? v.slice(0, -1) + "ing" : v + "ing"); };
+const pastOf = v => { v = v.toLowerCase(); if (PAST_IRR[v]) return PAST_IRR[v];
+  if (/[^aeiou]y$/.test(v)) return v.slice(0, -1) + "ied"; if (/e$/.test(v)) return v + "d"; if (/^(stop|plan|shop)$/.test(v)) return v + v.slice(-1) + "ed"; return v + "ed"; };
+const baseOfEd = w => { w = w.toLowerCase(); if (IRR[w]) return IRR[w][0];
+  if (/ied$/.test(w)) return w.slice(0, -3) + "y"; if (/(pped|nned|tted)$/.test(w)) return w.slice(0, -3);
+  if (/(ved|ked|ced|sed|zed|ted|ged|red|ned|led|ded|med|ped|ued|bed)$/.test(w) && /(liv|lik|danc|us|chang|arriv|lov|mov|hop|smil|tak|clos|practis|improv|decid|believ|receiv|car|stor|shar|prepar|compar|invit|writ|translat|creat|celebrat|hat|nam|plac|serv|danc|bak|wip|vot|promis|realis|organis)ed$/.test(w)) return w.slice(0, -1);
+  return w.replace(/ed$/, ""); };
+const SUBJ3 = "he|she|it|this|that|everybody|everyone|somebody|someone|nobody|my (?:mother|father|sister|brother|friend|teacher|aunt|uncle|cousin|mum|dad|family|son|daughter|husband|wife|neighbou?r)|(?:the|my|our) (?:teacher|doctor|nurse|boy|girl|child|baby|camp|school|bus|class|shop|market|weather|price|food|water)";
+const third3 = v => { v = v.toLowerCase(); return THIRD[v] || (/(s|sh|ch|x|o)$/.test(v) ? v + "es" : /[^aeiou]y$/.test(v) ? v.slice(0, -1) + "ies" : v + "s"); };
+const ADJ = {easy:"easier", happy:"happier", big:"bigger", small:"smaller", tall:"taller", short:"shorter", old:"older", young:"younger", cheap:"cheaper", fast:"faster",
+  slow:"slower", hard:"harder", nice:"nicer", near:"nearer", far:"further", good:"better", bad:"worse", long:"longer", strong:"stronger", hot:"hotter", cold:"colder",
+  busy:"busier", early:"earlier", late:"later", rich:"richer", poor:"poorer", clean:"cleaner", safe:"safer", warm:"warmer", high:"higher", low:"lower", heavy:"heavier",
+  quick:"quicker", smart:"smarter", kind:"kinder", funny:"funnier", great:"greater", new:"newer", large:"larger", fat:"fatter", thin:"thinner", wide:"wider", dirty:"dirtier", pretty:"prettier", simple:"simpler"};
+const COMPS = Object.values(ADJ).join("|");
+const NOUNS = {sister:"sisters", brother:"brothers", friend:"friends", book:"books", student:"students", child:"children", person:"people", man:"men", woman:"women",
+  day:"days", week:"weeks", month:"months", year:"years", hour:"hours", minute:"minutes", time:"times", thing:"things", problem:"problems", language:"languages",
+  word:"words", teacher:"teachers", country:"countries", family:"families", girl:"girls", boy:"boys", place:"places", question:"questions", cousin:"cousins",
+  kilo:"kilos", tomato:"tomatoes", potato:"potatoes", egg:"eggs", banana:"bananas", mango:"mangoes", chair:"chairs", table:"tables", class:"classes", subject:"subjects",
+  room:"rooms", house:"houses", car:"cars", bus:"buses", game:"games", song:"songs", foot:"feet", tooth:"teeth", parent:"parents", son:"sons", daughter:"daughters", goal:"goals", dollar:"dollars", franc:"francs", pen:"pens", phone:"phones", shop:"shops", job:"jobs", idea:"ideas"};
+const NUMS = "two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|twenty|hundred|many|several|few|a few|a lot of|lots of|some|these|those|both|all my|all the|[2-9]|\\d{2,4}";
+const JOBS = "student|teacher|nurse|doctor|farmer|driver|refugee|engineer|tailor|mechanic|footballer|singer|journalist|carpenter|cook|businessman|businesswoman|pupil|volunteer|lawyer|pilot|soldier|pastor|accountant|electrician|hairdresser";
+const art = w => /^[aeiou]/i.test(w) && !/^(uni|use|eu|one)/i.test(w) ? "an" : "a";
+const keepCase = (orig, rep) => /^[A-Z]/.test(orig) ? rep.charAt(0).toUpperCase() + rep.slice(1) : rep;
+const W = (en, rw) => [en, rw];
+ERR_RULES.push(
+  // be: agreement
+  {re:new RegExp(`(?<!\\bif )\\b(${SUBJ3}) are\\b`, "i"), fix:m => keepCase(m[0], `${m[1]} is`), why:W("With he, she, it and one person or thing, use 'is': she is.","Hamwe na he, she, it n'ikintu kimwe, koresha 'is': she is.")},
+  {re:/\b(they|we|you|people|my parents|my friends|the children|children|students) was\b/i, fix:m => keepCase(m[0], `${m[1]} were`), why:W("With we, you, they and plurals, use 'were': they were.","Hamwe na we, you, they n'ubwinshi, koresha 'were': they were.")},
+  {re:/\b(everybody|everyone|nobody|somebody|someone) (are|have|were)\b/i, fix:m => keepCase(m[0], `${m[1]} ${({are:"is",have:"has",were:"was"})[m[2].toLowerCase()]}`), why:W("Everybody and everyone take a singular verb: everybody is happy.","Everybody na everyone bikurikirwa n'inshinga y'umwe: everybody is happy.")},
+  // do: agreement
+  {re:new RegExp(`\\b(${SUBJ3}) (don't|do not)\\b`, "i"), fix:m => keepCase(m[0], `${m[1]} ${m[2].toLowerCase() === "don't" ? "doesn't" : "does not"}`), why:W("With he, she or it, use doesn't: she doesn't like.","Hamwe na he, she cyangwa it, koresha doesn't: she doesn't like.")},
+  {re:new RegExp(`\\b(${SUBJ3}) (doesn't|does not|didn't|did not|can't|cannot|won't|will not) (likes|wants|goes|has|plays|lives|works|needs|knows|loves|says|makes|comes|thinks|speaks|does|studies|eats|tries|helps)\\b`, "i"), fix:m => keepCase(m[0], `${m[1]} ${m[2]} ${UNS[m[3].toLowerCase()]}`), why:W("After doesn't, didn't, can't or won't, use the base verb: she doesn't like.","Nyuma ya doesn't, didn't, can't cyangwa won't, koresha inshinga y'ibanze.")},
+  // third person: more verbs
+  {re:new RegExp(`(?<!\\b(?:does|do|did|can|could|will|would|should|must|may|might|to|let|make|help|and|or|can't|cannot|won't|couldn't|wouldn't|shouldn't|didn't|doesn't|don't|is|was|are|were)\\s)\\b(${SUBJ3}) (depend|seem|mean|cost|take|sell|look|feel|rain|happen|start|begin|finish|open|close|teach|sing|dance|cook|pray|wait|stay|run|drive|carry|wash|clean|sleep|travel|read|write|watch|visit|use|buy|pay|call|ask|answer|understand|remember|forget|believe|enjoy|prefer|hope|plan|try|grow|keep|leave|bring|find|show|tell|give|get|make|go|have|do|like|want|live|study|play|work|need|help|know|love|eat|say|come|think|speak|walk|sell|build|fix|repair|sew)\\b(?! (?:me to|of))(?!\\s*[?])`, "i"), fix:m => keepCase(m[0], `${m[1]} ${third3(m[2])}`), why:W("After he, she or it, add -s to the verb: it depends, she lives.","Nyuma ya he, she cyangwa it, ongeraho -s ku nshinga: it depends, she lives.")},
+  // auxiliaries followed by the wrong verb form
+  {re:/\b(did|didn't|did not)( (?:you|he|she|it|we|they|i|your \w+|the \w+))? (went|ate|came|took|saw|had|gave|did|bought|made|got|wrote|spoke|ran|knew|told|said|sold|met|left|felt|slept|paid|heard|found|thought|brought|taught|became|won|lost|[a-z]{3,}ed)\b/i,
+    fix:m => keepCase(m[0], `${m[1]}${m[2] || ""} ${baseOfEd(m[3])}`), why:W("After did / didn't, use the base verb: Did you go? I didn't see.","Nyuma ya did / didn't, koresha inshinga y'ibanze: Did you go? I didn't see.")},
+  {re:/\b(can|could|will|would|should|must|may|might|can't|cannot|won't|wouldn't|shouldn't|couldn't) (sings|goes|plays|likes|wants|comes|makes|speaks|works|studies|has|does|helps|lives|went|came|ate|saw|took|had|did|got|going|coming|playing|singing|studying|working|speaking|learning|making|having|doing|getting|helping|living|eating|seeing|taking|visiting|reading|writing)\b/i,
+    fix:m => { const w = m[2].toLowerCase(); return keepCase(m[0], `${m[1]} ${UNS[w] || (IRR[w] && IRR[w][0]) || ING[w] || (/ing$/.test(w) ? w.replace(/ing$/, "") : w.replace(/s$/, ""))}`); },
+    why:W("After can, will, should, must…, use the base verb: she can sing, I will go.","Nyuma ya can, will, should, must…, koresha inshinga y'ibanze: she can sing, I will go.")},
+  {re:/\b(have|has|had|haven't|hasn't|hadn't|i've|you've|we've|they've|he's|she's) (went|saw|ate|came|took|gave|did|wrote|spoke|broke|drank|began|ran|swam|sang|knew|grew|drove|rode|forgot|chose|fell|flew|become)\b(?! (?:a|an|the|my) )/i,
+    fix:m => { const w = m[2].toLowerCase(); return keepCase(m[0], `${m[1]} ${w === "become" ? "become" : IRR[w][1]}`); },
+    why:W("After have / has, use the past participle: I have gone, she has seen.","Nyuma ya have / has, koresha 'past participle': I have gone, she has seen.")},
+  {re:/\b(i am|i'm|you are|you're|we are|we're|they are|they're|he is|he's|she is|she's) (live|go|study|work|play|eat|come|want|need|know|speak|learn|teach|sell|buy|walk|cook|write|read|watch|visit|stay|agree|think|have|prefer|believe|understand|remember)\b(?! (?:music|show|stream|match))/i,
+    fix:m => { const sub = m[1].toLowerCase().replace(/'(m|re|s)$|( am| are| is)$/, "").trim(); const s3 = /^(he|she)$/.test(sub); return keepCase(m[0], `${m[1].split(/[ ']/)[0]} ${s3 ? third3(m[2]) : m[2]}`); },
+    why:W("Don't put am/is/are before a normal verb: I live (or I am living), he studies.","Ntushyire am/is/are imbere y'inshinga isanzwe: I live (cyangwa I am living), he studies.")},
+  {re:/\b(i|he|she|we|they|you) (was|were) (go|come|eat|see|visit|play|study|work|watch|buy|take|have|do|make|help|meet|sleep|cook|pray|live)\b/i,
+    fix:m => keepCase(m[0], `${m[1]} ${pastOf(m[3])}`), why:W("For finished actions, use the past tense: I went (not 'I was go').","Ku bikorwa byarangiye, koresha igihe cyashize: I went (si 'I was go').")},
+  {re:/\b(i am|i'm|he is|he's|she is|she's|we are|they are) born\b/i, fix:m => keepCase(m[0], `${/^(i|he|she)/i.test(m[1]) ? m[1].split(/[ ']/)[0] + " was" : m[1].split(" ")[0] + " were"} born`), why:W("Birth is in the past: I was born in 2005.","Kuvuka ni ibyashize: I was born in 2005.")},
+  {re:/\bif (i|you|he|she|it|we|they) will (\w+)/i, fix:m => keepCase(m[0], `if ${m[1]} ${/^(he|she|it)$/i.test(m[1]) ? third3(m[2]) : m[2]}`), why:W("After 'if', use the present, not 'will': If I have money, I will buy…","Nyuma ya 'if', koresha igihe cy'ubu, si 'will': If I have money, I will buy…")},
+  // verb patterns
+  {re:new RegExp(`\\b(like|likes|liked|love|loves|loved|hate|hates|prefer|prefers) (${VERBS})\\b(?! (?:you|me|him|her|it|this|that|us|them)\\b)`, "i"), fix:m => keepCase(m[0], `${m[1]} ${ger(m[2])}`), why:W("After like / love, use -ing or to: I like playing (or I like to play).","Nyuma ya like / love, koresha -ing cyangwa to: I like playing.")},
+  {re:new RegExp(`\\b(enjoy|enjoys|enjoyed|finish|finished|mind|avoid|avoided|keep|kept|practise|practice|suggest|suggested|imagine) to (${VERBS})\\b`, "i"), fix:m => keepCase(m[0], `${m[1]} ${ger(m[2])}`), why:W("After enjoy, finish, avoid, keep…, use -ing: I enjoy dancing.","Nyuma ya enjoy, finish, avoid, keep…, koresha -ing: I enjoy dancing.")},
+  {re:/\b(make|makes|made|let|lets) (me|him|her|us|them|you|people|students) to (\w+)/i, fix:m => keepCase(m[0], `${m[1]} ${m[2]} ${m[3]}`), why:W("After make / let + person, no 'to': she makes me understand.","Nyuma ya make / let + umuntu, nta 'to': she makes me understand.")},
+  {re:/\b(discuss|discussed|discussing|discusses) about\b/i, fix:m => m[1], why:W("Say 'discuss the problem', without 'about'.","Vuga 'discuss the problem', nta 'about'.")},
+  {re:/\b(said|say|says) (me|him|her|us|them)\b/i, fix:m => keepCase(m[0], `${({said:"told", say:"tell", says:"tells"})[m[1].toLowerCase()]} ${m[2]}`), why:W("Use tell + person: she told me (or she said to me).","Koresha tell + umuntu: she told me (cyangwa she said to me).")},
+  {re:/\b(i am|i'm|we are|we're|they are|they're|you are|you're|he is|he's|she is|she's) (here|there|in [a-z]+|at [a-z]+) since\b/i,
+    fix:m => { const s = m[1].toLowerCase().split(/[ ']/)[0]; return keepCase(m[0], `${s} ${/^(he|she)$/.test(s) ? "has" : "have"} been ${m[2]} since`); }, why:W("From a start time until now, use have been: I have been here since Monday.","Kuva igihe runaka kugeza ubu, koresha have been: I have been here since Monday.")},
+  {re:/\b(i|you|we|they|he|she|it|have|has)( have| has)? (eat|go|see|take|do|write|speak|give|buy|drink|know|forget|choose|break|finish|study|visit|live|play|learn|watch|start|try|travel|meet|sell|win|lose)\b(?! (?:to|it|them|me|him|her|us)\b)(?= |\.|!|,|$)/i,
+    fix:m => { if (!m[2] && !/^ha(ve|s)$/i.test(m[1])) return m[0]; const v = m[3].toLowerCase(); return `${m[1]}${m[2] || ""} ${PART_OF[v] || pastOf(v)}`; },
+    test:m => !!m[2] || /^ha(ve|s)$/i.test(m[1]),
+    why:W("After have / has, use the past participle: I have eaten, she has finished.","Nyuma ya have / has, koresha 'past participle': I have eaten, she has finished.")},
+  {re:/\b(want|wants|wanted|need|needs|needed|would like|hope|hopes|plan|plans|decide|decided|try|tries|tried|learn|learning|going) (become|be|go|study|learn|buy|see|visit|play|get|make|start|travel|find|speak|meet|come|stay|finish|improve)\b/i,
+    fix:m => `${m[1]} to ${m[2]}`, why:W("Use 'to' before the verb: I want to become a nurse.","Koresha 'to' imbere y'inshinga: I want to become a nurse.")},
+  {re:/\bmany (informations?|advices?|money|water|rice|homeworks?|furnitures?|equipments?|knowledge|bread|sugar|milk|food|luggage)\b/i, fix:m => `much ${m[1].replace(/s$/i, "")}`, why:W("Use 'much' with things you can't count: much information, much money.","Koresha 'much' ku bidashobora kubarwa: much information, much money.")},
+  // nouns and articles
+  {re:/\b(informations|advices|furnitures|equipments|homeworks|luggages|knowledges|evidences|feedbacks|stuffs)\b/i, fix:m => m[1].replace(/s$/i, ""), why:W("This word has no plural -s: information, advice, homework.","Iri jambo ntirigira -s y'ubwinshi: information, advice, homework.")},
+  {re:/\b(childrens|womens|mens|peoples|feets|teeths)\b/i, fix:m => keepCase(m[0], ({childrens:"children", womens:"women", mens:"men", peoples:"people", feets:"feet", teeths:"teeth"})[m[1].toLowerCase()]), why:W("This plural has no -s: children, people, women.","Ubu bwinshi ntibugira -s: children, people, women.")},
+  {re:new RegExp(`\\b(${NUMS}) (${Object.keys(NOUNS).join("|")})\\b(?!['’]s)`, "i"), fix:m => keepCase(m[0], `${m[1]} ${NOUNS[m[2].toLowerCase()]}`), why:W("After two, many, some, these…, use the plural: two sisters.","Nyuma ya two, many, some, these…, koresha ubwinshi: two sisters.")},
+  {re:/\b[Aa]n ([bcdfgjklmnpqrstvwxyz][a-z]+)\b/, fix:m => keepCase(m[0], `a ${m[1]}`), why:W("Use 'a' before a consonant sound: a teacher, a book.","Koresha 'a' imbere y'ijwi ry'ingombajwi: a teacher, a book.")},
+  {re:/(?:\b[aA](?<=(?:^|[.!?]\s+)A|a)) (?!one\b|once\b|uni|use|usual|euro|eu)([aeio][a-z]+|un[a-z]+|umbrella|ugly|hour|honest)\b/, fix:m => keepCase(m[0], `an ${m[1]}`), why:W("Use 'an' before a vowel sound: an apple, an hour.","Koresha 'an' imbere y'ijwi ry'inyajwi: an apple, an hour.")},
+  {re:new RegExp(`\\b(i am|i'm|he is|he's|she is|she's|you are|you're|my \\w+ is|i want to be|i want to become|i would like to be|i would like to become) (${JOBS})\\b`, "i"), fix:m => keepCase(m[0], `${m[1]} ${art(m[2])} ${m[2]}`), why:W("Use a / an before a job: I am a student.","Koresha a / an imbere y'umwuga: I am a student.")},
+  {re:/\bhow many (money|water|time|information|rice|bread|sugar|milk|homework|advice|food|salt|oil|work|flour|meat)\b/i, fix:m => keepCase(m[0], `how much ${m[1]}`), why:W("Use 'how much' with things you can't count: how much money.","Koresha 'how much' ku bidashobora kubarwa: how much money.")},
+  // comparisons
+  {re:new RegExp(`\\bmore (${Object.keys(ADJ).join("|")})\\b(?! (?:and|or|of)\\b)`, "i"), fix:m => ADJ[m[1].toLowerCase()], why:W("Short adjectives take -er, not 'more': easier, taller, better.","Ibisobanuro bigufi bifata -er, si 'more': easier, taller, better.")},
+  {re:new RegExp(`\\bmore (${COMPS})\\b`, "i"), fix:m => m[1], why:W("Don't use 'more' with -er words: older, not 'more older'.","Ntukoreshe 'more' hamwe na -er: older, si 'more older'.")},
+  {re:/\b(the )?most (best|worst|biggest|smallest|oldest|youngest|tallest|easiest|happiest)\b/i, fix:m => `${m[1] || "the "}${m[2]}`, why:W("Don't use 'most' with -est words: the best.","Ntukoreshe 'most' hamwe na -est: the best.")},
+  // other common ones
+  {re:/\b(don't|doesn't|didn't|do not|does not|did not|can't|cannot|won't|never)( \w+)? (nothing|nobody|nowhere|no one)\b/i, fix:m => keepCase(m[0], `${m[1]}${m[2] || ""} ${({nothing:"anything", nobody:"anybody", nowhere:"anywhere", "no one":"anyone"})[m[3].toLowerCase()]}`), why:W("Use only one negative: I don't have anything (or I have nothing).","Koresha uburyo bumwe bwo guhakana: I don't have anything (cyangwa I have nothing).")},
+  {re:/\bthere (have|has) (a|an|many|some|no|two|three|four|five|lots|a lot|\d+)\b/i, fix:m => keepCase(m[0], `there ${/^(a|an)$/i.test(m[2]) ? "is" : "are"} ${m[2]}`), why:W("Say 'there is / there are', not 'there have': there are many people.","Vuga 'there is / there are', si 'there have': there are many people.")},
+  {re:/(^|[.!?]\s+)me,? i\b/i, fix:m => `${m[1]}I`, why:W("Don't say 'Me I'. Just say 'I'.","Ntuvuge 'Me I'. Vuga 'I' gusa.")},
+  {re:/(^|[.!?]\s+)(is|was) (very |so |really |too )?(good|nice|bad|important|difficult|easy|hard|true|fine|beautiful|interesting|possible|necessary|hot|cold|sad|great|fun|boring|expensive|cheap|far|near)\b(?!\s*\?)/i, fix:m => `${m[1]}${m[2][0] === m[2][0].toUpperCase() ? "It" : "it"} ${m[2].toLowerCase()} ${m[3] || ""}${m[4]}`, why:W("English sentences need a subject: It is very nice.","Interuro y'Icyongereza ikenera uwakoze: It is very nice.")},
+  {re:/\b(i am|i'm|we are|we're|they are|i feel|i felt|i was|we were|he is|she is|he was|she was) (very |so |really |too )?(interesting|boring|exciting|tiring|confusing|worrying|surprising|disappointing) (in|about|with)\b/i,
+    fix:m => `${m[1]} ${m[2] || ""}${m[3].replace(/ing$/, "ed")} ${m[4]}`, why:W("For how you feel, use -ed: I am interested in music, I am bored.","Ku byo wiyumva, koresha -ed: I am interested in music, I am bored.")},
+  {re:/\b(i am|i'm|i feel|i felt|i was|we are|we were) (very |so |really |too )?(boring|tiring|confusing)\b(?! (?:\w+))/i, fix:m => `${m[1]} ${m[2] || ""}${m[3].replace(/ing$/, "ed")}`, why:W("For how you feel, use -ed: I am bored, I am tired.","Ku byo wiyumva, koresha -ed: I am bored, I am tired.")},
+  {re:/\b(like|likes|love|loves|enjoy|enjoys) very much (the |my |playing |watching |reading )?(\w+)/i, fix:m => `${m[1]} ${m[2] || ""}${m[3]} very much`, why:W("Put 'very much' at the end: I like football very much.","Shyira 'very much' ku iherezo: I like football very much.")},
+  {re:/\bby foot\b/i, fix:() => "on foot", why:W("Say 'on foot': I go to school on foot.","Vuga 'on foot': I go to school on foot.")},
+  {re:/\bwe are (two|three|four|five|six|seven|eight|nine|ten|\d+) in (my|our) (family|house|home)\b/i, fix:m => keepCase(m[0], `there are ${m[1]} of us in ${m[2]} ${m[3]}`), why:W("Say 'There are five of us in my family'.","Vuga 'There are five of us in my family'.")},
+  {re:/\b(yesterday|last (?:week|year|month|night|sunday|monday|tuesday|wednesday|thursday|friday|saturday)|(?:two|three|\d+) (?:days|weeks|months|years) ago),? (i|we|they|he|she|you) (go|eat|come|see|have|take|play|study|visit|help|watch|buy|meet|cook|walk|sleep|work|talk|start|finish|learn|win|lose|travel|sell|get|make|do|write|read|call|clean|dance)\b/i,
+    fix:m => keepCase(m[0], `${m[1]} ${m[2]} ${pastOf(m[3])}`), why:W("Use the past tense for finished time: Yesterday I went.","Koresha igihe cyashize ku gihe cyarangiye: Yesterday I went.")}
+);
+
 const LOWER_I = /(^|\s)i(\s|'|$)/;
 function findMistakes(text, typed){
   const out = [];
+  const seenWhy = new Set();
   for (const r of ERR_RULES){
     const m = text.match(r.re);
-    if (m) out.push({orig:text, fixed:text.replace(r.re, (...a) => r.fix(a)), why:r.why, key:r.why[0]});
+    if (m && r.test && !r.test(m)) continue;
+    if (m && !seenWhy.has(r.why[0])){ seenWhy.add(r.why[0]); out.push({orig:text, fixed:text.replace(r.re, (...a) => r.fix(a)), why:r.why, key:r.why[0]}); }
   }
   const capFix = s => s.replace(/(^|\s)i(?=\s|'|$)/g, "$1I").replace(/^([a-z])/, c => c.toUpperCase());
   if (typed && (LOWER_I.test(text) || /^[a-z]/.test(text.trim()) && text.trim().split(/\s+/).length >= 4))
     out.push({orig:text, fixed:capFix(text.trim()), why:["Use a capital letter for 'I' and at the start of a sentence.","Koresha inyuguti nkuru kuri 'I' no ku ntangiriro y'interuro."], key:"capitals"});
-  if (out.length > 1){ // combine fixes into one corrected sentence
-    let s = text.trim(); for (const r of ERR_RULES) s = s.replace(r.re, (...a) => r.fix(a));
+  if (out.length){ // combine fixes into one corrected sentence (repeat: one fix can reveal the next)
+    let s = text.trim();
+    for (let pass = 0; pass < 3; pass++){ const before = s; for (const r of ERR_RULES) s = s.replace(r.re, (...a) => r.fix(a)); if (s === before) break; }
     if (typed) s = capFix(s);
     out.forEach(o => o.fixed = s);
   }
@@ -1419,8 +1532,18 @@ function smallTalk(text, cv){
 let UNLOADING = false;
 addEventListener("pagehide", () => { UNLOADING = true; }); addEventListener("pageshow", () => { UNLOADING = false; });
 addEventListener("beforeunload", () => { UNLOADING = true; });
+function aiLevelUp(){
+  // the partner asks harder questions when the learner's last answers show a higher level
+  const last = C.log.filter(x => x.who === "me" && !x.skip).slice(-3).map(x => x.text);
+  if (last.length < 3 || (C.lvUps || 0) >= 2) return;
+  const i = LEVELS.indexOf(C.lv); if (i < 0 || i >= LEVELS.length - 1) return;
+  const q = rateCriteria({texts:last, mode:"write", target:45});
+  const errs = last.reduce((a, x) => a + findMistakes(x, false).length, 0);
+  if (LEVELS.indexOf(q.lv) > i && errs <= 1){ C.lv = LEVELS[i + 1]; C.lvUps = (C.lvUps || 0) + 1; toast(t("lvUp", {lv:C.lv})); }
+}
 async function aiReply(){
   const me = C, cv = convoById(C.id);
+  if (C.ai) aiLevelUp();
   C.thinking = true; if (C.video){ setAv("nod", true); const last = C.log[C.log.length - 1]; if (last && FUNNY.test(last.text)) flashAv("laugh", 1600); else flashAv("thinking", 1800); } render(); scrollChat();
   let reply = null, note = null;
   try {
@@ -1449,9 +1572,14 @@ function reviewTurn(turn, cv, lv, prevText, extraFix){
   const content = words.map(w => norm(w)).filter(w => w && !STOP.has(w));
   const target = MIN_WORDS[lv] || 13;
   const st = cv.steps && turn.step != null ? cv.steps[turn.step] : null;
-  const errs = findMistakes(text, turn.how === "typed").filter(m => m.key !== "capitals");
-  let fixed = text; errs.forEach(m => { if (m.orig === text) fixed = m.fixed; });
-  if (extraFix) fixed = extraFix;
+  const allM = findMistakes(text, turn.how === "typed");
+  const errs = allM.filter(m => m.key !== "capitals"), capErr = allM.length > errs.length;
+  let fixed = text; allM.forEach(m => { if (m.orig === text) fixed = m.fixed; });
+  if (extraFix){   // the AI teacher's fix, plus anything the phone's rules still find in it
+    fixed = extraFix;
+    for (let pass = 0; pass < 3; pass++){ const b4 = fixed; for (const r of ERR_RULES) fixed = fixed.replace(r.re, (...a) => r.fix(a)); if (fixed === b4) break; }
+    if (turn.how === "typed") fixed = fixed.replace(/(^|\s)i(?=\s|'|$)/g, "$1I").replace(/^([a-z])/, c => c.toUpperCase());
+  }
   const tips = [];
   // relevance: did it answer the question with real content?
   const relevant = content.length >= 1 && !(st && st.slot && !st.slot.test(text) && cv.id !== "any");
@@ -1461,17 +1589,19 @@ function reviewTurn(turn, cv, lv, prevText, extraFix){
   else if (wc < target) tips.push({k:"rv_short", n:wc, m:target});
   if (!relevant && !YESNO.test(text)) tips.push({k:"rv_offq"});
   if (errs.length || extraFix) tips.push({k:"rv_gram"});
+  else if (capErr) tips.push({k:"rv_caps"});
   if (lv !== "A1" && wc >= 4 && !/\b(because|so|but|when|if|although|which|that'?s why|for example)\b/i.test(text)) tips.push({k:"rv_reason"});
   if (copied) tips.push({k:"rv_copy"});
   if (repeated) tips.push({k:"rv_repeat"});
   // quality 0..1: length, relevance, grammar (never full marks unchecked), richness
   const lenQ = Math.min(1, wc / target);
   const relQ = YESNO.test(text) ? 0.15 : relevant ? 1 : 0.3;
-  const gramQ = Math.max(0, (extraFix ? 0.55 : 1) - 0.5 * errs.length) * (turn.aiChecked ? 1 : 0.85);
+  const gramQ = Math.max(0, (extraFix ? 0.55 : 1) - 0.5 * errs.length - (capErr ? 0.2 : 0)) * (turn.aiChecked ? 0.95 : 0.85);
   const richQ = lv === "A1" ? Math.min(1, content.length / 3) : Math.min(1, (/\b(because|so|but|when|if|although|which|for example)\b/i.test(text) ? 0.6 : 0) + Math.min(0.4, content.length / 10));
   let q = 0.3 * lenQ + 0.2 * relQ + 0.35 * gramQ + 0.15 * richQ;
   if (copied) q *= 0.6; if (repeated) q *= 0.3; if (YESNO.test(text)) q = Math.min(q, 0.25);
-  if (errs.length || extraFix) q = Math.min(q, 0.65);      // an answer with a grammar mistake is never marked as good
+  const nE = errs.length + (extraFix && !errs.length ? 1 : 0) + (capErr ? 0.5 : 0);   // more mistakes, lower ceiling
+  if (nE) q = Math.min(q, nE >= 3 ? 0.3 : nE >= 2 ? 0.45 : nE >= 1 ? 0.6 : 0.8);
   const ex = hintExample(st);
   return {q:text === "" ? "" : turn.q, said:text, fixed:fixed !== text ? fixed : "", tips, example:ex, quality:Math.round(q * 100)};
 }
@@ -1489,7 +1619,9 @@ function analyzeConvo(extra){
   const perKey = {};
   mine.forEach(x => findMistakes(x.text, x.how === "typed").forEach(mk => {
     perKey[mk.key] = (perKey[mk.key] || 0) + 1;
-    if (!seen.has(mk.orig) && perKey[mk.key] <= 2){ seen.add(mk.orig); mistakes.push(mk); }
+    const same = mistakes.find(m => m.orig === mk.orig);
+    if (same){ if (!same.why[0].includes(mk.why[0])) same.why = [same.why[0] + " " + mk.why[0], same.why[1] + " " + mk.why[1]]; return; }   // one sentence, all its reasons
+    if (!seen.has(mk.orig) && perKey[mk.key] <= 2){ seen.add(mk.orig); mistakes.push(Object.assign({}, mk, {why:mk.why.slice()})); }
   }));
   if (extra) (extra.corrections || []).forEach(c => {   // the Hub's AI teacher: adds what the phone's rules missed
     const same = mistakes.find(m => m.orig === c.orig);
@@ -1539,10 +1671,22 @@ function analyzeConvo(extra){
   const facePct = C.video && C.faceAPI && C.camSecs ? Math.round(100 * (C.faceSecs || 0) / C.camSecs) : null;
   if (C.video && camPct >= 70 && (facePct === null || facePct >= 70)) strengths.push("s_camera");
   if (C.video && (camPct < 50 || (facePct !== null && facePct < 60))) goals.splice(1, 0, {k:"g_camera"});
-  const rc = rateCriteria({texts:mine.map(x => x.text), mode:"speak", wpm, pauses:C.hes, conf:C.confN ? C.confSum / C.confN : null, mistakes:mistakes.filter(m => m.key !== "capitals").length});
-  score = Math.round(0.6 * score + 0.4 * rc.pct);   // answers 60%, examiner-style criteria 40%
+  // ---- Honest score = the level these answers actually show (same 0-100 scale as the level check).
+  // Every mistake counts (not just the first two of a kind), simple answers can only show a simple
+  // level, and a simple conversation cannot prove a high level.
+  const errsAll = mine.reduce((a, x) => { const f = findMistakes(x.text, x.how === "typed"); const g = f.filter(m => m.key !== "capitals").length;
+    return a + g + (f.length > g ? 0.3 : 0) + (!g && aiFix[x.text] && norm(aiFix[x.text]) !== norm(x.text) ? 1 : 0); }, 0);
+  const rc = rateCriteria({texts:mine.map(x => x.text), mode:"speak", wpm, pauses:C.hes, conf:C.confN ? C.confSum / C.confN : null, mistakes:Math.round(errsAll)});
+  const perAns = errsAll / Math.max(1, mine.length);
+  const acc = Math.max(0.2, Math.min(1, 1 - 0.6 * perAns));
+  const quality = Math.min(1, qSum / Math.max(asked, mine.length, 1) / 100);
+  let lvScore = rc.pct * (0.3 + 0.7 * acc) * (0.55 + 0.45 * quality);
+  const convIdx = LEVELS.indexOf(convLv());
+  const ceiling = BANDS[Math.min(BANDS.length - 1, Math.max(0, convIdx) + 1)][2];   // at most one level above the conversation's level
+  score = Math.round(Math.min(lvScore, ceiling, cap));
+  const capped = lvScore > ceiling && ceiling < 100;
   return {id:cv.id, partner:C.partner, topic:C.topic || "", lv, rc, care:!!C.care, ai:!!cv.ai, aiChecked:!!extra, aiStrengths:extra ? extra.strengths || [] : [], tip:extra ? extra.tip || "" : "", date:new Date().toISOString().slice(0, 10), turns:mine.length, video:!!C.video, camPct, facePct, words:words.length, avg, target, conns, wpm, hes:C.hes, usedVoice,
-    answered, asked, mistakes, newWords, strengths, goals:goals.slice(0, 2), score, review, log:C.log};
+    answered, asked, mistakes, newWords, strengths, goals:goals.slice(0, 2), score, review, log:C.log, errs:Math.round(errsAll), acc:Math.round(acc * 100), capped, convLv:convLv()};
 }
 async function finishConvo(){
   if (!C || C.ending) return;
@@ -1559,9 +1703,9 @@ async function finishConvo(){
   const rep = analyzeConvo(extra);
   S.talkReports = [rep].concat(S.talkReports || []).slice(0, 5);
   const r = Object.assign({listen:0, read:0, write:0, speak:0}, S.results || {});
-  const add = rep.score >= 70 ? 2 : 1;
-  if (rep.usedVoice) r.speak = Math.min(100, r.speak + add);
-  if (rep.log.some(x => x.who === "me" && x.how === "typed")) r.write = Math.min(100, r.write + add);
+  const move = cur => rep.words < 25 ? cur : Math.max(0, Math.min(100, Math.round(cur + Math.max(-3, Math.min(3, (rep.score - cur) * 0.2)))));
+  if (rep.usedVoice) r.speak = move(r.speak);
+  if (rep.log.some(x => x.who === "me" && x.how === "typed")) r.write = move(r.write);
   camOff(); S.results = r; S.lastReport = 0;
   addMistakes(rep.mistakes, convoById(C.id, C.partner).title[L()]);
   C = null; S.convo = null; stopConvListen();
@@ -1906,8 +2050,10 @@ const SCREENS = {
     const r = (S.talkReports || [])[S.lastReport || 0]; if (!r) return SCREENS.talk();
     const cv = convoById(r.id, r.partner);
     return topBar({back:"openTalk", title:t("fbTitle")}) + `<main>
-      <div class="overall"><span>${cv.icon} ${cv.title[L()]}</span><span class="small">${t("convScore")}</span><span class="num">${r.score}%</span>${bar(r.score)}
-        <span class="small">${t("answers",{n:r.turns})} · ${t("wordsN",{n:r.words})} · ${r.answered}/${r.asked} ✓</span></div>
+      <div class="overall"><span>${cv.icon} ${cv.title[L()]}</span><span class="small">${t("convScore")}</span><span class="num">${levelOf(r.score)} · ${r.score}%</span>${bar(r.score)}
+        <span class="small">${t("answers",{n:r.turns})} · ${t("wordsN",{n:r.words})} · ${r.answered}/${r.asked} ✓${r.errs != null ? " · " + t("errsN",{n:r.errs, a:r.acc}) : ""}</span></div>
+      ${r.errs != null ? `<p class="small muted">${t("scoreHow")}</p>` : ""}
+      ${r.capped ? `<p class="note small">🔒 ${t("cappedNote",{lv:r.convLv, max:levelOf(r.score)})}</p>` : ""}
       <p class="muted small">${t("evidence")}${r.aiChecked ? " 🤖 " + t("aiChecked") : ""}</p>
       ${integNote()}
       ${r.strengths.length || (r.aiStrengths||[]).length ? `<div class="card"><p class="q">🌟 ${t("didWell")}</p><div class="tags">${r.strengths.map(k=>`<span class="tag">✓ ${t(k)}</span>`).join("")}${(r.aiStrengths||[]).map(x=>`<span class="tag">✓ ${esc(x)}</span>`).join("")}</div></div>` : ""}
