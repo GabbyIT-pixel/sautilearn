@@ -61,7 +61,9 @@ const TX = {
   sayIt:["Listen, then say it with your own name.","Umva, hanyuma ubivuge ukoresheje izina ryawe."],
   done:["Lesson complete!","Warangije isomo!"],
   doneTxt:["Your score went up. Come back tomorrow for the next lesson.","Amanota yawe yazamutse. Garuka ejo ku isomo rikurikira."],
-  levelCheck:["Take a level check","Kora isuzuma ry'urwego"],
+  levelCheck:["Take a level check (any time, new questions)","Kora isuzuma ry'urwego (igihe cyose, ibibazo bishya)"],
+  retakeNew:["Take the level check again (new questions)","Ongera ukore isuzuma (ibibazo bishya)"],
+  retakeNote:["You can take the level check as many times as you like. The questions change every time.","Ushobora gukora isuzuma inshuro zose ushaka. Ibibazo bihinduka buri gihe."],
   newLearner:["New learner on this phone","Undi munyeshuri kuri iyi telefone"],
   bandsNote:["Each level has its own band out of 100%.","Buri rwego rufite igice cyarwo kuri 100%."],
   rwAudio:["In the real app, a Kinyarwanda speaker will read this aloud.","Muri porogaramu ya nyuma, umuntu uvuga Ikinyarwanda azabisoma mu ijwi."],
@@ -192,6 +194,10 @@ const TX = {
   sayInstead:["Say instead:","Vuga utya:"],
   strongerEx:["A stronger answer:","Igisubizo gikomeye:"],
   lvUp:["Great answers! The questions will now be a bit harder ({lv}).","Ibisubizo byiza! Ibibazo bigiye gukomera gato ({lv})."],
+  correctWord:["correct","by'ukuri"],
+  ladderNote_C:["Advanced set: 80% correct shows C1, 60% shows B2, 40% shows B1.","Ibibazo bikomeye: 80% by'ukuri byerekana C1, 60% B2, 40% B1."],
+  ladderNote_B:["Intermediate set: 80% correct shows B2, 60% shows B1, 40% shows A2.","Ibibazo byo hagati: 80% by'ukuri byerekana B2, 60% B1, 40% A2."],
+  ladderNote_A:["Beginner set: 80% correct shows A2.","Ibibazo by'abatangizi: 80% by'ukuri byerekana A2."],
   llExact:["Exactly what was said (words you missed or changed in green)","Ibyavuzwe neza (amagambo wasimbutse cyangwa wahinduye mu cyatsi)"],
   llTypeHow:["For full marks: every word, the right spelling, small words (a, the, to) and endings (-s, -ed), and a full stop at the end.","Ku manota yose: buri jambo, imyandikire nyayo, amagambo mato (a, the, to) n'imperuka (-s, -ed), n'akadomo ku iherezo."],
   prepRec:["Get ready. The microphone opens by itself in {s} seconds, or press Start now.","Itegure. Mikoro irafunguka ubwayo mu masegonda {s}, cyangwa ukande Tangira ubu."],
@@ -200,6 +206,11 @@ const TX = {
   startNow:["Start now","Tangira ubu"], doneSend:["Done, send now","Narangije, ohereza"],
   autoSendConv:["sends when you stop talking","cyoherezwa iyo uhagaze kuvuga"],
   handsFreeOn:["Hands-free: the microphone opens after your partner speaks.","Nta gukanda: mikoro irafunguka nyuma y'uko mugenzi wawe avuze."],
+  fmRevised:["Your answer, revised for full marks","Igisubizo cyawe, cyanonosowe ngo kibone amanota yose"],
+  fmRevisedAI:["Your answer, revised for full marks by the AI teacher","Igisubizo cyawe, cyanonosowe n'umwarimu wa AI ngo kibone amanota yose"],
+  fmRevHelp:["Green = changed or added. Fill the yellow gaps with your own words, and this answer gets full marks.","Icyatsi = byahinduwe cyangwa byongewemo. Uzuza ibice by'umuhondo n'amagambo yawe, iki gisubizo kibone amanota yose."],
+  fmRevHelp2:["Green = what was changed or added to get full marks.","Icyatsi = ibyahinduwe cyangwa byongewemo ngo ubone amanota yose."],
+  fmWhy:["Why this gets full marks","Impamvu ibi bibona amanota yose"],
   fmTitle:["How to get full marks","Uko wabona amanota yose"],
   fmYouSaid:["What you said (mistakes marked)","Ibyo wavuze (amakosa yagaragajwe)"], fmYouWrote:["What you wrote (mistakes marked)","Ibyo wanditse (amakosa yagaragajwe)"],
   fmCorrected:["Corrected (changes in green)","Byakosowe (impinduka mu cyatsi)"], fmShouldRead:["What you should have read (missed words in green)","Ibyo wagombaga gusoma (amagambo wasimbutse mu cyatsi)"],
@@ -650,14 +661,15 @@ function startRecog(){
 }
 
 let T = null; // test state
-function newTest(){ integReset(); T = {si:0, done:0, resp:{listen:[], read:[], write:[], speak:[]}, selfEst:false}; setItem(pickNext("listen")); sectionStart(); }
+function newTest(){ integReset(); refreshBank(); T = {si:0, done:0, resp:{listen:[], read:[], write:[], speak:[]}, selfEst:false, seen:seenQ()}; setItem(pickNext("listen")); sectionStart(); }
 function pickNext(sk){
   const used = new Set(T.resp[sk].map(r => r.id)); const est = estimate(T.resp[sk]);
   let best = null, bd = 1e9;
   for (const it of BANK){
     if (it.sk !== sk || used.has(it.id)) continue;
     const aim = T.resp[sk].length ? est.th + 0.5 : -1;   // start gently (A2/B1), then aim slightly above the estimate
-    const d = Math.abs(it.b - aim) + Math.random() * 0.05;
+    // closest difficulty, but questions seen in recent checks are avoided and similar ones are mixed
+    const d = Math.abs(it.b - aim) + (T.seen.has(qKey(it)) ? 1.6 : 0) + Math.random() * 0.45;
     if (d < bd){ bd = d; best = it; }
   }
   return best;
@@ -814,17 +826,18 @@ function testNext(noAnswer){
 }
 function finishTest(){
   stopRecog();
+  try { S.seenQ = [...(S.seenQ || []), ...SK.flatMap(sk => T.resp[sk].map(r => BANK[r.id] ? qKey(BANK[r.id]) : ""))].filter(Boolean).slice(-400); } catch(e){}
   const results = {}, detail = {}, review = [];
   for (const sk of SK){
     const resp = T.resp[sk]; const e = estimate(resp);
-    results[sk] = pctOf(e.th);
+    results[sk] = pctOf(e.th - 0.15 * (e.sd || 0));   // careful estimate: a little below the middle when the test is unsure
     const byTag = {};
     resp.forEach(r => { const g = BANK[r.id].tag; (byTag[g] = byTag[g] || []).push(r.s); });
     const avg = a => a.reduce((x, y) => x + y, 0) / a.length;
     const strong = Object.keys(byTag).filter(g => avg(byTag[g]) >= 0.7);
     const focus = Object.keys(byTag).filter(g => avg(byTag[g]) < 0.7).sort((a, b) => avg(byTag[a]) - avg(byTag[b]));
     detail[sk] = {lo:pctOf(e.th - e.sd), hi:pctOf(e.th + e.sd), focus, strong, self: sk === "speak" && T.selfEst};
-    resp.forEach(r => review.push({id:r.id, s:Math.round(r.s * 100) / 100, ans:r.ans}));
+    resp.forEach(r => review.push({id:r.id, s:Math.round(r.s * 100) / 100, ans:r.ans, it:BANK[r.id] && BANK[r.id].gen ? BANK[r.id] : undefined}));
   }
   S.results = results; S.detail = detail; S.review = review; T = null;
   go("results");
@@ -1481,7 +1494,7 @@ function fixText(text, typed){
 }
 // word-by-word comparison: "old" marks what was wrong or missing in the original, "new" marks what was added in the correction
 function diffHTML(a, b, side){
-  const tok = s => String(s || "").split(/(\s+)/).filter(x => x !== "");
+  const tok = s => String(s || "").split(/([ \t\r\n]+)/).filter(x => x !== "");
   const A = tok(a), B = tok(b), key = w => w.toLowerCase().replace(/[^a-z0-9']/g, "");
   const n = A.length, m = B.length, L = Array.from({length:n + 1}, () => new Array(m + 1).fill(0));
   for (let i = n - 1; i >= 0; i--) for (let j = m - 1; j >= 0; j--)
@@ -1524,17 +1537,77 @@ function fullMarksTodo(o){
   if (!out.length) out.push(t("fm_full"));
   return out;
 }
+// ---------- the learner's own answer, revised for full marks ----------
+// Keeps the learner's ideas and words: fixes every mistake, upgrades weak words, adds the parts that earn
+// full marks (a reason, an example, missing points, greeting and closing, paragraphs, a conclusion).
+// Anything only the learner can know is left as a coloured gap to fill. Nothing about their life is invented.
+const SAFE_UP = [[/\bvery good\b/gi, "excellent"], [/\bvery bad\b/gi, "terrible"], [/\bvery big\b/gi, "huge"], [/\bvery small\b/gi, "tiny"],
+  [/\bvery happy\b/gi, "delighted"], [/\bvery sad\b/gi, "heartbroken"], [/\bvery important\b/gi, "essential"], [/\bvery nice\b/gi, "lovely"],
+  [/\bvery tired\b/gi, "exhausted"], [/\bvery hard\b/gi, "challenging"], [/\bvery interesting\b/gi, "fascinating"], [/\bvery hungry\b/gi, "starving"],
+  [/\bvery cold\b/gi, "freezing"], [/\bvery hot\b/gi, "boiling"], [/\bvery beautiful\b/gi, "stunning"], [/\bvery angry\b/gi, "furious"], [/\bvery scared\b/gi, "terrified"]];
+const slotW = s => "⟨" + s.replace(/ /g, " ") + "⟩";   // one block, so it stays together
+function reviseText(text, o){
+  o = o || {};
+  let r = fixText(String(text || "").trim(), o.typed !== false);
+  if (!r) return "";
+  SAFE_UP.forEach(([re, w]) => { r = r.replace(re, m => /^V/.test(m) ? w[0].toUpperCase() + w.slice(1) : w); });
+  // an opinion needs a reason
+  if (!/\b(because|since|as a result|so that|therefore|due to)\b/i.test(r)){
+    const sents = r.split(/(?<=[.!?])\s+/), k = sents.findIndex(x => /\b(i think|i believe|in my (opinion|view)|i like|i love|i prefer|i enjoy|should|i want|i admire|my favou?rite)\b/i.test(x));
+    if (k >= 0){ sents[k] = sents[k].replace(/([.!?]?)$/, (m, p) => " because " + slotW("your reason") + (p || ".")); r = sents.join(" "); }
+  }
+  // an example makes longer answers complete
+  if ((o.minW || 0) >= 40 && !/\b(for example|for instance|such as)\b/i.test(r)) r += " For example, " + slotW("a real example") + ".";
+  // every point the task asked for
+  (o.pts || []).forEach((p, i) => { if (o.cov && !o.cov[i]) r += " " + slotW("add: " + p[0]); });
+  // essays: paragraphs and a conclusion
+  if (o.kind === "essay"){
+    r = r.replace(/\s+(However,|On the other hand,|In conclusion,|To sum up,|Overall,)/g, "\n\n$1");
+    if (!/\b(in conclusion|to sum up|overall|on balance|to conclude)\b/i.test(r)) r += "\n\nIn conclusion, " + slotW("your opinion again in one sentence") + ".";
+  }
+  // emails and notes: greeting and closing
+  if (o.kind === "email"){
+    if (!/^\s*(dear|hi|hello)\b/i.test(r)) r = (o.informal ? "Hi " : "Dear ") + slotW("name") + ",\n\n" + r;
+    if (!/\b(regards|faithfully|sincerely|best wishes|love|see you|thank you|thanks)\b[\s\S]{0,60}$/i.test(r)) r += "\n\n" + (o.informal ? "Best wishes," : "Yours sincerely,") + "\n" + (o.name || slotW("your name"));
+  }
+  // still too short: show where to say more
+  const real = wordsOf(r.replace(/⟨[^⟩]*⟩/g, "")).length;
+  if (o.minW && real < o.minW * 0.8) r += " " + slotW("one more sentence with a detail");
+  return r;
+}
+const plainRevised = r => String(r || "").replace(/\s*⟨[^⟩]*⟩/g, "").replace(/\s+([.,])/g, "$1");
+const slotsIn = html => html.replace(/⟨([^⟩]*)⟩/g, (m, x) => `<span class="slot">${x.replace(/ /g, " ")}</span>`);
+// the camp Hub's AI teacher rewrites the whole answer (keeping the learner's ideas) when it is available
+window.__revCache = window.__revCache || {};
+function hubRevise(id, text, o){
+  const key = (o.task || "") + "|" + text;
+  const paint = rev => { const el = document.getElementById(id); if (!el) return;
+    el.innerHTML = slotsIn(diffHTML(text, rev, "new")).replace(/\n/g, "<br>"); const lab = document.getElementById(id + "l"); if (lab) lab.innerHTML = "🏆 " + t("fmRevisedAI"); window.__fmModel = plainRevised(rev); };
+  if (window.__revCache[key]){ setTimeout(() => paint(window.__revCache[key]), 0); return; }
+  if (!HUB.ai || !text || wordsOf(text).length < 3) return;
+  hubPost("/api/revise", {text, task:o.task || "", level:o.level || "B1", missing:(o.pts || []).filter((p, i) => o.cov && !o.cov[i]).map(p => p[0]), kind:o.kind || ""}, 45000)
+    .then(r => { if (r && typeof r.revised === "string" && r.revised.trim()){ const rev = r.revised.replace(/\[([^\]]{1,60})\]/g, (m, x) => slotW(x)); window.__revCache[key] = rev; paint(rev); } }).catch(() => {});
+}
+let fmSeq = 0;
 function fullMarksCard(o){
-  // o: {mode:"speak"|"write", text, typed, model, todo:[...], target (read aloud: the text to read)}
+  // o: {mode:"speak"|"write", text, typed, todo:[...], revise:{pts, cov, minW, kind, informal, task, level}, target (read aloud: the text to read)}
   const said = String(o.text || "").trim();
-  const fixed = o.target || fixText(said, o.typed);
-  const changed = said && norm(fixed) !== norm(said);
-  window.__fmModel = o.model || "";
+  if (o.target){   // read aloud: what you should have read
+    window.__fmModel = o.target;
+    return `<div class="card fm"><p class="q">🏁 ${t("fmTitle")}</p>
+      <p class="fmlab">🗣️ ${t("fmYouSaid")}</p><div class="fmtext">${said ? diffHTML(said, o.target, "old") : "—"}</div>
+      <p class="fmlab">🏆 ${t("fmShouldRead")}</p><div class="fmtext">${diffHTML(said, o.target, "new")}</div><button class="btn ghost" data-a="fmHear">🔊 ${t("play")}</button>
+      <p class="fmlab">🎯 ${t("fmTodo")}</p><ul class="small fmtodo">${(o.todo || []).map(x => `<li>${x}</li>`).join("")}</ul></div>`;
+  }
+  const rev = said ? reviseText(said, Object.assign({typed:o.typed}, o.revise || {})) : "";
+  const id = "fmrev" + (++fmSeq);
+  window.__fmModel = plainRevised(rev);
+  if (said) setTimeout(() => hubRevise(id, said, o.revise || {}), 0);
   return `<div class="card fm"><p class="q">🏁 ${t("fmTitle")}</p>
-    <p class="fmlab">${o.mode === "speak" ? "🗣️ " + t("fmYouSaid") : "✍️ " + t("fmYouWrote")}</p><div class="fmtext">${said ? diffHTML(said, fixed, "old") : "—"}</div>
-    ${changed ? `<p class="fmlab">✏️ ${t(o.target ? "fmShouldRead" : "fmCorrected")}</p><div class="fmtext">${diffHTML(said, fixed, "new")}</div>` : said ? `<p class="small">✅ ${t("fmNoErr")}</p>` : ""}
-    <p class="fmlab">🎯 ${t("fmTodo")}</p><ul class="small fmtodo">${(o.todo || []).map(x => `<li>${x}</li>`).join("")}</ul>
-    ${o.model ? `<p class="fmlab">🏆 ${t("fmModel")}</p><div class="model">${slotHTML(o.model).replace(/\n/g, "<br>")}</div>${o.mode === "speak" ? `<button class="btn ghost" data-a="fmHear">🔊 ${t("play")}</button>` : ""}` : ""}
+    <p class="fmlab">${o.mode === "speak" ? "🗣️ " + t("fmYouSaid") : "✍️ " + t("fmYouWrote")}</p><div class="fmtext">${said ? diffHTML(said, fixText(said, o.typed), "old") : "—"}</div>
+    ${said ? `<p class="fmlab" id="${id}l">🏆 ${t("fmRevised")}</p><div class="fmtext" id="${id}">${slotsIn(diffHTML(said, rev, "new")).replace(/\n/g, "<br>")}</div>
+      <p class="small muted">${/⟨/.test(rev) ? t("fmRevHelp") : t("fmRevHelp2")}</p>${o.mode === "speak" ? `<button class="btn ghost" data-a="fmHear">🔊 ${t("play")}</button>` : ""}` : ""}
+    <p class="fmlab">🎯 ${t("fmWhy")}</p><ul class="small fmtodo">${(o.todo || []).map(x => `<li>${x}</li>`).join("")}</ul>
   </div>`;
 }
 // a full-marks pattern for a conversation answer (when no AI teacher is available): the learner's own
@@ -1659,6 +1732,7 @@ function analyzeConvo(extra){
   const ceiling = BANDS[Math.min(BANDS.length - 1, Math.max(0, convIdx) + 1)][2];   // at most one level above the conversation's level
   score = Math.round(Math.min(lvScore, ceiling, cap));
   const capped = lvScore > ceiling && ceiling < 100;
+  rc.pct = score; rc.lv = levelOf(score);   // one overall number on the whole feedback screen
   return {id:cv.id, partner:C.partner, topic:C.topic || "", lv, rc, care:!!C.care, ai:!!cv.ai, aiChecked:!!extra, aiStrengths:extra ? extra.strengths || [] : [], tip:extra ? extra.tip || "" : "", date:new Date().toISOString().slice(0, 10), turns:mine.length, video:!!C.video, camPct, facePct, words:words.length, avg, target, conns, wpm, hes:C.hes, usedVoice,
     answered, asked, mistakes, newWords, strengths, goals:goals.slice(0, 2), score, review, log:C.log, errs:Math.round(errsAll), acc:Math.round(acc * 100), capped, convLv:convLv()};
 }
@@ -1845,7 +1919,7 @@ const SCREENS = {
       <div class="card"><div class="opts">
         ${SK.map(k=>`<div class="row"><span style="font-size:28px">${SKI[k]}</span><b class="grow">${t(k)}</b><span class="muted small">${PER_SKILL[k]} · ⏱ ~${TEST_MIN[k]} min</span></div>`).join("")}
       </div></div><p class="note small">⏱ ${t("timeRule")}</p>
-      <p><b>${t("testLen")}</b></p><p>${t("adapt")}</p><p>${t("noFail")}</p><p class="note">🤫 ${t("quiet")}</p></main>
+      <p><b>${t("testLen")}</b></p><p>${t("adapt")}</p><p class="note small">🔁 ${t("retakeNote")}</p><p>${t("noFail")}</p><p class="note">🤫 ${t("quiet")}</p></main>
       <div class="foot"><button class="btn primary big" data-a="startTest">${t("start")} →</button></div>`;
   },
   test(){
@@ -1901,7 +1975,8 @@ const SCREENS = {
       ${bandsRow(o)}<p class="muted small">${t("bandsNote")}</p>
       ${cards}
       <div class="card"><p class="q">🧭 ${t("plan")}</p><p>${planText()}</p></div>
-      ${report}${readinessCard()}</main>
+      ${report}${readinessCard()}
+      <button class="btn ghost" data-a="testIntro">🔁 ${t("retakeNew")}</button></main>
       <div class="foot">
         ${S.review ? `<button class="btn ghost" data-a="goReview">📋 ${t("review")}</button>` : ""}
         <button class="btn primary big" data-a="goHome">${t("startLearn")} →</button></div>`;
@@ -1909,14 +1984,14 @@ const SCREENS = {
   review(){
     const items = S.review || [];
     return topBar({back:"goResults", title:t("review")}) + `<main>${items.map(r => {
-      const it = BANK[r.id]; if (!it) return "";
+      const it = r.it || BANK[r.id]; if (!it) return "";
       const m = r.s >= 0.8 ? ["good","✓",t("rvGood")] : r.s >= 0.4 ? ["mid","◐",t("rvMid")] : ["no","→",t("rvNo")];
       return `<div class="card"><div class="row"><span class="chip">${SKI[it.sk]} ${it.lv}</span><span class="grow"></span><span class="mark ${m[0]}">${m[1]} ${m[2]}</span></div>
         <p class="q" style="margin-top:10px">${esc(qText(it))}</p>
         ${(() => { const ans = String(r.ans || "").trim(), open = it.t === "free" || it.t === "describe", textual = /^(dict|fix|repeat|aloud|build)$/.test(it.t) && ans && !/^\(/.test(ans);
           if (open && ans && !/^\(/.test(ans)){ const f = fixText(ans, it.sk !== "speak"); return `<p class="fmlab">${t("fmYouWrote")}</p><div class="fmtext">${diffHTML(ans, f, "old")}</div>
             ${norm(f) !== norm(ans) ? `<p class="fmlab">✏️ ${t("fmCorrected")}</p><div class="fmtext">${diffHTML(ans, f, "new")}</div>` : `<p class="small">✅ ${t("fmNoErr")}</p>`}
-            <p class="fmlab">🏆 ${t("fmModel")}</p><div class="model">${esc(correctText(it))}</div>`; }
+            <p class="fmlab">🏆 ${t("fmRevised")}</p><div class="fmtext">${slotsIn(diffHTML(ans, reviseText(ans, {typed:it.sk !== "speak", minW:it.target || 20}), "new"))}</div><p class="small muted">${t("fmRevHelp")}</p>`; }
           if (textual && r.s < 0.999){ const c = correctText(it); return `<p class="fmlab">${t("yourAns")}</p><div class="fmtext">${diffHTML(ans, c, "old")}</div><p class="fmlab">✅ ${t("correct")}</p><div class="fmtext">${diffHTML(ans, c, "new")}</div>`; }
           return `<p class="small muted" style="margin-top:8px">${t("yourAns")}</p><p>${esc(r.ans || "—")}</p>
             <p class="small muted" style="margin-top:8px">${open ? t("model") : t("correct")}</p><p>${esc(correctText(it))}</p>`; })()}</div>`;
@@ -2046,7 +2121,7 @@ const SCREENS = {
           <p><span class="qbadge">${v.quality >= 70 ? "✓" : v.quality >= 45 ? "~" : "✗"} ${v.quality}%</span> ${t("youSaid")}: <b>${esc(v.said)}</b></p>
           ${v.fixed ? `<p class="small">✏️ ${t("sayInstead")} <b>${esc(v.fixed)}</b></p>` : ""}
           ${v.tips.length ? `<ul class="small">${v.tips.map(tp => `<li>${t(tp.k, {n:tp.n, m:tp.m})}</li>`).join("")}</ul>` : `<p class="small">👍 ${t("rv_good")}</p>`}
-          ${v.quality < 90 && (v.model || v.example) ? `<div class="fmconv"><p class="small">🏆 <b>${t("fmConv")}</b></p><p class="model small">${slotHTML(v.model || v.example)}</p>${/⟨/.test(v.model || "") ? `<p class="small muted">${t("fmSlots")}</p>` : ""}</div>` : ""}</div>`).join("")}</div>` : ""}
+          ${v.quality < 90 && (v.model || v.example) ? `<div class="fmconv"><p class="small">🏆 <b>${t("fmConv")}</b></p><p class="fmtext small">${slotHTML(v.model || v.example)}</p>${/⟨/.test(v.model || "") ? `<p class="small muted">${t("fmSlots")}</p>` : ""}</div>` : ""}</div>`).join("")}</div>` : ""}
       ${r.rc ? critBlock(r.rc) : ""}
       <div class="card"><p class="q">🛠️ ${t("toFix")}</p>
         ${r.mistakes.length ? r.mistakes.map((m,i)=>`<div class="mk"><p class="muted small">${t("yourAns")}</p><p>${esc(m.orig)}</p>
@@ -2536,7 +2611,7 @@ function ltStop(){
   const seen = new Set(); texts.forEach(s => findMistakes(s, LT.typed).forEach(m => { if (!seen.has(m.key) && LT.mistakes.length < 4){ seen.add(m.key); LT.mistakes.push(m); } }));
   LT.rc = rateCriteria({texts:texts.length ? texts : [LT.text], mode:"speak", wpm, pauses:LT.pauses, conf, mistakes:LT.mistakes.filter(m => m.key !== "capitals").length});
   const cov = LT.covered.filter(Boolean).length / cue.pts.length;
-  LT.rc.pct = Math.round(LT.rc.pct * (0.7 + 0.3 * cov)); LT.rc.lv = levelOf(LT.rc.pct);
+  LT.rc.pct = honestPct(LT.rc.pct * (0.7 + 0.3 * cov), texts.length ? texts : [LT.text], LT.typed, "speak", capAbove(cue.lv)); LT.rc.lv = levelOf(LT.rc.pct);
   LT.wpm = wpm; logExam("lt", LT.rc.pct); addMistakes(LT.mistakes, t("ltTitle"));
   S.screen = "ltDone"; save(); render(); window.scrollTo(0, 0);
   askAloudSoon(cue.q);   // the examiner asks the follow-up question out loud
@@ -2593,6 +2668,7 @@ async function wtSubmit(){
     if (!WT) return;
   }
   WT.rc = rateCriteria({texts:sents, mode:"write", target:(task.min + task.max) / 2, task:cov * lenFit, org:Math.max(0, Math.min(1, org)), mistakes:WT.mistakes.filter(m => m.key !== "capitals").length});
+  WT.rc.pct = honestPct(WT.rc.pct, sents, true, "write", capAbove(task.lv)); WT.rc.lv = levelOf(WT.rc.pct);
   WT.nW = nW; WT.stage = "done"; logExam("wt", WT.rc.pct); addMistakes(WT.mistakes, t("wtTitle"));
   S.screen = "wtDone"; save(); render(); window.scrollTo(0, 0);
 }
@@ -2651,7 +2727,7 @@ Object.assign(SCREENS, {
     return topBar({back:"examBack", title:t("ltTitle")}) + `<main>
       <div class="overall"><span>${esc(cue.topic)}</span><span class="num">${LT.rc.lv} · ${LT.rc.pct}%</span>${bar(LT.rc.pct)}
         <span class="small">${t("spokeFor",{s:LT.secs})}${LT.wpm ? " · " + t("pace",{n:LT.wpm}) : ""}</span></div>
-      ${integNote()}${fullMarksCard({mode:"speak", text:LT.text, typed:LT.typed, model:cue.model, todo:fullMarksTodo({mode:"speak", rc:LT.rc, text:LT.text, pts:cue.pts, cov:LT.covered, minW:{A2:80, B1:120, B2:160, C1:200}[cue.lv] || 120, errs:(LT.mistakes || []).length})})}
+      ${integNote()}${fullMarksCard({mode:"speak", text:LT.text, typed:LT.typed, revise:{pts:cue.pts, cov:LT.covered, minW:{A2:80, B1:120, B2:160, C1:200}[cue.lv] || 120, kind:"talk", task:cue.topic, level:cue.lv}, todo:fullMarksTodo({mode:"speak", rc:LT.rc, text:LT.text, pts:cue.pts, cov:LT.covered, minW:{A2:80, B1:120, B2:160, C1:200}[cue.lv] || 120, errs:(LT.mistakes || []).length})})}
       ${critBlock(LT.rc)}${mistakesCard(LT.mistakes)}
       <div class="card"><p class="small muted">💬 ${t("followQ")}</p><p class="q">${esc(cue.q)} <button class="say" data-a="ltHearQ" aria-label="🔊">🔊</button></p></div></main>
       <div class="foot"><button class="btn ghost" data-a="ltStartCard">${t("tryAnother")}</button><button class="btn primary" data-a="examBack">${t("examBack")}</button></div>`;
@@ -2671,7 +2747,7 @@ Object.assign(SCREENS, {
     const task = WTASKS[WT.task];
     return topBar({back:"examBack", title:t("wtTitle")}) + `<main>
       <div class="overall"><span>${esc(task.title)} · ${t("wordsN",{n:WT.nW})}</span><span class="num">${WT.rc.lv} · ${WT.rc.pct}%</span>${bar(WT.rc.pct)}</div>
-      ${fullMarksCard({mode:"write", text:WT.text, typed:true, model:task.model, todo:fullMarksTodo({mode:"write", rc:WT.rc, text:WT.text, pts:task.pts, cov:WT.covered, minW:task.min, errs:(WT.mistakes || []).length})})}
+      ${fullMarksCard({mode:"write", text:WT.text, typed:true, revise:{pts:task.pts, cov:WT.covered, minW:task.min, kind:task.kind === "email" ? "email" : "essay", informal:task.lv === "A2", task:task.sit, level:task.lv}, todo:fullMarksTodo({mode:"write", rc:WT.rc, text:WT.text, pts:task.pts, cov:WT.covered, minW:task.min, errs:(WT.mistakes || []).length})})}
       ${WT.tip ? `<p class="note small">💡 <b>${t("tipLbl")}:</b> ${esc(WT.tip)}</p>` : ""}
       ${critBlock(WT.rc)}${mistakesCard(WT.mistakes)}</main>
       <div class="foot"><button class="btn ghost" data-a="wtStart">${t("tryAnother")}</button><button class="btn primary" data-a="examBack">${t("examBack")}</button></div>`;
@@ -3645,7 +3721,7 @@ Object.assign(SCREENS, {
         body = `<div class="cue"><p class="q">✍️ ${t("llSumTask")}</p><p class="small muted">${esc(k.scene)}</p></div>
           <textarea id="llsum" class="tall" placeholder="${t("writeHere")}" ${s.checked ? "disabled" : ""}>${esc(s.summary)}</textarea>
           ${s.checked ? `<div class="card"><p class="q">🔑 ${t("llKeyPts")}</p>${k.sumPts.map((p, i) => `<p class="small">${s.sumPts[i] ? "✓" : "✗ " + t("fm_point", {p:""})} ${esc(p[0])}</p>`).join("")}<p class="small muted">${t("wordsN",{n:s.sumW})} · ${t("errsN",{n:s.sumMk, a:Math.max(0, 100 - 25 * s.sumMk)})}</p></div>
-            ${fullMarksCard({mode:"write", text:s.summary, typed:true, model:k.sumModel, todo:fullMarksTodo({mode:"write", kind:"short", text:s.summary, pts:k.sumPts, cov:s.sumPts, minW:40, errs:s.sumMk})})}` : ""}${fb}`;
+            ${fullMarksCard({mode:"write", text:s.summary, typed:true, revise:{pts:k.sumPts, cov:s.sumPts, minW:40, kind:"summary", task:"Summarise this conversation: " + k.scene, level:"C1"}, todo:fullMarksTodo({mode:"write", kind:"short", text:s.summary, pts:k.sumPts, cov:s.sumPts, minW:40, errs:s.sumMk})})}` : ""}${fb}`;
         foot = s.checked ? next : checkBtn(false);
       }
     } else {
@@ -3675,7 +3751,8 @@ Object.assign(SCREENS, {
     const weak = Object.entries(LL.by).sort((a, b) => a[1].got / a[1].max - b[1].got / b[1].max)[0];
     const wrong = LL.score.flatMap(x => x.rev.filter(r => !r.ok).map(r => Object.assign({task:x.title}, r))).slice(0, 12);
     return topBar({back:"openSkills", title:`🎧 ${t("llTitle")}`}) + `<main>
-      <div class="overall"><span>${t("band" + LL.band)}</span><span class="num">${lv} · ${LL.pct}%</span>${bar(LL.pct)}<span class="small">${t("llRaw",{a:LL.got, b:LL.max})}</span></div>
+      <div class="overall"><span>${t("band" + LL.band)}</span><span class="num">${lv} · ${LL.pct}%</span>${bar(LL.pct)}<span class="small">${t("llRaw",{a:LL.got, b:LL.max})} · ${Math.round(LL.got / LL.max * 100)}% ${t("correctWord")}</span></div>
+      <p class="small muted">${t("ladderNote_" + LL.band)}</p>
       ${LL.newLvl != null ? `<p class="note small">📈 ${t("levelUpdated",{skill:t("listen").toLowerCase(), lv:levelOf(LL.newLvl), pct:LL.newLvl})}</p>` : ""}
       ${integNote()}${LL.late ? `<p class="note small">⏰ ${t("lateN",{n:LL.late})}</p>` : ""}
       <div class="card"><p class="q">📊 ${t("llByType")}</p>${rows}</div>
@@ -3705,6 +3782,57 @@ Object.assign(A, {
 });
 document.addEventListener("input", e => { if (!LL || S.screen !== "ll") return; const el = e.target;
   if (el.dataset.llf !== undefined) LL.st.ans[+el.dataset.llf] = el.value; else if (el.id === "lltype") LL.st.typed = el.value; else if (el.id === "llsum") LL.st.summary = el.value; else if (el.id === "llnotes") LL.st.notes = el.value; });
+
+// ---------- Level check: fresh questions every time ----------
+// Each new level check adds newly made questions (listening clips, dictations, repeat-after-me, read aloud,
+// reading questions from the practice texts, grammar fixes with new names, word order), and avoids
+// questions the learner saw in recent checks. Like the big online tests, no two checks are the same.
+const LV_OF_BAND = {A:"A2", B:"B1", C:"C1"};
+const qKey = it => it.t + ":" + (it.audio || it.say || it.wrong || it.target || ((it.q || "") + "|" + String(it.text || "").slice(0, 40)) || it.prompt || "");
+function freshItems(){
+  const R = a => a[Math.floor(Math.random() * a.length)], N = ["Aline","Grace","Diane","Eric","Patrick","Samuel","Esther","Olivier"], P = ["market","school","library","clinic","youth centre","church"];
+  const F = ["bananas","tomatoes","rice","beans","mangoes"], out = [];
+  const add = (lv, o) => out.push(Object.assign({lv, gen:true, tag:o.tag || "gen"}, o));
+  // listening: short clips with a question (2 plays), from the generator
+  shuffle(LX.buildSet("A").qs).slice(0, 3).forEach(c => add("A2", {sk:"listen", t:"lc", tag:"details", audio:c.audio, q:c.q, opts:c.opts, ans:c.ans}));
+  shuffle(LX.buildSet("B").qs).slice(0, 3).forEach(c => add("B1", {sk:"listen", t:"lc", tag:"details", audio:c.audio, q:c.q, opts:c.opts, ans:c.ans}));
+  // dictation
+  shuffle(LX.buildSet("A").qs).slice(0, 2).forEach(c => add("A2", {sk:"listen", t:"dict", tag:"dict", audio:c.audio}));
+  shuffle(LL_DATA.TYPE_B).slice(0, 2).forEach(x => add(wordsOf(x).length <= 13 ? "B1" : "B2", {sk:"listen", t:"dict", tag:"dict", audio:x}));
+  add("C1", {sk:"listen", t:"dict", tag:"dict", audio:R(LL_DATA.TYPE_C)});
+  // reading questions from the practice texts
+  ["A", "B", "C"].forEach(bd => PRACTICE.read[bd].forEach(set => set.qs.filter(q => q.opts && !q.gap).forEach(q =>
+    out.push({lv:bd === "B" ? R(["B1", "B2"]) : LV_OF_BAND[bd], gen:true, sk:"read", t:"rc", tag:"comp", text:set.text.replace("[GAP]", "…"), q:q.q, opts:q.opts, ans:q.ans}))));
+  // speaking: repeat after me and read aloud
+  shuffle(LX.buildSet("A").qs).slice(0, 2).forEach(c => add("A2", {sk:"speak", t:"repeat", tag:"pron", say:c.audio}));
+  add("B1", {sk:"speak", t:"repeat", tag:"pron", say:R(LL_DATA.TYPE_B)});
+  ["A", "B", "C"].forEach(bd => { const set = R(PRACTICE.read[bd]); const ss = set.text.replace("[GAP]", "").split(/(?<=[.!?])\s+|\n+/).map(x => x.trim()).filter(x => wordsOf(x).length >= 5 && wordsOf(x).length <= 22 && !/[A-Z]{4,}/.test(x));
+    if (ss.length) add(LV_OF_BAND[bd], {sk:"speak", t:"aloud", tag:"pron", say:R(ss)}); });
+  // writing: fix the mistake (new names, places and numbers each time)
+  const n = R(N), n2 = R(N.filter(x => x !== n)), pl = R(P), fd = R(F), k = 2 + Math.floor(Math.random() * 6);
+  [["A1", `${n} have a new phone.`, [`${n} has a new phone.`]],
+   ["A2", `${n} go to the ${pl} every Saturday.`, [`${n} goes to the ${pl} every Saturday.`]],
+   ["A2", `Yesterday ${n} buy some ${fd}.`, [`Yesterday ${n} bought some ${fd}.`]],
+   ["A2", `${n} and ${n2} was at the ${pl}.`, [`${n} and ${n2} were at the ${pl}.`]],
+   ["B1", `${n} didn't went to the ${pl} today.`, [`${n} didn't go to the ${pl} today.`, `${n} did not go to the ${pl} today.`]],
+   ["B1", `There is many people at the ${pl}.`, [`There are many people at the ${pl}.`]],
+   ["B1", `${n} can sings very well.`, [`${n} can sing very well.`]],
+   ["B2", `If it will rain, we will stay at the ${pl}.`, [`If it rains, we will stay at the ${pl}.`]],
+   ["B2", `I am living here since ${k} years.`, [`I have lived here for ${k} years.`, `I have been living here for ${k} years.`]],
+   ["C1", `${n} suggested me to apply for the course.`, [`${n} suggested that I apply for the course.`, `${n} suggested that I should apply for the course.`, `${n} suggested applying for the course.`, `${n} suggested I apply for the course.`]],
+   ["C1", `Despite of the rain, we went to the ${pl}.`, [`Despite the rain, we went to the ${pl}.`, `In spite of the rain, we went to the ${pl}.`]]
+  ].forEach(([lv, wrong, answers]) => add(lv, {sk:"write", t:"fix", tag:"grammar", wrong, answers}));
+  // writing: put the words in order
+  shuffle(LX.buildSet("A").qs).filter(c => wordsOf(c.audio).length >= 4 && wordsOf(c.audio).length <= 9 && !/\?/.test(c.audio)).slice(0, 2).forEach(c => {
+    const target = c.audio.split(/(?<=[.!?])\s+/)[0]; add("A2", {sk:"write", t:"build", tag:"order", words:shuffle(target.split(" ")), target}); });
+  out.forEach(it => { it.b = LV_B[it.lv]; });
+  return out;
+}
+function refreshBank(){
+  for (let i = BANK.length - 1; i >= 0; i--) if (BANK[i].gen) BANK.splice(i, 1);
+  try { freshItems().forEach(it => { it.id = BANK.length; BANK.push(it); }); } catch(e){}
+}
+const seenQ = () => new Set(S.seenQ || []);
 
 const PRACTICE = {
 read:{
@@ -3967,11 +4095,31 @@ function overlap(said, target){   // share of target words said in order (simple
   for (const w of b){ const k = a.indexOf(w, j); if (k >= 0){ hit++; j = k + 1; } else missed.push(w); }
   return {p:b.length ? Math.round(hit / b.length * 100) : 0, missed};
 }
-function toBand(band, ratio){   // turn a score inside a band into the 0-100 scale
-  const [lo, hi] = BAND_RANGE[band];
-  // below half marks the set does not show its level: the score falls toward zero (no free B2 for failing a C set)
-  return Math.round(ratio >= 0.5 ? lo + (ratio - 0.5) * 2 * (hi - lo) : lo * ratio * 2);
+// Turn the share of correct answers into the 0-100 level scale. Like real exams, a set only shows its own
+// level when about 80% is right; lower results show the levels below it (56% on an advanced set is B1, not C1).
+const BAND_LADDER = {
+  C:[[0.8, 68, 100], [0.6, 51, 67], [0.4, 34, 50], [0.2, 17, 33], [0, 0, 16]],
+  B:[[0.8, 51, 67], [0.6, 34, 50], [0.4, 17, 33], [0, 0, 16]],
+  A:[[0.8, 17, 33], [0, 0, 16]]
+};
+function toBand(band, ratio){
+  const r = Math.max(0, Math.min(1, ratio)), steps = BAND_LADDER[band] || BAND_LADDER.B;
+  for (let i = 0; i < steps.length; i++){
+    const [from, lo, hi] = steps[i], to = i ? steps[i - 1][0] : 1;
+    if (r >= from) return Math.round(lo + (hi - lo) * (to > from ? (r - from) / (to - from) : 1));
+  }
+  return 0;
 }
+// Honest marks for writing and speaking: every mistake counts, and a task can't show a level above what it tests.
+function honestPct(pct, texts, typed, mode, cap){
+  const units = Math.max(1, texts.length);
+  const errs = texts.reduce((a, x) => a + findMistakes(x, typed).filter(m => m.key !== "capitals").length, 0);
+  // speaking is judged a little more gently than writing (small slips are normal when talking)
+  const acc = mode === "write" ? Math.max(0.15, 1 - 1.2 * errs / units) : Math.max(0.35, 1 - 0.5 * errs / units);
+  const f = mode === "write" ? 0.3 + 0.7 * acc : 0.45 + 0.55 * acc;
+  return Math.round(Math.min(cap == null ? 100 : cap, pct * f));
+}
+const capAbove = lv => BANDS[Math.min(BANDS.length - 1, Math.max(0, LEVELS.indexOf(lv)) + 1)][2];   // one level above the task's level
 const prxRight = (q, a) => q.gap ? !!(a && a.ok) : a === q.ans;
 function chartSVG(ch){
   const W = 340, H = 200, max = Math.max(...ch.bars.map(b => b[1])) * 1.15, bw = (W - 40) / ch.bars.length;
@@ -4003,7 +4151,8 @@ function prxFinish(){
     extra.mk = mk; extra.nW = nW;
     const org = (/\n\s*\n/.test(txt.trim()) || sents.length >= 4 ? 0.5 : 0.2) + (/^\s*(dear|hi|hello)\b/i.test(txt) ? 0.25 : 0) + (/\b(regards|faithfully|sincerely|love|thank)\b[\s\S]{0,40}$/i.test(txt) ? 0.25 : 0);
     extra.rc = rateCriteria({texts:sents.length ? sents : [txt], mode:"write", target:(set.min + set.max) / 2, task:cov.filter(Boolean).length / cov.length * lenFit, org:Math.min(1, org), mistakes:mk.filter(m => m.key !== "capitals").length});
-    pct = extra.rc.pct; addMistakes(mk, set.title);
+    pct = honestPct(extra.rc.pct, sents.length ? sents : [txt], true, "write", BAND_RANGE[band][1]);
+    extra.rc.pct = pct; extra.rc.lv = levelOf(pct); addMistakes(mk, set.title);
   } else {
     const said = PRX.typed ? (PRX.text || "") : (PRX.finals.join(". ") + (PRX.interim ? ". " + PRX.interim : ""));
     extra.said = said; const secs = PRX.startAt ? Math.max(1, (Date.now() - PRX.startAt) / 1000) : 0;
@@ -4018,7 +4167,8 @@ function prxFinish(){
       extra.cov = set.iq.map((q, i) => wordsOf(answers[i] || "").length >= Math.round(set.sec / 4));
       extra.mk = mk; extra.secs = Math.round(secs);
       const acc = Math.max(0.2, 1 - 0.5 * errs / Math.max(1, answers.length));
-      pct = Math.round(extra.rc.pct * (0.4 + 0.6 * acc) * (0.5 + 0.5 * extra.cov.filter(Boolean).length / extra.cov.length));
+      pct = Math.min(BAND_RANGE[band][1], Math.round(extra.rc.pct * (0.4 + 0.6 * acc) * (0.5 + 0.5 * extra.cov.filter(Boolean).length / extra.cov.length)));
+      extra.rc.pct = pct; extra.rc.lv = levelOf(pct);
       addMistakes(mk, set.title);
     } else if (set.kind === "read"){
       const o = overlap(said, set.text); extra.read = o;
@@ -4030,7 +4180,8 @@ function prxFinish(){
       const nW = wordsOf(said).length, wpm = !PRX.typed && secs > 5 ? Math.round(nW / (secs / 60)) : null;
       extra.rc = rateCriteria({texts:sents.length ? sents : [said], mode:"speak", wpm, conf, mistakes:mk.length, target:band === "A" ? 40 : band === "B" ? 80 : 120});
       extra.cov = set.pts.map(p => p[1].test(said)); extra.mk = mk; extra.secs = Math.round(secs); extra.wpm = wpm;
-      pct = Math.round(extra.rc.pct * (0.7 + 0.3 * extra.cov.filter(Boolean).length / extra.cov.length));
+      pct = honestPct(extra.rc.pct * (0.7 + 0.3 * extra.cov.filter(Boolean).length / extra.cov.length), sents.length ? sents : [said], PRX.typed, "speak", BAND_RANGE[band][1]);
+      extra.rc.pct = pct; extra.rc.lv = levelOf(pct);
       addMistakes(mk, set.title);
     }
   }
@@ -4149,23 +4300,27 @@ Object.assign(SCREENS, {
       const errs = (x.mk || []).length;
       if (set.kind === "inter"){
         const ans = PRX.ians || [], minA = Math.round(set.sec * 1.1);
+        PRX.irev = set.iq.map((q, i) => modelAnswer(q, ans[i] || "", b === "A" ? "A2" : b === "B" ? "B1" : "C1", PRX.typed).replace(/⟨([^⟩]*)⟩/g, (m, x) => slotW(x)));
         const todo = fullMarksTodo({mode:"speak", rc:x.rc, text:ans.join(". "), errs, extra:set.iq.map((q, i) => wordsOf(ans[i] || "").length < minA ? t("fm_answerQ", {q:esc(q), n:minA}) : "").filter(Boolean)});
         body += `<div class="card fm"><p class="q">🏁 ${t("fmTitle")}</p>${set.iq.map((q, i) => { const a = (ans[i] || "").trim(), f = fixText(a, PRX.typed);
           return `<div class="fmq"><p class="small"><b>${i + 1}. ${esc(q)}</b></p>
             <p class="fmlab">🗣️ ${t("fmYouSaid")}</p><div class="fmtext">${a ? diffHTML(a, f, "old") : "—"}</div>
             ${a && norm(f) !== norm(a) ? `<p class="fmlab">✏️ ${t("fmCorrected")}</p><div class="fmtext">${diffHTML(a, f, "new")}</div>` : ""}
-            <p class="fmlab">🏆 ${t("fmModel")}</p><div class="model">${esc(set.iqModel[i])}</div><button class="btn ghost small" data-a="fmHearI" data-v="${i}">🔊 ${t("play")}</button></div>`; }).join("")}
+            <p class="fmlab">🏆 ${t("fmRevised")}</p><div class="fmtext">${slotsIn(diffHTML(a, PRX.irev[i], "new"))}</div><button class="btn ghost small" data-a="fmHearI" data-v="${i}">🔊 ${t("play")}</button></div>`; }).join("")}
+          <p class="small muted">${t("fmRevHelp")}</p>
           <p class="fmlab">🎯 ${t("fmTodo")}</p><ul class="small fmtodo">${todo.map(x => `<li>${x}</li>`).join("")}</ul></div>`;
       } else {
         const text = sk === "write" ? (set.part2 && PRX.p1 != null ? PRX.p1 + "\n\n" + (PRX.p2 || "") : PRX.text) : (x.said || "");
         const minW = sk === "write" ? set.min + (set.part2 ? set.part2.min : 0) : (b === "A" ? 40 : b === "B" ? 80 : 120);
-        body += fullMarksCard({mode:sk === "write" ? "write" : "speak", text, typed:sk === "write" || PRX.typed, model:set.model,
+        const kind = sk !== "write" ? "talk" : /\b(email|letter|note|message)\b/i.test(set.prompt) ? "email" : /\b(opinion|agree|essay|view|for or against|discuss)\b/i.test(set.prompt) ? "essay" : "report";
+        body += fullMarksCard({mode:sk === "write" ? "write" : "speak", text, typed:sk === "write" || PRX.typed,
+          revise:{pts, cov:x.cov, minW, kind, informal:b === "A", task:set.prompt, level:b === "A" ? "A2" : b === "B" ? "B1" : "C1"},
           todo:fullMarksTodo({mode:sk === "write" ? "write" : "speak", rc:x.rc, text, pts, cov:x.cov, minW, errs, kind:set.min < 60 ? "short" : ""})});
         if (x.wpm) body += `<p class="small muted">${t("pace",{n:x.wpm})}</p>`;
       }
       body += critBlock(x.rc) + mistakesCard(x.mk);
     } else {
-      body += fullMarksCard({mode:"speak", text:x.said || "", target:set.text, model:set.text,
+      body += fullMarksCard({mode:"speak", text:x.said || "", target:set.text,
         todo:x.read.missed.length ? [t("fm_readMissed", {w:esc([...new Set(x.read.missed)].slice(0, 8).join(", "))}), t("fm_clear")] : [t("fm_full")]});
       body += `<div class="card"><p class="q">🎯 ${t("accuracy",{p:x.read.p})}</p><p class="small">${esc(set.text)}</p>${x.read.missed.length ? `<p class="small">${t("missedWords")} <b>${esc([...new Set(x.read.missed)].slice(0, 8).join(", "))}</b></p>` : ""}<p class="small muted">${t("youSaid")}: ${esc(x.said || "—")}</p></div>`;
     }
@@ -4212,7 +4367,7 @@ Object.assign(A, {
   prxSpeakDone(){ if (PRX.sstage) prxSendSpeech(); else { const el = document.getElementById("prxtext"); if (el) PRX.text = el.value; prxStopRec(); prxFinish(); } },
   prxHear(){ speak(PRX.set.text, 0.85); },
   fmHear(){ const keep = C; C = {partner:S.partner || "f"}; speak(window.__fmModel || "", 0.9); C = keep; },
-  fmHearI(v){ const keep = C; C = {partner:S.partner || "f"}; speak(PRX.set.iqModel[+v], 0.9); C = keep; },
+  fmHearI(v){ const keep = C; C = {partner:S.partner || "f"}; speak(plainRevised(PRX.irev[+v]), 0.9); C = keep; },
   prxHearModel(){ speak(PRX.set.model, 0.9); }
 });
 document.addEventListener("input", e => {
