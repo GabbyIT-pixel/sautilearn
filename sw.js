@@ -3,13 +3,14 @@
 // straight from the device (fast even on slow mobile data). To save people's data
 // bundles, the app checks for an update at most once a day, with a small "has it
 // changed?" request, and never when the phone's Data Saver is on.
-const CACHE = "sautilearn-v8";
+const APP_VER = "1d27119be6";            // written by tools/stamp.py: a new app version installs a new offline copy
+const CACHE = "sautilearn-v9-" + APP_VER;
 const DAY = 24 * 60 * 60 * 1000;
-const FILES = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg", "./icon-192.png", "./icon-512.png",
-  "./apple-touch-icon.png", "./icon-maskable-192.png", "./icon-maskable-512.png", "./partners/talia.jpg", "./partners/rowan.jpg"];
+const FILES = ["./", "./index.html", "./app.js?v=" + APP_VER, "./manifest.webmanifest", "./icon.svg", "./icon-192.png",
+  "./apple-touch-icon.png", "./icon-maskable-192.png", "./partners/talia.jpg", "./partners/rowan.jpg"];
 
 self.addEventListener("install", e => {
-  e.waitUntil(caches.open(CACHE).then(c => Promise.all(FILES.map(f => c.add(f).catch(() => null)))
+  e.waitUntil(caches.open(CACHE).then(c => Promise.all(FILES.map(f => c.add(new Request(f, {cache: "force-cache"})).catch(() => c.add(f).catch(() => null))))
     .then(() => c.put("./__checked", new Response(String(Date.now()))))).then(() => self.skipWaiting()));
 });
 self.addEventListener("activate", e => {
@@ -22,6 +23,14 @@ self.addEventListener("fetch", e => {
   if (req.method !== "GET" || url.origin !== location.origin || url.pathname.startsWith("/api/") || url.pathname.endsWith(".apk")) return;
   if (url.pathname.endsWith("/content.json")){    // new questions: from the internet when possible, else the saved copy
     e.respondWith(fetch(req).then(r => { if (r.ok){ const c2 = r.clone(); caches.open(CACHE).then(c => c.put(req, c2)); } return r; }).catch(() => caches.match(req)));
+    return;
+  }
+  if (url.pathname.endsWith("/app.js")){
+    e.respondWith(caches.open(CACHE).then(async c => {
+      const hit = await c.match(req); if (hit) return hit;
+      try { const r = await fetch(req); if (r.ok) c.put(req, r.clone()); return r; }
+      catch(err){ return (await caches.match(req, {ignoreSearch: true})) || Response.error(); }
+    }));
     return;
   }
   const isPage = req.mode === "navigate" || /\/(index\.html)?$/.test(url.pathname);
