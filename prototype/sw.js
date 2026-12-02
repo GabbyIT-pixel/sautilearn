@@ -3,7 +3,7 @@
 // straight from the device (fast even on slow mobile data). To save people's data
 // bundles, the app checks for an update at most once a day, with a small "has it
 // changed?" request, and never when the phone's Data Saver is on.
-const CACHE = "sautilearn-v6";
+const CACHE = "sautilearn-v7";
 const DAY = 24 * 60 * 60 * 1000;
 const FILES = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg", "./icon-192.png", "./icon-512.png",
   "./apple-touch-icon.png", "./icon-maskable-192.png", "./icon-maskable-512.png", "./partners/talia.jpg", "./partners/rowan.jpg"];
