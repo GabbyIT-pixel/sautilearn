@@ -23,7 +23,7 @@ def main():
             print("level check clock:", p.inner_text("#tclock"))
             # each question has its own short timer: when it runs out the test moves on
             sec = p.evaluate("(T.secEnd - Date.now()) / 1000"); assert sec <= p.evaluate("ITEM_SEC[T.cur.t]"), sec
-            p.evaluate("T.sel = T.order[0]; testNext()")
+            p.evaluate("if (T.order) T.sel = T.order[0]; else T.typed = 'x'; testNext()")
             for k in range(30):
                 if p.evaluate("S.screen") != "test": break
                 p.evaluate("T.secEnd = Date.now() - 10"); p.wait_for_timeout(1150)

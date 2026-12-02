@@ -134,9 +134,11 @@ FEEDBACK_PROMPT = (
     "Return ONLY a JSON object, with no other text, in this form:\n"
     '{{"corrections":[{{"orig":"exact learner sentence","fixed":"corrected sentence","why":"short simple reason"}}],'
     '"words":[["useful word","simple meaning"]],"strengths":["short praise"],"tip":"one short practical tip"}}\n'
-    "Rules: at most 4 corrections, only for real grammar or word mistakes (ignore missing capital letters and full stops, "
+    "Rules: check EVERY sentence carefully and correct every real grammar or word mistake (verb forms, -s endings, tenses, articles, "
+    "plurals, word order, wrong words), at most 8 corrections (ignore missing capital letters and full stops, "
     "because speech was turned into text); copy \"orig\" exactly from the learner sentences; keep \"fixed\" as close to the original as possible; "
-    "at most 4 words the learner could use next time on this topic; at most 2 strengths; reasons in very simple English.\n"
+    "at most 4 words the learner could use next time on this topic; at most 2 strengths, and only true ones: "
+    "very short or very simple answers are NOT excellent, so do not praise them as advanced; reasons in very simple English.\n"
     "Learner sentences:\n{lines}"
 )
 
@@ -304,7 +306,7 @@ def clean_feedback(raw, lines):
         if any(UNSAFE.search(x) for x in (fixed, why)):
             continue
         out["corrections"].append({"orig": match, "fixed": fixed[:300], "why": why[:200]})
-        if len(out["corrections"]) == 4:
+        if len(out["corrections"]) == 8:
             break
     for w in raw.get("words") or []:
         if isinstance(w, (list, tuple)) and len(w) == 2 and all(isinstance(x, str) and x.strip() for x in w):
