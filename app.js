@@ -662,20 +662,28 @@ function startRecog(){
 
 let T = null; // test state
 function newTest(){ integReset(); refreshBank(); T = {si:0, done:0, resp:{listen:[], read:[], write:[], speak:[]}, selfEst:false, seen:seenQ()}; setItem(pickNext("listen")); sectionStart(); }
+// the content of a question (the same sentence or passage must never come back in one check)
+const qCore = it => it.core ? norm(it.core) : it.t === "rc" ? norm((it.text || "").slice(0, 60) + "|" + it.q) : norm(it.audio || it.say || it.wrong || it.target || it.text || it.prompt || it.q || "").slice(0, 120);
+const qPassage = it => it.t === "rc" ? norm((it.text || "").slice(0, 60)) : it.t === "lc" && it.core ? norm(it.core.split("|")[0]) : "";
 function pickNext(sk){
   const used = new Set(T.resp[sk].map(r => r.id)); const est = estimate(T.resp[sk]);
-  let best = null, bd = 1e9;
-  for (const it of BANK){
-    if (it.sk !== sk || used.has(it.id)) continue;
-    const aim = T.resp[sk].length ? est.th + 0.5 : -1;   // start gently (A2/B1), then aim slightly above the estimate
-    // closest difficulty, but questions seen in recent checks are avoided and similar ones are mixed
-    const d = Math.abs(it.b - aim) + (T.seen.has(qKey(it)) ? 1.6 : 0) + Math.random() * 0.45;
-    if (d < bd){ bd = d; best = it; }
-  }
-  return best;
+  T.usedCore = T.usedCore || new Set(); T.usedPass = T.usedPass || {};
+  const aim = T.resp[sk].length ? est.th + 0.5 : -1;   // start gently (A2/B1), then aim slightly above the estimate
+  const pick = allowSeen => { let best = null, bd = 1e9;
+    for (const it of BANK){
+      if (it.sk !== sk || used.has(it.id) || T.usedCore.has(qCore(it))) continue;   // never the same question or sentence twice in one check
+      if (qPassage(it) && (T.usedPass[qPassage(it)] || 0) >= 2) continue;            // at most two questions about one text
+      if (!allowSeen && T.seen.has(qKey(it))) continue;                            // nothing from recent checks if possible
+      const d = Math.abs(it.b - aim) + Math.random() * 0.45;
+      if (d < bd){ bd = d; best = it; }
+    }
+    return best && bd < 1.6 ? best : allowSeen ? best : null; };
+  return pick(false) || pick(true);
 }
 function setItem(it){
   stopRecog();
+  if (it){ T.usedCore = T.usedCore || new Set(); T.usedCore.add(qCore(it)); T.usedPass = T.usedPass || {}; if (qPassage(it)) T.usedPass[qPassage(it)] = (T.usedPass[qPassage(it)] || 0) + 1;
+    try { S.seenQ = [...(S.seenQ || []).filter(k => k !== qKey(it)), qKey(it)].slice(-500); save(); } catch(e){} }
   T.cur = it; T.order = it.opts ? shuffle(it.opts.map((_, i) => i)) : null;
   T.sel = null; T.multi = []; T.typed = it.t === "fix" ? it.wrong : ""; T.ct = [];
   T.picked = []; T.pool = it.t === "build" ? shuffle(it.words.map((_, i) => i)) : null;
@@ -3799,13 +3807,17 @@ function freshItems(){
   // dictation
   shuffle(LX.buildSet("A").qs).slice(0, 2).forEach(c => add("A2", {sk:"listen", t:"dict", tag:"dict", audio:c.audio}));
   shuffle(LL_DATA.TYPE_B).slice(0, 2).forEach(x => add(wordsOf(x).length <= 13 ? "B1" : "B2", {sk:"listen", t:"dict", tag:"dict", audio:x}));
-  add("C1", {sk:"listen", t:"dict", tag:"dict", audio:R(LL_DATA.TYPE_C)});
+  shuffle(LL_DATA.TYPE_C).forEach((x, i) => add(i % 2 ? "C2" : "C1", {sk:"listen", t:"dict", tag:"dict", audio:x}));
+  // advanced listening: choose the best reply, and questions about short academic talks
+  LL_DATA.genResponds("C", 10).forEach(x => add("C1", {sk:"listen", t:"lc", tag:"function", audio:x.say, q:"What is the best reply?", opts:x.opts, ans:x.ans}));
+  LL_DATA.LECT.forEach(l => l.qs.forEach(q => add("C2", {sk:"listen", t:"lc", tag:"lecture", audio:l.text.join(" "), q:q.q, opts:q.opts, ans:q.ans, core:l.title + "|" + q.q})));
   // reading questions from the practice texts
   ["A", "B", "C"].forEach(bd => PRACTICE.read[bd].forEach(set => set.qs.filter(q => q.opts && !q.gap).forEach(q =>
     out.push({lv:bd === "B" ? R(["B1", "B2"]) : LV_OF_BAND[bd], gen:true, sk:"read", t:"rc", tag:"comp", text:set.text.replace("[GAP]", "…"), q:q.q, opts:q.opts, ans:q.ans}))));
   // speaking: repeat after me and read aloud
   shuffle(LX.buildSet("A").qs).slice(0, 2).forEach(c => add("A2", {sk:"speak", t:"repeat", tag:"pron", say:c.audio}));
   add("B1", {sk:"speak", t:"repeat", tag:"pron", say:R(LL_DATA.TYPE_B)});
+  shuffle(LL_DATA.TYPE_C).slice(0, 3).forEach((x, i) => add(i ? "C1" : "C2", {sk:"speak", t:"repeat", tag:"pron", say:x}));
   ["A", "B", "C"].forEach(bd => { const set = R(PRACTICE.read[bd]); const ss = set.text.replace("[GAP]", "").split(/(?<=[.!?])\s+|\n+/).map(x => x.trim()).filter(x => wordsOf(x).length >= 5 && wordsOf(x).length <= 22 && !/[A-Z]{4,}/.test(x));
     if (ss.length) add(LV_OF_BAND[bd], {sk:"speak", t:"aloud", tag:"pron", say:R(ss)}); });
   // writing: fix the mistake (new names, places and numbers each time)
@@ -3820,13 +3832,24 @@ function freshItems(){
    ["B2", `If it will rain, we will stay at the ${pl}.`, [`If it rains, we will stay at the ${pl}.`]],
    ["B2", `I am living here since ${k} years.`, [`I have lived here for ${k} years.`, `I have been living here for ${k} years.`]],
    ["C1", `${n} suggested me to apply for the course.`, [`${n} suggested that I apply for the course.`, `${n} suggested that I should apply for the course.`, `${n} suggested applying for the course.`, `${n} suggested I apply for the course.`]],
-   ["C1", `Despite of the rain, we went to the ${pl}.`, [`Despite the rain, we went to the ${pl}.`, `In spite of the rain, we went to the ${pl}.`]]
+   ["C1", `Despite of the rain, we went to the ${pl}.`, [`Despite the rain, we went to the ${pl}.`, `In spite of the rain, we went to the ${pl}.`]],
+   ["C1", `I look forward to hear from you.`, [`I look forward to hearing from you.`]],
+   ["C1", `${n} is used to wake up early.`, [`${n} is used to waking up early.`]],
+   ["C1", `The number of students are increasing.`, [`The number of students is increasing.`]],
+   ["C1", `${n} denied to take the money.`, [`${n} denied taking the money.`, `${n} denied having taken the money.`]],
+   ["C2", `If I would have known, I would have come to the ${pl}.`, [`If I had known, I would have come to the ${pl}.`]],
+   ["C2", `Neither of the students have finished the project.`, [`Neither of the students has finished the project.`]],
+   ["C2", `Hardly I had arrived when it started to rain.`, [`Hardly had I arrived when it started to rain.`]],
+   ["C2", `Not only she speaks English, but she also speaks French.`, [`Not only does she speak English, but she also speaks French.`]]
   ].forEach(([lv, wrong, answers]) => add(lv, {sk:"write", t:"fix", tag:"grammar", wrong, answers}));
-  // writing: put the words in order
+  // writing: put the words in order (advanced sentences too)
+  shuffle(LL_DATA.TYPE_C).filter(x => wordsOf(x).length <= 13).slice(0, 2).forEach(x => add("C1", {sk:"write", t:"build", tag:"order", words:shuffle(x.split(" ")), target:x}));
   shuffle(LX.buildSet("A").qs).filter(c => wordsOf(c.audio).length >= 4 && wordsOf(c.audio).length <= 9 && !/\?/.test(c.audio)).slice(0, 2).forEach(c => {
     const target = c.audio.split(/(?<=[.!?])\s+/)[0]; add("A2", {sk:"write", t:"build", tag:"order", words:shuffle(target.split(" ")), target}); });
   out.forEach(it => { it.b = LV_B[it.lv]; });
-  return out;
+  const seenCore = new Set(), perText = {};
+  return shuffle(out).filter(it => { const c = qCore(it); if (seenCore.has(c)) return false;
+    seenCore.add(c); return true; });
 }
 function refreshBank(){
   for (let i = BANK.length - 1; i >= 0; i--) if (BANK[i].gen) BANK.splice(i, 1);
