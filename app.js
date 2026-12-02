@@ -192,6 +192,32 @@ const TX = {
   sayInstead:["Say instead:","Vuga utya:"],
   strongerEx:["A stronger answer:","Igisubizo gikomeye:"],
   lvUp:["Great answers! The questions will now be a bit harder ({lv}).","Ibisubizo byiza! Ibibazo bigiye gukomera gato ({lv})."],
+  llExact:["Exactly what was said (words you missed or changed in green)","Ibyavuzwe neza (amagambo wasimbutse cyangwa wahinduye mu cyatsi)"],
+  llTypeHow:["For full marks: every word, the right spelling, small words (a, the, to) and endings (-s, -ed), and a full stop at the end.","Ku manota yose: buri jambo, imyandikire nyayo, amagambo mato (a, the, to) n'imperuka (-s, -ed), n'akadomo ku iherezo."],
+  prepRec:["Get ready. The microphone opens by itself in {s} seconds, or press Start now.","Itegure. Mikoro irafunguka ubwayo mu masegonda {s}, cyangwa ukande Tangira ubu."],
+  prepType:["Get ready. You can start typing in {s} seconds, or press Start now.","Itegure. Uzatangira kwandika mu masegonda {s}, cyangwa ukande Tangira ubu."],
+  autoSend:["Your answer is sent automatically when the time ends.","Igisubizo cyawe cyoherezwa ubwacyo igihe kirangiye."],
+  startNow:["Start now","Tangira ubu"], doneSend:["Done, send now","Narangije, ohereza"],
+  autoSendConv:["sends when you stop talking","cyoherezwa iyo uhagaze kuvuga"],
+  handsFreeOn:["Hands-free: the microphone opens after your partner speaks.","Nta gukanda: mikoro irafunguka nyuma y'uko mugenzi wawe avuze."],
+  fmTitle:["How to get full marks","Uko wabona amanota yose"],
+  fmYouSaid:["What you said (mistakes marked)","Ibyo wavuze (amakosa yagaragajwe)"], fmYouWrote:["What you wrote (mistakes marked)","Ibyo wanditse (amakosa yagaragajwe)"],
+  fmCorrected:["Corrected (changes in green)","Byakosowe (impinduka mu cyatsi)"], fmShouldRead:["What you should have read (missed words in green)","Ibyo wagombaga gusoma (amagambo wasimbutse mu cyatsi)"],
+  fmNoErr:["No grammar mistakes found. Well done!","Nta makosa y'ikibonezamvugo yabonetse. Byiza!"],
+  fmTodo:["To get full marks next time:","Kugira ngo ubone amanota yose ubutaha:"], fmModel:["A full-marks answer","Igisubizo gifite amanota yose"],
+  fmConv:["For full marks, say it like this:","Kugira ngo ubone amanota yose, vuga utya:"], fmSlots:["Fill the coloured gaps with your own words.","Uzuza ibice bifite ibara n'amagambo yawe."],
+  fm_point:["Add this point: <b>{p}</b>","Ongeramo iyi ngingo: <b>{p}</b>"],
+  fm_longerW:["Write {n} more words (at least {m}).","Andika amagambo {n} yiyongera (nibura {m})."], fm_longerS:["Say more: about {n} more words (at least {m} in total). Add a reason and an example.","Vuga byinshi: amagambo agera kuri {n} yiyongera (nibura {m} yose). Ongeramo impamvu n'urugero."],
+  fm_errs:["Fix the {n} mistake(s) shown in the corrected version.","Kosora amakosa {n} yerekanwe mu byakosowe."],
+  fm_link:["Join your ideas with linking words: <b>because, however, for example, as a result, although</b>.","Huza ibitekerezo n'amagambo ahuza: <b>because, however, for example, as a result, although</b>."],
+  fm_paras:["Use paragraphs: an opening, one paragraph for each main idea, and a closing.","Koresha ibika: intangiriro, igika kuri buri gitekerezo, n'umusozo."],
+  fm_complex:["Use some longer sentences with <b>which, when, if, although</b>: \"I study at night, which helps me focus.\"","Koresha interuro ndende zirimo <b>which, when, if, although</b>: \"I study at night, which helps me focus.\""],
+  fm_words:["Use stronger words instead of basic ones: {list}.","Koresha amagambo akomeye aho gukoresha asanzwe: {list}."],
+  fm_words2:["Use a few less common, more precise words (see the full-marks answer for ideas).","Koresha amagambo make adakunze gukoreshwa kandi asobanutse (reba igisubizo gifite amanota yose)."],
+  fm_clear:["Speak a little slower and say every word clearly, especially word endings (-s, -ed).","Vuga buhoro gato kandi uvuge neza buri jambo, cyane cyane imperuka (-s, -ed)."],
+  fm_full:["This is full-marks work. Try the next level!","Aya ni amanota yose. Gerageza urwego rukurikira!"],
+  fm_answerQ:["Answer fully (about {n} words): <i>{q}</i>","Subiza byuzuye (amagambo agera kuri {n}): <i>{q}</i>"],
+  fm_readMissed:["Practise these words, then read again: <b>{w}</b>","Itoze aya magambo, hanyuma wongere usome: <b>{w}</b>"],
   rv_caps:["Use capital letters: 'I' and the first word of a sentence.","Koresha inyuguti nkuru: 'I' n'ijambo rya mbere ry'interuro."],
   rv_good:["Good answer: clear and complete.","Igisubizo cyiza: gisobanutse kandi cyuzuye."],
   rv_yesno:["Don't answer with only one word. Say a full sentence and add one detail.","Ntusubize ijambo rimwe gusa. Vuga interuro yuzuye wongereho ikintu kimwe."],
@@ -218,15 +244,15 @@ const TX = {
   interSpeakRule:["You will hear {n} questions, each ONE time only (no text). After each question you have {s} seconds to answer. Speak in full sentences with reasons.","Uzumva ibibazo {n}, buri kimwe inshuro IMWE gusa (nta nyandiko). Nyuma ya buri kibazo ufite amasegonda {s} yo gusubiza. Vuga interuro zuzuye zifite impamvu."],
   listenQ:["Listen to the question…","Umva ikibazo…"], answered:["Answered:","Wasubije:"],
   yourPart1:["Your first answer:","Igisubizo cyawe cya mbere:"],
-  twoPartNote:["Two parts, like the Duolingo test: after you submit, a follow-up question appears (3 minutes).","Ibice bibiri, nko mu kizamini cya Duolingo: nyuma yo kohereza, haza ikibazo gikurikira (iminota 3)."],
+  twoPartNote:["Two parts: after you submit, a follow-up question on the same topic appears (3 minutes).","Ibice bibiri: nyuma yo kohereza, haza ikibazo gikurikira ku ngingo imwe (iminota 3)."],
   lxDescA:["Listen and type · short recordings · a form with names and numbers (2 plays)","Umva wandike · amajwi magufi · ifishi y'amazina n'imibare (inshuro 2)"],
-  lxDescB:["IELTS form (heard once) · TOEFL choose a response · announcements · listen and type","Ifishi ya IELTS (rimwe) · hitamo igisubizo cya TOEFL · amatangazo · umva wandike"],
+  lxDescB:["Form filling (heard once) · choose the best reply · announcements · listen and type","Ifishi (yumvwa rimwe) · hitamo igisubizo cyiza · amatangazo · umva wandike"],
   lxDescC:["Academic talk + notes · discussion or interactive listening + summary · advanced replies","Ikiganiro cy'amasomo + inyandiko · impaka cyangwa ikiganiro + incamake · ibisubizo bikomeye"],
   llTitle:["Listening lab","Ishuri ryo kumva"],
-  llk_type:["Listen and type (Duolingo)","Umva wandike (Duolingo)"], llk_clip:["Short recordings","Amajwi magufi"], llk_form:["Form completion (IELTS 1)","Kuzuza ifishi (IELTS 1)"],
-  llk_respond:["Choose a response (TOEFL)","Hitamo igisubizo (TOEFL)"], llk_announce:["Announcements (TOEFL / IELTS 2)","Amatangazo (TOEFL / IELTS 2)"],
-  llk_lecture:["Academic talk (IELTS 4 / TOEFL)","Ikiganiro cy'amasomo (IELTS 4 / TOEFL)"], llk_discuss:["Discussion (IELTS 3)","Impaka (IELTS 3)"],
-  llk_interact:["Interactive listening (Duolingo)","Kumva mu kiganiro (Duolingo)"],
+  llk_type:["Listen and type","Umva wandike"], llk_clip:["Short recordings","Amajwi magufi"], llk_form:["Form completion","Kuzuza ifishi"],
+  llk_respond:["Choose a response","Hitamo igisubizo"], llk_announce:["Announcements","Amatangazo"],
+  llk_lecture:["Academic talk","Ikiganiro cy'amasomo"], llk_discuss:["Discussion","Impaka"],
+  llk_interact:["Interactive listening","Kumva mu kiganiro"],
   llTyped:["Type what you heard","Andika ibyo wumvise"], llSummary:["Summary of the conversation","Incamake y'ikiganiro"],
   llSpell:["Right word, but check the spelling: in the exam it must be spelled correctly.","Ijambo ni ryo, ariko reba imyandikire: mu kizamini rigomba kwandikwa neza."],
   llWho:["Who","Ninde"], onceOnly:["This recording plays only once, like in the exam.","Aya majwi yumvwa rimwe gusa, nko mu kizamini."], onceOnlyShort:["Plays once only","Yumvwa rimwe gusa"],
@@ -267,7 +293,7 @@ const TX = {
   noTime:["no time","nta gihe"],
   timeRanOut:["Time ran out ({m} min). Unanswered questions count as wrong. Next time, keep an eye on the clock.","Igihe cyarangiye (iminota {m}). Ibibazo bidasubijwe bibarwa nk'ibitari byo. Ubutaha, jya ureba isaha."],
   timeUsed:["You finished in {u} of {m} minutes.","Warangije mu {u} ku minota {m}."],
-  timeRule:["Each question has its own short timer, like the Duolingo English Test.","Buri kibazo gifite igihe gito cyacyo, nko mu kizamini cya Duolingo."],
+  timeRule:["Each question has its own short timer, like in international English exams.","Buri kibazo gifite igihe gito cyacyo, nko mu bizamini mpuzamahanga by'Icyongereza."],
   offMic:["No internet: this phone cannot turn your voice into text right now.","Nta interineti: iyi telefone ntishobora guhindura ijwi ryawe inyandiko ubu."],
   kbMic:["Tap the box and press 🎤 on your keyboard to speak, or type.","Kanda mu kazu ukande 🎤 kuri clavier uvuge, cyangwa wandike."],
   kbMicLong:["Speaking without internet: tap any answer box and press 🎤 on your keyboard. Android: Gboard → Settings → Voice typing → Offline speech recognition → download English (one time, with Wi-Fi). iPhone: Settings → General → Keyboard → Enable Dictation.","Kuvuga nta interineti: kanda mu kazu k'igisubizo ukande 🎤 kuri clavier. Android: Gboard → Settings → Voice typing → Offline speech recognition → kuramo English (rimwe, ukoresheje Wi-Fi). iPhone: Settings → General → Keyboard → Enable Dictation."],
@@ -336,7 +362,20 @@ function esc(s){ return String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&l
 function levelOf(p){ for (const b of BANDS) if (p <= b[2]) return b[0]; return "C2"; }
 function scores(){ return S.results || {listen:0,read:0,write:0,speak:0}; }
 function overall(){ const r = scores(); return Math.round(SK.reduce((a,k)=>a+r[k],0)/4); }
-function go(screen){ if (screen !== "convo" && camStream) camOff(); if (screen !== "prx" && typeof prxRec !== "undefined" && prxRec) prxStopRec(); if (screen !== "lt" && typeof LT !== "undefined" && LT && LT.stage !== "done") ltAbort(); if (screen !== "ll" && screen !== "llDone" && typeof LL !== "undefined" && LL){ if (DLG_PLAYING) DLG_PLAYING.stop(); LL.end = 0; } S.screen = screen; save(); render(); window.scrollTo(0,0); }
+// Every sound and microphone stops when the learner leaves a screen with audio, or leaves the app.
+const AUDIO_SCREENS = new Set(["convo", "prx", "ll", "lt", "test", "lesson", "bs", "wt"]);
+function stopAllAudio(){
+  try { speechSynthesis.cancel(); } catch(e){}
+  try { if (typeof DLG_PLAYING !== "undefined" && DLG_PLAYING) DLG_PLAYING.stop(); } catch(e){}
+  try { if (typeof hubAudio !== "undefined" && hubAudio){ hubAudio.pause(); hubAudio = null; } } catch(e){}
+  try { if (typeof recog !== "undefined" && recog){ recog.abort(); recog = null; } } catch(e){}
+  try { if (typeof convRec !== "undefined" && convRec){ convRec.abort(); convRec = null; } if (C){ C.listening = false; C.autoMicT && clearInterval(C.autoMicT); } } catch(e){}
+  try { if (typeof prxRec !== "undefined" && prxRec){ const r = prxRec; prxRec = null; r.abort(); } } catch(e){}
+  try { if (typeof Rec !== "undefined" && Rec.live) Rec.stop(); } catch(e){}
+}
+document.addEventListener("visibilitychange", () => { if (document.hidden) stopAllAudio(); });
+addEventListener("pagehide", () => stopAllAudio());
+function go(screen){ if (screen !== S.screen && !AUDIO_SCREENS.has(screen)) stopAllAudio(); if (screen !== "convo" && camStream) camOff(); if (screen !== "prx" && typeof prxRec !== "undefined" && prxRec) prxStopRec(); if (screen !== "lt" && typeof LT !== "undefined" && LT && LT.stage !== "done") ltAbort(); if (screen !== "ll" && screen !== "llDone" && typeof LL !== "undefined" && LL){ if (DLG_PLAYING) DLG_PLAYING.stop(); LL.end = 0; } S.screen = screen; save(); render(); window.scrollTo(0,0); }
 let toastTimer;
 function toast(msg){ const el = document.getElementById("toast"); el.textContent = msg; el.classList.add("show"); clearTimeout(toastTimer); toastTimer = setTimeout(()=>el.classList.remove("show"), 3200); }
 // Use a woman's or a man's voice for the chosen partner when the phone has one.
@@ -630,7 +669,13 @@ function setItem(it){
   T.picked = []; T.pool = it.t === "build" ? shuffle(it.words.map((_, i) => i)) : null;
   T.plays = 0; T.heard = ""; T.self = null; T.speechFail = speechBlocked(); T.listening = false;
   itemClock(it);
-  if (it.sk === "speak" && it.prompt && it.t !== "repeat" && it.t !== "aloud") askAloudSoon(it.prompt);
+  if (it.sk === "speak" && it.prompt && it.t !== "repeat" && it.t !== "aloud"){
+    // the question is read, then the microphone opens by itself
+    setTimeout(() => { if (!T || T.cur !== it) return; if (!("speechSynthesis" in window) || S.quietQs){ if (!T.speechFail) startRecog(); return; }
+      const keep = C; C = {partner:S.partner || "f"}; const lines = [[S.partner || "f", it.prompt]]; C = keep;
+      playLines(lines, () => {}, () => { if (T && T.cur === it && !T.listening && !T.speechFail && !T.heard) startRecog(); }); }, 450);
+  }
+  if (it.sk === "speak" && it.t === "aloud") setTimeout(() => { if (T && T.cur === it && !T.listening && !T.speechFail && !T.heard) startRecog(); }, 6000);
 }
 const isSpeak = it => it.sk === "speak";
 function canGoT(){
@@ -680,9 +725,9 @@ function scoreItem(it){
     }
   }
 }
-// ---------- Time limits (like IELTS / TOEFL: every part has a fixed time) ----------
+// ---------- Time limits (every part has a fixed time, like international exams) ----------
 // Level check: minutes for each whole section. Skills practice: minutes by skill and band.
-// Short timers for each question, like the Duolingo English Test.
+// Short timers for each question, like international English exams.
 const ITEM_SEC = {lc:40, rc:60, dict:60, ctest:120, words:60, build:45, fix:60, free:180, repeat:30, aloud:30, describe:90};
 const LQ_SEC = {A:40, B:45, C:30};          // listening: seconds for each question (2 plays fit inside)
 const DICT_SEC = 60;
@@ -717,12 +762,31 @@ function sectionStart(){ startClock(); }
 function itemClock(it){ T.secEnd = Date.now() + (ITEM_SEC[it.t] || 60) * 1000; startClock(); }
 function testTimeUp(){
   // time for this question is over: keep what was answered, otherwise it counts as not answered
+  if (T.listening && recog){ const it = T.cur; T.secEnd = 0; try { recog.stop(); } catch(e){}   // keep the last words
+    setTimeout(() => { if (T && T.cur === it){ T.late = (T.late || 0) + 1; testNext(!canGoT()); } }, 900); return; }
   stopRecog(); T.secEnd = 0;
   T.late = (T.late || 0) + 1;
   toast(t("timeUpQ"));
   testNext(!canGoT());
 }
+function prxAutoRec(){
+  if (!PRX || PRX.sstage === "rec") return;
+  PRX.sstage = "rec"; PRX.finals = []; PRX.conf = []; PRX.startAt = Date.now();
+  try { speechSynthesis.cancel(); } catch(e){}
+  if (!PRX.typed) prxListen();
+  PRX.end = Date.now() + PRX.ansSec * 1000; PRX.warned = false; startClock(); render();
+}
+function prxSendSpeech(){   // stop listening, wait a moment for the last words, then mark
+  if (!PRX || PRX.sending) return; PRX.sending = true; PRX.end = 0;
+  const el = document.getElementById("prxtext"); if (el) PRX.text = el.value;
+  const wait = !PRX.typed && prxRec ? 800 : 0; prxStopRec();
+  setTimeout(() => { if (PRX && S.screen === "prx") prxFinish(); }, wait);
+}
 function prxTimeUp(){
+  if (PRX.skill === "speak" && PRX.set.kind !== "inter"){
+    if (PRX.sstage === "prep"){ prxAutoRec(); return; }
+    PRX.timeUp = true; toast(t("timeUp")); prxSendSpeech(); return;
+  }
   if (PRX.skill === "speak" && PRX.set.kind === "inter"){ PRX.end = 0; if (PRX.stage === "answer"){ toast(t("timeUpQ")); prxInterNext(); } return; }
   if (PRX.skill === "listen"){
     if (PRX.i >= PRX.set.qs.length){ const d = document.getElementById("prxdict"); PRX.dictText = d ? d.value : ""; PRX.end = 0; PRX.late++; toast(t("timeUpQ")); prxFinish(); return; }
@@ -1009,7 +1073,7 @@ const ING = {learning:"learn", making:"make", coming:"come", studying:"study", p
 const PLURAL = {friend:"friends", book:"books", student:"students", thing:"things", day:"days", year:"years", problem:"problems", child:"children", person:"people", language:"languages", word:"words", teacher:"teachers", country:"countries", family:"families", girl:"girls", boy:"boys", place:"places", question:"questions"};
 const ERR_RULES = [
   {re:/\bi have (\d+|\w+) years( old)?\b/i, fix:m => `I am ${m[1]} years old`, why:["Use 'am' for age: I am 19 years old.","Ku myaka koresha 'am': I am 19 years old."]},
-  {re:/(?<!\b(?:does|do|did|can|could|will|would|should|must|may|might|to|let|make|help|can't|cannot|won't|couldn't|wouldn't|shouldn't|didn't|doesn't|don't|is|was|are|were)\s)\b(he|she|it|my (?:mother|father|sister|brother|friend|teacher|aunt|uncle|cousin)|(?:the|my) (?:teacher|doctor|nurse|boy|girl|child)) (have|do|go|like|want|live|study|play|work|need|help|know|love|eat|say|make|come|think|speak|teach|walk|cook|sing|read|write|watch|give|take|get|feel|try|carry|wash)\b(?! me to)/i, fix:m => `${m[1]} ${third(m[2])}`, why:["After he, she or it, add -s to the verb: she has, he likes.","Nyuma ya he, she cyangwa it, ongeraho -s ku nshinga: she has, he likes."]},
+  {re:/(?<!\b(?:does|do|did|can|could|will|would|should|must|may|might|to|let|make|help|can't|cannot|won't|couldn't|wouldn't|shouldn't|didn't|doesn't|don't|is|was|are|were|say|says|said|tell|told|make|made|eat|ate|see|saw|take|took|give|gave|put|keep|find|found|want|need|have|had|get|got|bring|buy|bought|read|write|wrote|watch|use|try|call|play|cook|sell|sold|leave|show|know|feel|think)\s)\b(he|she|it|my (?:mother|father|sister|brother|friend|teacher|aunt|uncle|cousin)|(?:the|my) (?:teacher|doctor|nurse|boy|girl|child)) (have|do|go|like|want|live|study|play|work|need|help|know|love|eat|say|make|come|think|speak|teach|walk|cook|sing|read|write|watch|give|take|get|feel|try|carry|wash)\b(?! me to)/i, fix:m => `${m[1]} ${third(m[2])}`, why:["After he, she or it, add -s to the verb: she has, he likes.","Nyuma ya he, she cyangwa it, ongeraho -s ku nshinga: she has, he likes."]},
   {re:/\b(they|we|you|i|people|my friends|friends|my parents|children|students) (helps|likes|wants|goes|has|plays|lives|works|needs|knows|loves|says|makes|comes|thinks|speaks|does|studies|eats|tries)\b/i, fix:m => `${m[1]} ${UNS[m[2].toLowerCase()]}`, why:["No -s after I, you, we, they or plural words: they help.","Nta -s nyuma ya I, you, we, they cyangwa amagambo y'ubwinshi: they help."]},
   {re:/\b(want|wants|wanted|need|needs|like|likes|would like|try|tries|plan|plans|hope|hopes|going|have|has|decided|started) to (learning|making|coming|studying|playing|going|speaking|writing|reading|helping|working|meeting|getting|having|taking|running|swimming|living|using|practising|practicing|improving|visiting|finding|starting|becoming|buying|teaching|travelling)\b/i, fix:m => `${m[1]} to ${ING[m[2].toLowerCase()]}`, why:["After 'to', use the base verb: want to learn.","Nyuma ya 'to', koresha inshinga y'ibanze: want to learn."]},
   {re:/\b(many|several|two|three|four|five|a lot of|lots of) (friend|book|student|thing|day|year|problem|child|person|language|word|teacher|country|family|girl|boy|place|question)\b(?!s)/i, fix:m => `${m[1]} ${PLURAL[m[2].toLowerCase()]}`, why:["After many, two, a lot of…, use the plural: many friends.","Nyuma ya many, two, a lot of…, koresha ubwinshi: many friends."]},
@@ -1054,7 +1118,7 @@ const ADJ = {easy:"easier", happy:"happier", big:"bigger", small:"smaller", tall
   quick:"quicker", smart:"smarter", kind:"kinder", funny:"funnier", great:"greater", new:"newer", large:"larger", fat:"fatter", thin:"thinner", wide:"wider", dirty:"dirtier", pretty:"prettier", simple:"simpler"};
 const COMPS = Object.values(ADJ).join("|");
 const NOUNS = {sister:"sisters", brother:"brothers", friend:"friends", book:"books", student:"students", child:"children", person:"people", man:"men", woman:"women",
-  day:"days", week:"weeks", month:"months", year:"years", hour:"hours", minute:"minutes", time:"times", thing:"things", problem:"problems", language:"languages",
+  day:"days", week:"weeks", month:"months", year:"years", hour:"hours", minute:"minutes", thing:"things", problem:"problems", language:"languages",
   word:"words", teacher:"teachers", country:"countries", family:"families", girl:"girls", boy:"boys", place:"places", question:"questions", cousin:"cousins",
   kilo:"kilos", tomato:"tomatoes", potato:"potatoes", egg:"eggs", banana:"bananas", mango:"mangoes", chair:"chairs", table:"tables", class:"classes", subject:"subjects",
   room:"rooms", house:"houses", car:"cars", bus:"buses", game:"games", song:"songs", foot:"feet", tooth:"teeth", parent:"parents", son:"sons", daughter:"daughters", goal:"goals", dollar:"dollars", franc:"francs", pen:"pens", phone:"phones", shop:"shops", job:"jobs", idea:"ideas"};
@@ -1072,7 +1136,7 @@ ERR_RULES.push(
   {re:new RegExp(`\\b(${SUBJ3}) (don't|do not)\\b`, "i"), fix:m => keepCase(m[0], `${m[1]} ${m[2].toLowerCase() === "don't" ? "doesn't" : "does not"}`), why:W("With he, she or it, use doesn't: she doesn't like.","Hamwe na he, she cyangwa it, koresha doesn't: she doesn't like.")},
   {re:new RegExp(`\\b(${SUBJ3}) (doesn't|does not|didn't|did not|can't|cannot|won't|will not) (likes|wants|goes|has|plays|lives|works|needs|knows|loves|says|makes|comes|thinks|speaks|does|studies|eats|tries|helps)\\b`, "i"), fix:m => keepCase(m[0], `${m[1]} ${m[2]} ${UNS[m[3].toLowerCase()]}`), why:W("After doesn't, didn't, can't or won't, use the base verb: she doesn't like.","Nyuma ya doesn't, didn't, can't cyangwa won't, koresha inshinga y'ibanze.")},
   // third person: more verbs
-  {re:new RegExp(`(?<!\\b(?:does|do|did|can|could|will|would|should|must|may|might|to|let|make|help|and|or|can't|cannot|won't|couldn't|wouldn't|shouldn't|didn't|doesn't|don't|is|was|are|were|in|at|on|of|from|near|for|with|about|by|like|than)\\s)\\b(${SUBJ3}) (depend|seem|mean|cost|take|sell|look|feel|rain|happen|start|begin|finish|open|close|teach|sing|dance|cook|pray|wait|stay|run|drive|carry|wash|clean|sleep|travel|read|write|watch|visit|use|buy|pay|call|ask|answer|understand|remember|forget|believe|enjoy|prefer|hope|plan|try|grow|keep|leave|bring|find|show|tell|give|get|make|go|have|do|like|want|live|study|play|work|need|help|know|love|eat|say|come|think|speak|walk|sell|build|fix|repair|sew)\\b(?! (?:me to|of))(?!\\s*[?])`, "i"), fix:m => keepCase(m[0], `${m[1]} ${third3(m[2])}`), why:W("After he, she or it, add -s to the verb: it depends, she lives.","Nyuma ya he, she cyangwa it, ongeraho -s ku nshinga: it depends, she lives.")},
+  {re:new RegExp(`(?<!\\b(?:does|do|did|can|could|will|would|should|must|may|might|to|let|make|help|and|or|can't|cannot|won't|couldn't|wouldn't|shouldn't|didn't|doesn't|don't|is|was|are|were|in|at|on|of|from|near|for|with|about|by|like|than|say|says|said|tell|told|make|made|eat|ate|see|saw|take|took|give|gave|put|keep|find|found|want|need|have|had|get|got|bring|buy|bought|read|write|wrote|watch|use|try|call|play|cook|sell|sold|leave|show|know|feel|think)\\s)\\b(${SUBJ3}) (depend|seem|mean|cost|take|sell|look|feel|rain|happen|start|begin|finish|open|close|teach|sing|dance|cook|pray|wait|stay|run|drive|carry|wash|clean|sleep|travel|read|write|watch|visit|use|buy|pay|call|ask|answer|understand|remember|forget|believe|enjoy|prefer|hope|plan|try|grow|keep|leave|bring|find|show|tell|give|get|make|go|have|do|like|want|live|study|play|work|need|help|know|love|eat|say|come|think|speak|walk|sell|build|fix|repair|sew)\\b(?! (?:me to|of))(?!\\s*[?])`, "i"), fix:m => keepCase(m[0], `${m[1]} ${third3(m[2])}`), why:W("After he, she or it, add -s to the verb: it depends, she lives.","Nyuma ya he, she cyangwa it, ongeraho -s ku nshinga: it depends, she lives.")},
   // auxiliaries followed by the wrong verb form
   {re:/\b(did|didn't|did not)( (?:you|he|she|it|we|they|i|your \w+|the \w+))? (went|ate|came|took|saw|had|gave|did|bought|made|got|wrote|spoke|ran|knew|told|said|sold|met|left|felt|slept|paid|heard|found|thought|brought|taught|became|won|lost|[a-z]{3,}ed)\b/i,
     fix:m => keepCase(m[0], `${m[1]}${m[2] || ""} ${baseOfEd(m[3])}`), why:W("After did / didn't, use the base verb: Did you go? I didn't see.","Nyuma ya did / didn't, koresha inshinga y'ibanze: Did you go? I didn't see.")},
@@ -1125,6 +1189,7 @@ ERR_RULES.push(
     fix:m => `${m[1]} ${m[2] || ""}${m[3].replace(/ing$/, "ed")} ${m[4]}`, why:W("For how you feel, use -ed: I am interested in music, I am bored.","Ku byo wiyumva, koresha -ed: I am interested in music, I am bored.")},
   {re:/\b(i am|i'm|i feel|i felt|i was|we are|we were) (very |so |really |too )?(boring|tiring|confusing)\b(?! (?:\w+))/i, fix:m => `${m[1]} ${m[2] || ""}${m[3].replace(/ing$/, "ed")}`, why:W("For how you feel, use -ed: I am bored, I am tired.","Ku byo wiyumva, koresha -ed: I am bored, I am tired.")},
   {re:/\b(like|likes|love|loves|enjoy|enjoys) very much (the |my |playing |watching |reading )?(\w+)/i, fix:m => `${m[1]} ${m[2] || ""}${m[3]} very much`, why:W("Put 'very much' at the end: I like football very much.","Shyira 'very much' ku iherezo: I like football very much.")},
+  {re:/\bbecause (is|was) /i, fix:m => `because it ${m[1]} `, why:W("English needs a subject: because it is good.","Icyongereza gikenera uwakoze: because it is good.")},
   {re:/\bby foot\b/i, fix:() => "on foot", why:W("Say 'on foot': I go to school on foot.","Vuga 'on foot': I go to school on foot.")},
   {re:/\bwe are (two|three|four|five|six|seven|eight|nine|ten|\d+) in (my|our) (family|house|home)\b/i, fix:m => keepCase(m[0], `there are ${m[1]} of us in ${m[2]} ${m[3]}`), why:W("Say 'There are five of us in my family'.","Vuga 'There are five of us in my family'.")},
   {re:/\b(yesterday|last (?:week|year|month|night|sunday|monday|tuesday|wednesday|thursday|friday|saturday)|(?:two|three|\d+) (?:days|weeks|months|years) ago),? (i|we|they|he|she|you) (go|eat|come|see|have|take|play|study|visit|help|watch|buy|meet|cook|walk|sleep|work|talk|start|finish|learn|win|lose|travel|sell|get|make|do|write|read|call|clean|dance)\b/i,
@@ -1209,8 +1274,19 @@ async function hubVoice(text, rate, mood){
     a.onended = done; a.onerror = done; await a.play();
   } catch(e){ if (C === me){ if (C.video) avatarSay(text, rate, mood); else speak(text, rate); } }
 }
+// hands-free: when the partner has finished talking, the microphone opens by itself
+function autoMicSoon(){
+  if (!C || !C.handsFree || C.done) return;
+  clearInterval(C.autoMicT); const me = C, t0 = Date.now();
+  C.autoMicT = setInterval(() => {
+    if (C !== me || S.screen !== "convo" || C.done || C.mode !== "voice"){ clearInterval(me.autoMicT); return; }
+    const talking = (("speechSynthesis" in window) && (speechSynthesis.speaking || speechSynthesis.pending)) || (typeof hubAudio !== "undefined" && hubAudio && !hubAudio.paused && !hubAudio.ended);
+    if (!talking && !C.thinking && !C.listening && Date.now() - t0 > 700){ clearInterval(me.autoMicT); if (!speechBlocked() && !C.voiceFail) convListen(); }
+    if (Date.now() - t0 > 60000) clearInterval(me.autoMicT);
+  }, 300);
+}
 function partnerLine(text, mood){
-  C.log.push({who:"them", text}); convSay(text, mood);
+  C.log.push({who:"them", text}); convSay(text, mood); autoMicSoon();
   C.startedAt = C.startedAt || Date.now();
   if (!C.breakShown && Date.now() - C.startedAt > 25 * 60000){ C.breakShown = true; setTimeout(() => toast(t("breakNote")), 2500); }
 }
@@ -1388,6 +1464,117 @@ function reviewTurn(turn, cv, lv, prevText, extraFix){
   const ex = hintExample(st);
   return {q:text === "" ? "" : turn.q, said:text, fixed:fixed !== text ? fixed : "", tips, example:ex, quality:Math.round(q * 100)};
 }
+// =====================================================================================
+// "How to get full marks": the same clear feedback in every part of the app.
+//   1. what you said / wrote, with the mistakes marked
+//   2. the corrected version, with the changes marked
+//   3. exactly what to add or change for full marks
+//   4. a full-marks model answer
+// =====================================================================================
+function fixText(text, typed){
+  return String(text || "").split(/\n/).map(line => line.split(/(?<=[.!?])\s+/).map(sn => {
+    const s0 = sn.trim(); if (!s0) return "";
+    const m = findMistakes(s0, typed); let f = m.length ? m[0].fixed : s0;
+    if (typed && /^[a-z]/.test(f)) f = f[0].toUpperCase() + f.slice(1);
+    return f;
+  }).filter(Boolean).join(" ")).join("\n");
+}
+// word-by-word comparison: "old" marks what was wrong or missing in the original, "new" marks what was added in the correction
+function diffHTML(a, b, side){
+  const tok = s => String(s || "").split(/(\s+)/).filter(x => x !== "");
+  const A = tok(a), B = tok(b), key = w => w.toLowerCase().replace(/[^a-z0-9']/g, "");
+  const n = A.length, m = B.length, L = Array.from({length:n + 1}, () => new Array(m + 1).fill(0));
+  for (let i = n - 1; i >= 0; i--) for (let j = m - 1; j >= 0; j--)
+    L[i][j] = A[i] === B[j] ? L[i + 1][j + 1] + 1 : Math.max(L[i + 1][j], L[i][j + 1]);
+  let i = 0, j = 0, out = "";
+  const same = (x, y) => x === y;
+  while (i < n && j < m){
+    if (same(A[i], B[j])){ out += esc(side === "old" ? A[i] : B[j]).replace(/\n/g, "<br>"); i++; j++; }
+    else if (L[i + 1][j] >= L[i][j + 1]){ if (side === "old" && A[i].trim()) out += `<del>${esc(A[i])}</del>`; else if (side === "old") out += esc(A[i]).replace(/\n/g, "<br>"); i++; }
+    else { if (side === "new" && B[j].trim()) out += `<ins>${esc(B[j])}</ins>`; else if (side === "new") out += esc(B[j]).replace(/\n/g, "<br>"); j++; }
+  }
+  for (; i < n; i++) out += side === "old" ? (A[i].trim() ? `<del>${esc(A[i])}</del>` : esc(A[i])) : "";
+  for (; j < m; j++) out += side === "new" ? (B[j].trim() ? `<ins>${esc(B[j])}</ins>` : esc(B[j])) : "";
+  return out;
+}
+const BETTER_WORDS = {good:"useful, excellent, helpful", bad:"harmful, poor, difficult", big:"large, huge, significant", nice:"pleasant, friendly, enjoyable",
+  "a lot of":"many, plenty of, a large number of", thing:"issue, point, item", very:"extremely, really, highly", happy:"glad, delighted, proud",
+  important:"essential, vital, key", problem:"challenge, difficulty, issue", get:"receive, obtain, gain", say:"explain, mention, suggest", think:"believe, feel, consider", help:"support, assist"};
+// concrete steps to full marks, from the scores, the points covered, the length and the mistakes
+function fullMarksTodo(o){
+  const out = [], rc = o.rc || {crit:[]}, crit = k => { const c = rc.crit.find(x => x.k === k); return c && c.pct != null ? c.pct : 100; };
+  const text = o.text || "", nW = wordsOf(text).length, low = " " + norm(text) + " ";
+  (o.pts || []).forEach((p, i) => { if (o.cov && !o.cov[i]) out.push(t("fm_point", {p:esc(p[0])})); });
+  if (o.minW && nW < o.minW) out.push(t(o.mode === "speak" ? "fm_longerS" : "fm_longerW", {n:o.minW - nW, m:o.minW}));
+  if (o.errs) out.push(t("fm_errs", {n:o.errs}));
+  if (o.typedCaps) out.push(t("rv_caps"));
+  const conns = (text.match(CONNECT_ALL) || []).length;
+  if (crit("flow") < 85 || crit("org") < 85){
+    if (conns < 3) out.push(t("fm_link"));
+    if (o.mode === "write" && o.kind !== "short" && !/\n\s*\n/.test(text.trim()) && nW > 60) out.push(t("fm_paras"));
+  }
+  if (crit("gram") < 85 && !(text.match(COMPLEX) || []).length) out.push(t("fm_complex"));
+  if (crit("words") < 85){
+    const basic = Object.keys(BETTER_WORDS).filter(w => low.includes(" " + w + " ")).slice(0, 3);
+    if (basic.length) out.push(t("fm_words", {list:basic.map(w => `<b>${w}</b> → ${BETTER_WORDS[w]}`).join("; ")}));
+    else out.push(t("fm_words2"));
+  }
+  if (o.mode === "speak" && crit("clear") < 70) out.push(t("fm_clear"));
+  (o.extra || []).forEach(x => out.push(x));
+  if (!out.length) out.push(t("fm_full"));
+  return out;
+}
+function fullMarksCard(o){
+  // o: {mode:"speak"|"write", text, typed, model, todo:[...], target (read aloud: the text to read)}
+  const said = String(o.text || "").trim();
+  const fixed = o.target || fixText(said, o.typed);
+  const changed = said && norm(fixed) !== norm(said);
+  window.__fmModel = o.model || "";
+  return `<div class="card fm"><p class="q">🏁 ${t("fmTitle")}</p>
+    <p class="fmlab">${o.mode === "speak" ? "🗣️ " + t("fmYouSaid") : "✍️ " + t("fmYouWrote")}</p><div class="fmtext">${said ? diffHTML(said, fixed, "old") : "—"}</div>
+    ${changed ? `<p class="fmlab">✏️ ${t(o.target ? "fmShouldRead" : "fmCorrected")}</p><div class="fmtext">${diffHTML(said, fixed, "new")}</div>` : said ? `<p class="small">✅ ${t("fmNoErr")}</p>` : ""}
+    <p class="fmlab">🎯 ${t("fmTodo")}</p><ul class="small fmtodo">${(o.todo || []).map(x => `<li>${x}</li>`).join("")}</ul>
+    ${o.model ? `<p class="fmlab">🏆 ${t("fmModel")}</p><div class="model">${slotHTML(o.model).replace(/\n/g, "<br>")}</div>${o.mode === "speak" ? `<button class="btn ghost" data-a="fmHear">🔊 ${t("play")}</button>` : ""}` : ""}
+  </div>`;
+}
+// a full-marks pattern for a conversation answer (when no AI teacher is available): the learner's own
+// corrected words, plus the parts that earn full marks (a reason, an example), with gaps to fill
+function modelAnswer(q, said, lv, typed){
+  const yesno = YESNO.test(said || ""), lvI = LEVELS.indexOf(lv || "A2");
+  let base = yesno || wordsOf(said || "").length < 2 ? openerFromQuestion(q || "") : fixText(said, typed).replace(/[.!?]+\s*$/, "");
+  if (!yesno && wordsOf(said || "").length === 1 && /⟨[^⟩]*⟩/.test(base)) base = base.replace(/⟨[^⟩]*⟩/, String(said).trim().replace(/[.!?]+$/, ""));
+  // a fragment ("because is good", "in camp") becomes a full sentence built on the question
+  if (!yesno && /^(because|in|at|on|near|with|by|for|to)\b/i.test(base) && wordsOf(base).length < 8){
+    const op = openerFromQuestion(q || ""), frag = base.replace(/^because\s+(is|was)\b/i, "because it $1");
+    if (/^because\b/i.test(frag)) base = op.replace(/\s*⟨[^⟩]*⟩\s*/g, " ").trim() + " " + frag.charAt(0).toLowerCase() + frag.slice(1);
+    else if (/\b(in|at|on|near|with|by|for|to) ⟨[^⟩]*⟩/.test(op)) base = op.replace(/\b(in|at|on|near|with|by|for|to) ⟨[^⟩]*⟩/, frag.charAt(0).toLowerCase() + frag.slice(1));
+    else base = op.replace(/⟨[^⟩]*⟩/, frag);
+  }
+  const parts = [base], greet = /^(i'm doing well|i'm fine|hello|hi)\b/i.test(base);
+  const opinion = /^\s*why\b/i.test(q || "") || /\b(like|love|prefer|enjoy|want|think|believe|chose|choose|favou?rite|best|hope)\b/i.test(base);
+  if (greet) parts[0] += ". ⟨Ask them a question back, e.g. And you?⟩";
+  else if (opinion && !/\b(because|since|so|as)\b/i.test(base)) parts[0] += " because ⟨your reason⟩";
+  else if (!opinion && wordsOf(base).length < 10) parts[0] += ", and ⟨one more detail⟩";
+  if (lvI >= 1 && opinion && !/\b(for example|for instance|such as)\b/i.test(base)) parts.push("For example, ⟨a real detail from your life⟩");
+  if (lvI >= 3 && !/\b(however|although|but|on the other hand)\b/i.test(base)) parts.push("However, ⟨another side or a small problem⟩");
+  return parts.map(x => x.replace(/^\s*[a-z]/, c => c.toUpperCase())).join(". ") + ".";
+}
+function openerFromQuestion(q){
+  const s = q.trim();
+  let m;
+  if (/how are you|how is your day/i.test(s)) return "I'm doing well, thank you";
+  if ((m = s.match(/why did you choose (?:this|the) (\w+)/i))) return `I chose this ${m[1]}`;
+  if ((m = s.match(/what do you like (?:most )?about ([^?]+)\?/i))) return `What I like most about ${m[1]} is ⟨one thing⟩`;
+  if ((m = s.match(/what(?:'s| is) your favou?rite ([^?]+)\?/i))) return `My favourite ${m[1]} is ⟨name it⟩`;
+  if ((m = s.match(/where do you (\w+)/i))) return `I ${m[1]} in ⟨place⟩`;
+  if ((m = s.match(/do you (like|enjoy|have|play|want|know|think) ([^?]+)\?/i))) return `Yes, I ${m[1]} ${m[2]}`;
+  if ((m = s.match(/when did you ([^?]+)\?/i))) return `I ${m[1]} ⟨when⟩`;
+  if ((m = s.match(/what do you (\w+)/i))) return `I ${m[1]} ⟨your answer⟩`;
+  if (/tell me (?:more |a little more )?about|can you tell me more|say more/i.test(s)) return "⟨Your main idea in a full sentence⟩";
+  return "⟨Your answer in a full sentence⟩";
+}
+const slotHTML = s => esc(s).replace(/⟨([^⟩]*)⟩/g, '<span class="slot">$1</span>');
+
 function analyzeConvo(extra){
   const cv = convoById(C.id); const mine = C.log.filter(x => x.who === "me" && !x.skip);
   const words = mine.flatMap(x => x.text.split(/\s+/).filter(Boolean));
@@ -1430,6 +1617,10 @@ function analyzeConvo(extra){
   // capped by how much the learner actually said, so short or empty talks can't score high.
   const aiFix = {}; if (extra) (extra.corrections || []).forEach(c => aiFix[c.orig] = c.fixed);
   const review = mine.map((x, i) => reviewTurn(Object.assign({}, x, {aiChecked:!!extra}), cv, lv, i ? mine[i - 1].text : "", aiFix[x.text]));
+  // a full-marks version of every answer: from the AI teacher when available, otherwise a pattern built from the learner's own words
+  const aiBetter = {}; if (extra) (extra.better || []).forEach(b => { if (b && b.orig && b.model) aiBetter[b.orig] = b.model; });
+  review.forEach((v, i) => { const x = mine[i];
+    v.model = aiBetter[x.text] || (v.example && !/\.\.\.|…/.test(v.example) && wordsOf(v.example).length >= 6 ? v.example : modelAnswer(x.q || v.q, x.text, lv, x.how === "typed")); });
   const qSum = review.reduce((a, r) => a + r.quality, 0);
   let score = Math.round(qSum / Math.max(asked, mine.length, 1));
   const cap = words.length < 15 ? 35 : words.length < 30 ? 55 : words.length < 60 ? 75 : 100;
@@ -1503,9 +1694,14 @@ function convListen(){
   const delay = Date.now() - C.lastPartnerAt - C.lastPartnerWords * 400;
   if (delay > 8000) C.hes++;
   try {
-    const r = newRec(); convRec = r; r.continuous = true; r.interimResults = false;
-    let txt = ""; const t0 = Date.now();
-    r.onresult = e => { for (let i = e.resultIndex; i < e.results.length; i++) if (e.results[i].isFinal){ txt += e.results[i][0].transcript + " "; const cf = e.results[i][0].confidence; if (cf > 0){ C.confSum = (C.confSum || 0) + cf; C.confN = (C.confN || 0) + 1; } } };
+    const r = newRec(); convRec = r; r.continuous = true; r.interimResults = true;
+    let txt = ""; const t0 = Date.now(); let lastHeard = 0;
+    // sends by itself: after about 3 seconds of silence once you have spoken, or after 60 seconds
+    const auto = setInterval(() => { if (convRec !== r || !C){ clearInterval(auto); return; }
+      if ((lastHeard && Date.now() - lastHeard > 3000) || Date.now() - t0 > 60000){ clearInterval(auto); try { r.stop(); } catch(e){} } }, 400);
+    r.onresult = e => { lastHeard = Date.now(); let im = "";
+      for (let i = e.resultIndex; i < e.results.length; i++){ if (e.results[i].isFinal){ txt += e.results[i][0].transcript + " "; const cf = e.results[i][0].confidence; if (cf > 0){ C.confSum = (C.confSum || 0) + cf; C.confN = (C.confN || 0) + 1; } } else im += e.results[i][0].transcript; }
+      const el = document.getElementById("convlive"); if (el) el.textContent = (txt + im).trim(); };
     r.onerror = () => { if (!C) return; setAv("nod", false); C.listening = false; C.mode = "typed"; C.voiceFail = true; render(); };
     r.onend = () => { if (!C || convRec !== r) return; setAv("nod", false); C.listening = false; convRec = null; if (txt.trim()) learnerSays(txt, "voice", Date.now() - t0); render(); scrollChat(); };
     r.start(); C.listening = true; if (C.video) setAv("nod", true); render();
@@ -1717,8 +1913,13 @@ const SCREENS = {
       const m = r.s >= 0.8 ? ["good","✓",t("rvGood")] : r.s >= 0.4 ? ["mid","◐",t("rvMid")] : ["no","→",t("rvNo")];
       return `<div class="card"><div class="row"><span class="chip">${SKI[it.sk]} ${it.lv}</span><span class="grow"></span><span class="mark ${m[0]}">${m[1]} ${m[2]}</span></div>
         <p class="q" style="margin-top:10px">${esc(qText(it))}</p>
-        <p class="small muted" style="margin-top:8px">${t("yourAns")}</p><p>${esc(r.ans || "—")}</p>
-        <p class="small muted" style="margin-top:8px">${(it.t==="free"||it.t==="describe") ? t("model") : t("correct")}</p><p>${esc(correctText(it))}</p></div>`;
+        ${(() => { const ans = String(r.ans || "").trim(), open = it.t === "free" || it.t === "describe", textual = /^(dict|fix|repeat|aloud|build)$/.test(it.t) && ans && !/^\(/.test(ans);
+          if (open && ans && !/^\(/.test(ans)){ const f = fixText(ans, it.sk !== "speak"); return `<p class="fmlab">${t("fmYouWrote")}</p><div class="fmtext">${diffHTML(ans, f, "old")}</div>
+            ${norm(f) !== norm(ans) ? `<p class="fmlab">✏️ ${t("fmCorrected")}</p><div class="fmtext">${diffHTML(ans, f, "new")}</div>` : `<p class="small">✅ ${t("fmNoErr")}</p>`}
+            <p class="fmlab">🏆 ${t("fmModel")}</p><div class="model">${esc(correctText(it))}</div>`; }
+          if (textual && r.s < 0.999){ const c = correctText(it); return `<p class="fmlab">${t("yourAns")}</p><div class="fmtext">${diffHTML(ans, c, "old")}</div><p class="fmlab">✅ ${t("correct")}</p><div class="fmtext">${diffHTML(ans, c, "new")}</div>`; }
+          return `<p class="small muted" style="margin-top:8px">${t("yourAns")}</p><p>${esc(r.ans || "—")}</p>
+            <p class="small muted" style="margin-top:8px">${open ? t("model") : t("correct")}</p><p>${esc(correctText(it))}</p>`; })()}</div>`;
     }).join("")}</main><div class="foot"><button class="btn primary" data-a="goResults">${t("back")}</button></div>`;
   },
   home(){
@@ -1807,7 +2008,7 @@ const SCREENS = {
           ? `<div class="row"><button class="iconbtn ghostbtn" data-a="convHint" aria-label="${t("hint")}">💡</button>
              <button class="rec ${C.listening?"live":""}" data-a="convMic" aria-label="${t("tapMic")}">${C.listening?"⏹":"🎙️"}</button>
              <button class="iconbtn ghostbtn" data-a="convType" aria-label="${t("typeMsg")}">⌨️</button></div>
-             <p class="center muted small">${C.listening ? t("listeningNow") : t("tapMic")}</p>`
+             <p class="center muted small">${C.listening ? t("listeningNow") + (C.handsFree ? " · " + t("autoSendConv") : "") : C.handsFree ? t("handsFreeOn") : t("tapMic")}</p>${C.listening ? `<p class="livetext" id="convlive"></p>` : ""}`
           : `<div class="row"><button class="iconbtn ghostbtn" data-a="convHint" aria-label="${t("hint")}">💡</button>
              <input type="text" id="cin" placeholder="${t("typeMsg")}" autocomplete="off" autocorrect="off" spellcheck="false" class="grow">
              <button class="iconbtn sendbtn" data-a="convSend" aria-label="${t("send")}">➤</button>
@@ -1845,7 +2046,7 @@ const SCREENS = {
           <p><span class="qbadge">${v.quality >= 70 ? "✓" : v.quality >= 45 ? "~" : "✗"} ${v.quality}%</span> ${t("youSaid")}: <b>${esc(v.said)}</b></p>
           ${v.fixed ? `<p class="small">✏️ ${t("sayInstead")} <b>${esc(v.fixed)}</b></p>` : ""}
           ${v.tips.length ? `<ul class="small">${v.tips.map(tp => `<li>${t(tp.k, {n:tp.n, m:tp.m})}</li>`).join("")}</ul>` : `<p class="small">👍 ${t("rv_good")}</p>`}
-          ${v.example && v.quality < 70 ? `<p class="small">💬 ${t("strongerEx")} <i>${esc(v.example)}</i></p>` : ""}</div>`).join("")}</div>` : ""}
+          ${v.quality < 90 && (v.model || v.example) ? `<div class="fmconv"><p class="small">🏆 <b>${t("fmConv")}</b></p><p class="model small">${slotHTML(v.model || v.example)}</p>${/⟨/.test(v.model || "") ? `<p class="small muted">${t("fmSlots")}</p>` : ""}</div>` : ""}</div>`).join("")}</div>` : ""}
       ${r.rc ? critBlock(r.rc) : ""}
       <div class="card"><p class="q">🛠️ ${t("toFix")}</p>
         ${r.mistakes.length ? r.mistakes.map((m,i)=>`<div class="mk"><p class="muted small">${t("yourAns")}</p><p>${esc(m.orig)}</p>
@@ -1972,7 +2173,7 @@ const A = {
   skipTest(){ S.results = {listen:0,read:0,write:0,speak:0}; go("home"); },
   startTest(){ newTest(); S.screen = "test"; render(); window.scrollTo(0,0); },
   tsel(v){ T.sel = +v; render(); },
-  testNext(){ testNext(); },
+  testNext(){ if (T && T.listening && recog){ const it = T.cur; try { recog.stop(); } catch(e){} setTimeout(() => { if (T && T.cur === it) testNext(); }, 900); return; } testNext(); },
   askLeave(){ sheet = {q:t("leaveQ"), buttons:`<button class="btn primary" data-a="closeSheet">${t("stay")}</button><button class="btn ghost" data-a="leaveTest">${t("leave")}</button>`}; render(); },
   closeSheet(){ sheet = null; render(); },
   leaveTest(){ sheet = null; stopRecog(); if (T) T.secEnd = 0; T = null; Rec.reset(); go(S.results ? "home" : "choice"); },
@@ -1998,7 +2199,11 @@ const A = {
   tmulti(v){ const i = +v; T.multi = T.multi.includes(i) ? T.multi.filter(x => x !== i) : T.multi.concat(i); render(); },
   tpick(v){ T.picked.push(+v); render(); },
   tunpick(v){ T.picked.splice(+v, 1); render(); },
-  tplay(){ if (T.plays >= 2){ toast(t("twoPlays")); return; } T.plays++; speak(T.cur.audio); render(); },
+  tplay(){ if (T.plays >= 2){ toast(t("twoPlays")); return; } T.plays++; const it = T.cur;
+    if (it.sk === "speak" && it.t === "repeat"){   // listen, then the microphone opens by itself
+      if (T.listening){ try { recog && recog.abort(); } catch(e){} recog = null; T.listening = false; }
+      playLines([["f", it.say || it.audio]], () => {}, () => { if (T && T.cur === it && !T.listening && !T.speechFail) { T.heard = ""; startRecog(); } }); render(); return; }
+    speak(it.audio); render(); },
   recT(){ if (T.listening){ try { recog && recog.stop(); } catch(e){} } else { T.heard = ""; startRecog(); } },
   goResults(){ go("results"); },
   goReview(){ go("review"); },
@@ -2037,7 +2242,7 @@ const A = {
     }
     sheet = null; stopConvListen(); camOff(); startConvo(id, mode || "audio", {topic}); S.screen = "convo"; save(); render(); scrollChat(); },
   resumeConvo(){ C = JSON.parse(JSON.stringify(S.convo)); C.listening = false; C.cam = false; AV = {talking:false, smile:false, laugh:false, nod:false}; S.screen = "convo"; save(); render(); scrollChat(); const last = C.log.filter(x => x.who === "them").slice(-1)[0]; if (C.ai){ C.thinking = false; C.ending = false; } const lastAny = C.log.slice(-1)[0]; if (C.ai && lastAny && lastAny.who === "me") aiReply(); else if (last) convSay(last.text); },
-  convMic(){ if (C.listening){ try { convRec && convRec.stop(); } catch(e){} } else convListen(); },
+  convMic(){ if (C.listening){ try { convRec && convRec.stop(); } catch(e){} } else { C.handsFree = true; convListen(); } },
   convType(){ C.mode = "typed"; render(); scrollChat(); const el = document.getElementById("cin"); if (el) el.focus(); },
   convVoice(){ C.mode = "voice"; render(); scrollChat(); },
   convSend(){ const el = document.getElementById("cin"); if (!el || !el.value.trim()) return; learnerSays(el.value, "typed"); render(); scrollChat(); const el2 = document.getElementById("cin"); if (el2) el2.focus(); },
@@ -2057,16 +2262,17 @@ const A = {
 // =====================================================================
 // Exam skills: practice in the task styles that international English
 // exams use, scored on four criteria like an examiner, with an estimate
-// of where the learner stands. Our own tasks and wording; not IELTS or TOEFL material.
+// of where the learner stands. Our own tasks and wording.
 // =====================================================================
 Object.assign(TX, {
   examTitle:["Exam skills","Ubumenyi bw'ibizamini"],
   examHome:["Practise like the big English exams and see your criteria scores.","Itoze nk'uko ibizamini binini by'Icyongereza bimeze, urebe amanota ya buri gipimo."],
   examIntro:["These tasks work like the ones in international English exams. Each answer is scored on four things examiners look at.","Ibi bikorwa bimeze nk'ibyo mu bizamini mpuzamahanga by'Icyongereza. Buri gisubizo gitangirwa amanota ku bintu bine abakosora bareba."],
   readyTitle:["Exam readiness","Kwitegura ibizamini"],
-  readyNote:["Estimate from your SautiLearn levels, not an official score. Check what your university or scholarship asks for. IELTS™ and TOEFL® belong to their owners; SautiLearn is not connected to them.","Ni igereranya rishingiye ku nzego zawe za SautiLearn, si amanota yemewe. Reba ibyo kaminuza cyangwa buruse yawe isaba. IELTS™ na TOEFL® ni iby'ba nyirabyo; SautiLearn ntaho ihuriye na byo."],
-  readyIelts:["IELTS band (about)","Urwego rwa IELTS (hafi)"],
-  readyToefl:["TOEFL iBT 1–6 (about)","TOEFL iBT 1–6 (hafi)"],
+  readyNote:["Estimate from your SautiLearn levels, not an official score. Most universities ask for B2; many scholarships ask for B2 or C1. Check what your school or scholarship needs.","Ni igereranya rishingiye ku nzego zawe za SautiLearn, si amanota yemewe. Kaminuza nyinshi zisaba B2; buruse nyinshi zisaba B2 cyangwa C1. Reba icyo ishuri cyangwa buruse bisaba."],
+  readyFor:["Enough for","Bihagije kuri"], readyLevel:["Level","Urwego"],
+  rf_A1:["Keep building the basics","Komeza wubake ibanze"], rf_A2:["Everyday conversations","Ibiganiro bya buri munsi"], rf_B1:["Training courses and many jobs","Amahugurwa n'akazi kenshi"],
+  rf_B2:["Most university courses","Amasomo menshi ya kaminuza"], rf_C1:["Top universities and scholarships","Kaminuza zikomeye na buruse"], rf_C2:["Any study or work in English","Kwiga cyangwa gukora byose mu Cyongereza"],
   below4:["below 4.0","munsi ya 4.0"],
   bsTitle:["Build a sentence","Kora interuro"],
   bsDesc:["Put the words in order to answer. Grammar and word order.","Shyira amagambo ku murongo usubize. Ikibonezamvugo n'urutonde rw'amagambo."],
@@ -2132,24 +2338,14 @@ Object.assign(TX, {
   missing:["missing","ntibyavuzweho"]
 });
 
-// ---------- estimates for exam readiness (approximate, published CEFR alignments) ----------
-const IELTS_CEFR = {B1:[4.0,5.0], B2:[5.5,6.5], C1:[7.0,8.0], C2:[8.5,9.0]};
-const TOEFL_CEFR = {A1:[1,1.5], A2:[2,2.5], B1:[3,3.5], B2:[4,4.5], C1:[5,5.5], C2:[6,6]};
-function examEst(pct){
-  const lv = levelOf(pct), b = BANDS.find(x => x[0] === lv);
-  const f = Math.max(0, Math.min(1, (pct - b[1]) / Math.max(1, b[2] - b[1])));
-  const half = (lo, hi) => Math.round((lo + f * (hi - lo)) * 2) / 2;
-  const ie = IELTS_CEFR[lv] ? half(...IELTS_CEFR[lv]).toFixed(1) : t("below4");
-  const to = half(...TOEFL_CEFR[lv]);
-  return {lv, ielts:ie, toefl:Number.isInteger(to) ? String(to) : to.toFixed(1)};
-}
+// ---------- exam readiness: the level and what it is usually enough for ----------
 function readinessCard(){
   if (!S.results) return "";
-  const r = scores(), o = overall(), eo = examEst(o);
+  const r = scores(), o = overall(), lo = levelOf(o);
   return `<div class="card ready"><p class="q">🎓 ${t("readyTitle")}</p>
-    <div class="readyrow head"><span></span><b>CEFR</b><b>IELTS</b><b>TOEFL</b></div>
-    <div class="readyrow tot"><span>${t("overall")}</span><b>${eo.lv}</b><b>${eo.ielts}</b><b>${eo.toefl}</b></div>
-    ${SK.map(k => { const e = examEst(r[k]); return `<div class="readyrow"><span>${SKI[k]} ${t(k)}</span><b>${e.lv}</b><b>${e.ielts}</b><b>${e.toefl}</b></div>`; }).join("")}
+    <div class="readyrow head"><span></span><b>${t("readyLevel")}</b><b style="grid-column:span 2">${t("readyFor")}</b></div>
+    <div class="readyrow tot"><span>${t("overall")}</span><b>${lo}</b><b style="grid-column:span 2">${t("rf_" + lo)}</b></div>
+    ${SK.map(k => { const l = levelOf(r[k]); return `<div class="readyrow"><span>${SKI[k]} ${t(k)}</span><b>${l}</b><b style="grid-column:span 2">${t("rf_" + l)}</b></div>`; }).join("")}
     <p class="muted small" style="margin-top:8px">${t("readyNote")}</p></div>`;
 }
 
@@ -2272,10 +2468,10 @@ function bsNext(){
 
 // ---------- Long turn: topic card, 1 minute to plan, up to 2 minutes to talk ----------
 const CUES = [
-  {lv:"A2", topic:"Describe your favourite food.", pts:[["what it is", /\b(is|it'?s|called|my favou?rite)\b/i], ["how it is made", /\b(cook|made|make|boil|fry|mix|put|need)\w*/i], ["when you eat it", /\b(eat|have) it\b|\b(morning|evening|lunch|dinner|sunday|weekend|every|when)\b/i], ["why you like it", /\b(because|delicious|tasty|like|love)\b/i]], q:"Do you cook it yourself?"},
-  {lv:"B1", topic:"Describe a person who has helped you.", pts:[["who the person is", /\b(he|she|my|teacher|friend|mother|father|uncle|aunt|neighbou?r)\b/i], ["how you know them", /\b(know|met|since|for \w+ years|live|school)\b/i], ["what they did to help", /\b(help|helped|taught|gave|showed|support)\w*/i], ["how you felt about it", /\b(felt|feel|happy|grateful|thankful|proud|thank)\b/i]], q:"Do you still see this person?"},
-  {lv:"B2", topic:"Describe a skill you would like to learn.", pts:[["what the skill is", /\b(skill|learn|how to)\b/i], ["why you want to learn it", /\b(because|so that|in order to|want|would like)\b/i], ["how you would learn it", /\b(course|practi[cs]e|teacher|online|video|book|class|study)\w*/i], ["how it would change your life", /\b(future|job|career|change|help me|would|could|life)\b/i]], q:"Is it easy to learn new skills where you live?"},
-  {lv:"C1", topic:"Describe a change that would improve your community.", pts:[["what the change is", /\b(change|improve|build|start|introduce|create)\w*/i], ["who would benefit", /\b(young|children|women|people|students|families|everyone|community|elderly)\b/i], ["what problems it might face", /\b(problem|challenge|difficult|cost|money|however|although|risk)\w*/i], ["why it matters to you", /\b(because|matter|important|believe|personally|for me)\b/i]], q:"Who should be responsible for making this change?"}
+  {lv:"A2", topic:"Describe your favourite food.", model:"My favourite food is isombe, which is made from cassava leaves. To cook it, my mother pounds the leaves and boils them for a long time, and then she adds groundnut paste, onions and a little palm oil. We usually eat it on Sundays with rice or sweet potatoes, because it takes a lot of time to prepare. I love it because it is tasty and healthy, and it reminds me of family meals at home. For example, last Sunday all my cousins came, and we finished two big pots!", pts:[["what it is", /\b(is|it'?s|called|my favou?rite)\b/i], ["how it is made", /\b(cook|made|make|boil|fry|mix|put|need)\w*/i], ["when you eat it", /\b(eat|have) it\b|\b(morning|evening|lunch|dinner|sunday|weekend|every|when)\b/i], ["why you like it", /\b(because|delicious|tasty|like|love)\b/i]], q:"Do you cook it yourself?"},
+  {lv:"B1", topic:"Describe a person who has helped you.", model:"I'd like to talk about my English teacher, Mr Habimana. I have known him for three years, since I started secondary school in the camp. When I first arrived, I was very shy and I couldn't speak English at all. He gave me extra lessons after school and lent me his own books. What I admire most is his patience: he never laughed at my mistakes. Thanks to him, I passed my exams last year, and now I help younger students in the same way.", pts:[["who the person is", /\b(he|she|my|teacher|friend|mother|father|uncle|aunt|neighbou?r)\b/i], ["how you know them", /\b(know|met|since|for \w+ years|live|school)\b/i], ["what they did to help", /\b(help|helped|taught|gave|showed|support)\w*/i], ["how you felt about it", /\b(felt|feel|happy|grateful|thankful|proud|thank)\b/i]], q:"Do you still see this person?"},
+  {lv:"B2", topic:"Describe a skill you would like to learn.", model:"A skill I would really like to learn is computer programming. I want to learn it because more and more jobs need digital skills, and it would allow me to work online, even from the camp. I would learn it through a free online course, and I would practise every evening at the youth centre, where there is internet. I think the most difficult part would be staying motivated without a teacher, so I would join a study group. In the future, I hope to build an app that helps refugees find training opportunities.", pts:[["what the skill is", /\b(skill|learn|how to)\b/i], ["why you want to learn it", /\b(because|so that|in order to|want|would like)\b/i], ["how you would learn it", /\b(course|practi[cs]e|teacher|online|video|book|class|study)\w*/i], ["how it would change your life", /\b(future|job|career|change|help me|would|could|life)\b/i]], q:"Is it easy to learn new skills where you live?"},
+  {lv:"C1", topic:"Describe a change that would improve your community.", model:"One change that would greatly improve my community is a proper library with study spaces and solar lighting. At the moment, many young people have nowhere quiet to study in the evening, so their exam results suffer. A library would benefit students most, but also adults who want to read the news or learn new skills. Of course, it might face problems: it would need funding, books and someone to manage it. However, I believe these challenges could be solved if the community worked with local organisations and asked volunteers to run it. In the long term, it would raise education levels for everyone.", pts:[["what the change is", /\b(change|improve|build|start|introduce|create)\w*/i], ["who would benefit", /\b(young|children|women|people|students|families|everyone|community|elderly)\b/i], ["what problems it might face", /\b(problem|challenge|difficult|cost|money|however|although|risk)\w*/i], ["why it matters to you", /\b(because|matter|important|believe|personally|for me)\b/i]], q:"Who should be responsible for making this change?"}
 ];
 let LT = null, ltRec = null, ltTimer = null;
 function ltNew(){
@@ -2455,8 +2651,8 @@ Object.assign(SCREENS, {
     return topBar({back:"examBack", title:t("ltTitle")}) + `<main>
       <div class="overall"><span>${esc(cue.topic)}</span><span class="num">${LT.rc.lv} · ${LT.rc.pct}%</span>${bar(LT.rc.pct)}
         <span class="small">${t("spokeFor",{s:LT.secs})}${LT.wpm ? " · " + t("pace",{n:LT.wpm}) : ""}</span></div>
-      ${integNote()}${critBlock(LT.rc)}${pointsCard(cue.pts, LT.covered)}${mistakesCard(LT.mistakes)}
-      <div class="card"><p class="q">🗒 ${t("youSaid")}</p><p>${esc(LT.text || "—")}</p></div>
+      ${integNote()}${fullMarksCard({mode:"speak", text:LT.text, typed:LT.typed, model:cue.model, todo:fullMarksTodo({mode:"speak", rc:LT.rc, text:LT.text, pts:cue.pts, cov:LT.covered, minW:{A2:80, B1:120, B2:160, C1:200}[cue.lv] || 120, errs:(LT.mistakes || []).length})})}
+      ${critBlock(LT.rc)}${mistakesCard(LT.mistakes)}
       <div class="card"><p class="small muted">💬 ${t("followQ")}</p><p class="q">${esc(cue.q)} <button class="say" data-a="ltHearQ" aria-label="🔊">🔊</button></p></div></main>
       <div class="foot"><button class="btn ghost" data-a="ltStartCard">${t("tryAnother")}</button><button class="btn primary" data-a="examBack">${t("examBack")}</button></div>`;
   },
@@ -2475,9 +2671,9 @@ Object.assign(SCREENS, {
     const task = WTASKS[WT.task];
     return topBar({back:"examBack", title:t("wtTitle")}) + `<main>
       <div class="overall"><span>${esc(task.title)} · ${t("wordsN",{n:WT.nW})}</span><span class="num">${WT.rc.lv} · ${WT.rc.pct}%</span>${bar(WT.rc.pct)}</div>
-      ${critBlock(WT.rc)}${pointsCard(task.pts, WT.covered)}${mistakesCard(WT.mistakes)}
+      ${fullMarksCard({mode:"write", text:WT.text, typed:true, model:task.model, todo:fullMarksTodo({mode:"write", rc:WT.rc, text:WT.text, pts:task.pts, cov:WT.covered, minW:task.min, errs:(WT.mistakes || []).length})})}
       ${WT.tip ? `<p class="note small">💡 <b>${t("tipLbl")}:</b> ${esc(WT.tip)}</p>` : ""}
-      <div class="card"><p class="q">⭐ ${t("modelAns")}</p><p class="model">${esc(task.model).replace(/\n/g, "<br>")}</p></div></main>
+      ${critBlock(WT.rc)}${mistakesCard(WT.mistakes)}</main>
       <div class="foot"><button class="btn ghost" data-a="wtStart">${t("tryAnother")}</button><button class="btn primary" data-a="examBack">${t("examBack")}</button></div>`;
   }
 });
@@ -2806,7 +3002,7 @@ Object.assign(TX, {
 });
 
 // ---------------- content ----------------
-// ================= LISTENING: one short recording per question (Duolingo style), and   =================
+// ================= LISTENING: one short recording per question, and             =================
 // ================= advanced conversations heard ONCE, then several questions.           =================
 // New items are made automatically: a generator builds fresh questions from real-life
 // situations (names, times, prices, days and places change every time), a content pack
@@ -3026,17 +3222,16 @@ function playLines(lines, onLine, onDone){
 }
 
 // =====================================================================================
-// LISTENING LAB — built on the real exams (IELTS Listening parts 1-4, TOEFL iBT 2026 listening,
-// Duolingo English Test "Listen and Type" and "Interactive Listening").
+// LISTENING LAB — built like international English exams.
 // Task kinds:
-//   type      Listen and Type (DET): type exactly what you hear
+//   type      listen and type exactly what you hear
 //   clip      a short recording + a question
-//   form      IELTS Part 1: fill in a form while a conversation plays ONCE (with corrections as traps)
-//   respond   TOEFL "Listen and Choose a Response" / DET "Listen and Respond": hear one line, pick the best reply
-//   announce  TOEFL announcement / IELTS Part 2 monologue: purpose, details, what to do next
-//   lecture   IELTS Part 4 / TOEFL academic talk: note completion + questions on ideas and organisation
-//   discuss   IELTS Part 3: two speakers; who says what, opinions, choose TWO
-//   interact  DET Interactive Listening: choose your replies in a live conversation, then summarise it
+//   form      fill in a form while a conversation plays ONCE (with corrections as traps)
+//   respond   hear one line, pick the best reply
+//   announce  a monologue: purpose, details, what to do next
+//   lecture   an academic talk: note completion + questions on ideas and organisation
+//   discuss   two speakers; who says what, opinions, choose TWO
+//   interact  choose your replies in a live conversation, then summarise it
 // =====================================================================================
 const LL_DATA = (() => {
   const R = a => a[Math.floor(Math.random() * a.length)];
@@ -3048,7 +3243,7 @@ const LL_DATA = (() => {
   const sayDigits = s => s.split("").map(d => d === " " ? "," : DIG[+d]).join(" ");
   const fr = n => n.toLocaleString("en-US");
 
-  // ---------- IELTS Part 1 style forms (generated: every form is new) ----------
+  // ---------- Forms (generated: every form is new) ----------
   function genForm(level){
     const g = Math.random() < 0.5 ? "f" : "m", clerk = g === "f" ? "m" : "f";
     const [sur, spelled] = R(SURN), first = R(FIRST[g]);
@@ -3092,7 +3287,7 @@ const LL_DATA = (() => {
       lines, fields:use.map(i => fields[i]), plays:level === "A" ? 2 : 1};
   }
 
-  // ---------- TOEFL / IELTS announcements (generated) ----------
+  // ---------- Announcements (generated) ----------
   function genAnnounce(){
     const [d1, d2] = ["Monday","Tuesday","Wednesday","Thursday","Friday"].sort(() => Math.random() - 0.5);
     const T = R([
@@ -3123,7 +3318,7 @@ const LL_DATA = (() => {
     return {kind:"announce", title:T.title, intro:"You will hear an announcement ONCE. Read the questions first.", lines:T.text.map(x => [T.who, x]), qs:T.qs, plays:1};
   }
 
-  // ---------- Choose a response (TOEFL 2026 / DET): hear one line, choose the best reply ----------
+  // ---------- Choose a response: hear one line, choose the best reply ----------
   const RESP = {
     B:[
       {who:"f", say:"Do you mind if I open the window?", opts:["Not at all, go ahead.","Yes, it's open.","I don't mind the window."], ans:0, why:"'Do you mind…?' — 'Not at all' means you can."},
@@ -3170,7 +3365,7 @@ const LL_DATA = (() => {
     "Not only did the scheme create jobs, but it also improved relations between neighbours.",
     "The lecturer emphasised that correlation does not necessarily imply causation."];
 
-  // ---------- Academic talks (IELTS Part 4 / TOEFL academic talk) ----------
+  // ---------- Academic talks ----------
   const LECT = [
     {title:"Talk: How solar lamps changed evening study", who:"f", text:[
       "Good morning. Today I want to look at a small technology that has had a surprisingly large impact: the solar lamp.",
@@ -3213,7 +3408,7 @@ const LL_DATA = (() => {
          {q:"What is the speaker's conclusion?", opts:["Pits are always best","The best method depends on each farm","Terraces are too old-fashioned"], ans:1, why:"'No single method suits every farm. The choice depends on…'"}]}
   ];
 
-  // ---------- Interactive Listening (DET): choose your replies, then summarise ----------
+  // ---------- Interactive listening: choose your replies, then summarise ----------
   const INTER = [
     {title:"Asking a lecturer about a deadline", scene:"You are a student. You go to see your lecturer, Ms Talia, about your research project.", who:"f", turns:[
       {say:"Hello, come in. What can I do for you?", opts:["I wanted to ask about the project deadline.","I'm doing very well, thank you.","Yes, I can do it."], ans:0},
@@ -3221,6 +3416,7 @@ const LL_DATA = (() => {
       {say:"I'm sorry to hear that. How much have you lost?", opts:["About half of my data analysis, but I still have my notes.","I lost it on Tuesday.","Only my laptop."], ans:0},
       {say:"Well, I can give you an extra week, but you'll need to fill in an extension form today.", opts:["Thank you so much. Where can I get the form?","An extra week is too long.","I don't like forms."], ans:0},
       {say:"At the faculty office. And next time, please save a copy of your work online.", opts:["I will, I've learned my lesson.","The office is closed.","I always lose things."], ans:0}],
+     sumModel:"I went to see my lecturer about my project deadline, which is next Friday, because my laptop broke and I lost about half of my data analysis. She agreed to give me an extra week, but I have to fill in an extension form at the faculty office today. She also advised me to save a copy of my work online in future.",
      sumPts:[["laptop broke / lost work", /\b(laptop|computer)\b.*\b(broke|broken|lost)|\blost\b.*\b(work|data)\b/i], ["extra week / extension", /\b(extra week|one more week|extension|extend|more time)\b/i],
              ["fill in a form at the office", /\bform\b/i], ["save a copy online next time", /\b(save|copy|backup|back up)\b/i]]},
     {title:"Joining a volunteer group", scene:"You want to join a volunteer group that teaches children to read. You talk to the organiser, Rowan.", who:"m", turns:[
@@ -3229,11 +3425,12 @@ const LL_DATA = (() => {
       {say:"That's useful. We meet on Tuesdays and Thursdays after school. Would that suit you?", opts:["Thursdays are fine, but on Tuesdays I have a class.","I suit Tuesdays.","After school is late."], ans:0},
       {say:"No problem. Lots of volunteers only come once a week. There's a short training session first, though.", opts:["When is the next one?","I don't need training.","Training is short."], ans:0},
       {say:"This Saturday at ten, in the library. Bring a notebook.", opts:["Perfect, I'll see you there.","Saturday is far.","I have a library."], ans:0}],
+     sumModel:"I spoke to Rowan, the organiser, because I want to volunteer for the reading project that teaches children to read. I told him I have a year of experience at a Sunday school. The group meets on Tuesdays and Thursdays, but I can only come on Thursdays because I have a class on Tuesdays. Before starting, I must attend a training session this Saturday at ten in the library and bring a notebook.",
      sumPts:[["volunteer for the reading project", /\b(volunteer|reading project|teach(ing)? children)\b/i], ["experience at Sunday school", /\b(sunday school|experience|worked with children)\b/i],
              ["only Thursdays (class on Tuesdays)", /\bthursday/i], ["training on Saturday at the library", /\b(saturday|training)\b/i]]}
   ];
 
-  // ---------- IELTS Part 3 discussions: who says what ----------
+  // ---------- Discussions: who says what ----------
   const DISC = [
     {title:"Discussion: planning a survey", lines:[
       ["f","So, for our project, I think we should interview people at the market. That's where we'll find the most variety."],
@@ -3290,7 +3487,7 @@ function editDist(a, b){ const m = a.length, n = b.length, d = Array.from({lengt
   for (let i = 1; i <= m; i++) for (let j = 1; j <= n; j++) d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); return d[m][n]; }
 const WORDNUM = {zero:0, one:1, two:2, three:3, four:4, five:5, six:6, seven:7, eight:8, nine:9, ten:10, twenty:20, thirty:30, fifty:50};
 function llMarkGap(given, field){
-  // 1 = right, 0.5 = right idea but spelling slip (never for names spelled out), 0 = wrong; IELTS: answers must be spelled correctly
+  // 1 = right, 0.5 = right idea but spelling slip (never for names spelled out), 0 = wrong; exam answers must be spelled correctly
   const g0 = llNum(given).replace(/\b(zero|one|two|three|four|five|six|seven|eight|nine|ten|twenty|thirty|fifty)\b/g, w => WORDNUM[w]);
   if (!g0) return 0;
   if (field.ans.some(a => llNum(a).replace(/\b(zero|one|two|three|four|five|six|seven|eight|nine|ten|twenty|thirty|fifty)\b/g, w => WORDNUM[w]) === g0)) return 1;
@@ -3318,7 +3515,7 @@ function llEnter(){
   if (k.kind === "type" || k.kind === "clip"){ s.stage = "answer"; llClock(LL_SEC[k.kind]); }
   else if (k.kind === "respond"){ s.stage = "answer"; llClock(LL_SEC.respond); setTimeout(() => llPlay(), 350); }
   else if (k.kind === "interact"){ s.stage = "scene"; LL.end = 0; }
-  else { s.stage = "preview"; llClock(30); }   // reading time before the recording, like IELTS
+  else { s.stage = "preview"; llClock(30); }   // reading time before the recording, like in exams
 }
 function llClock(sec){ LL.end = sec ? Date.now() + sec * 1000 : 0; LL.warned = false; startClock(); }
 function llAudioLines(k){ return k.lines || [[k.who || "f", k.text || k.audio || k.say]]; }
@@ -3422,7 +3619,9 @@ Object.assign(SCREENS, {
     let body = "", foot = "";
     if (k.kind === "type"){
       body = `<p class="q">${t("llTypeTask")}</p><div class="row" style="gap:8px">${playBtn()}</div>
-        <textarea id="lltype" placeholder="${t("typeHere")}" ${s.checked ? "disabled" : ""}>${esc(s.typed)}</textarea>${fb}`;
+        <textarea id="lltype" placeholder="${t("typeHere")}" ${s.checked ? "disabled" : ""}>${esc(s.typed)}</textarea>
+        ${s.checked && s.got < 0.999 ? `<div class="card fm"><p class="fmlab">✍️ ${t("fmYouWrote")}</p><div class="fmtext">${s.typed.trim() ? diffHTML(s.typed, k.text, "old") : "—"}</div>
+          <p class="fmlab">✅ ${t("llExact")}</p><div class="fmtext">${diffHTML(s.typed, k.text, "new")}</div><p class="small muted">${t("llTypeHow")}</p></div>` : ""}${fb}`;
       foot = s.checked ? next : checkBtn(false);
     } else if (k.kind === "clip"){
       body = `<div class="row" style="gap:8px">${playBtn()}</div><p class="q">${esc(k.q)}</p>${llOpts(k.opts, s.sel, s.checked ? k.ans : null, "llSel")}${fb}`;
@@ -3445,7 +3644,8 @@ Object.assign(SCREENS, {
       } else {
         body = `<div class="cue"><p class="q">✍️ ${t("llSumTask")}</p><p class="small muted">${esc(k.scene)}</p></div>
           <textarea id="llsum" class="tall" placeholder="${t("writeHere")}" ${s.checked ? "disabled" : ""}>${esc(s.summary)}</textarea>
-          ${s.checked ? `<div class="card"><p class="q">🔑 ${t("llKeyPts")}</p>${k.sumPts.map((p, i) => `<p class="small">${s.sumPts[i] ? "✓" : "✗"} ${esc(p[0])}</p>`).join("")}<p class="small muted">${t("wordsN",{n:s.sumW})} · ${t("errsN",{n:s.sumMk, a:Math.max(0, 100 - 25 * s.sumMk)})}</p></div>` : ""}${fb}`;
+          ${s.checked ? `<div class="card"><p class="q">🔑 ${t("llKeyPts")}</p>${k.sumPts.map((p, i) => `<p class="small">${s.sumPts[i] ? "✓" : "✗ " + t("fm_point", {p:""})} ${esc(p[0])}</p>`).join("")}<p class="small muted">${t("wordsN",{n:s.sumW})} · ${t("errsN",{n:s.sumMk, a:Math.max(0, 100 - 25 * s.sumMk)})}</p></div>
+            ${fullMarksCard({mode:"write", text:s.summary, typed:true, model:k.sumModel, todo:fullMarksTodo({mode:"write", kind:"short", text:s.summary, pts:k.sumPts, cov:s.sumPts, minW:40, errs:s.sumMk})})}` : ""}${fb}`;
         foot = s.checked ? next : checkBtn(false);
       }
     } else {
@@ -3555,7 +3755,7 @@ read:{
        {q:"Online courses are more expensive than university classes. (True / False / Not Given)", opts:["True","False","Not Given"], ans:2, why:"Not Given: cost is never compared."},
        {q:"Complete with ONE word: Learning remains a ___ activity.", gap:["social"], why:"\"Learning remains a social activity.\""},
        {q:"Which is the best title for the text?", opts:["Why online learners need each other","The history of universities","How to buy a cheap phone"], ans:0, why:"The text argues that online learning works when learners have social support."}]},
-  {id:"rC2", title:"The informal economy (IELTS style)", text:"A. In many developing regions, the majority of workers earn their living outside formal employment. Street vendors, tailors, mechanics and market traders operate without contracts, pensions or official registration. Economists call this the informal economy, and estimates suggest it provides more than sixty percent of jobs in sub-Saharan Africa.\nB. For a long time, governments regarded informal work as a problem to be eliminated. Informal businesses paid no taxes and were often seen as obstacles to modern development. Policies therefore focused on moving workers into factories and offices.\nC. More recent research, however, has challenged this view. Studies show that informal enterprises are frequently efficient and innovative, adapting quickly to changing demand. A tailor in a refugee settlement, for example, may switch from school uniforms to wedding clothes within weeks as seasons change.\nD. The real weakness of informal work lies elsewhere: workers have little protection against illness, accidents or sudden loss of income. Consequently, a growing number of experts recommend extending basic social protection, such as health insurance, to informal workers, rather than trying to make their businesses disappear.",
+  {id:"rC2", title:"The informal economy", text:"A. In many developing regions, the majority of workers earn their living outside formal employment. Street vendors, tailors, mechanics and market traders operate without contracts, pensions or official registration. Economists call this the informal economy, and estimates suggest it provides more than sixty percent of jobs in sub-Saharan Africa.\nB. For a long time, governments regarded informal work as a problem to be eliminated. Informal businesses paid no taxes and were often seen as obstacles to modern development. Policies therefore focused on moving workers into factories and offices.\nC. More recent research, however, has challenged this view. Studies show that informal enterprises are frequently efficient and innovative, adapting quickly to changing demand. A tailor in a refugee settlement, for example, may switch from school uniforms to wedding clothes within weeks as seasons change.\nD. The real weakness of informal work lies elsewhere: workers have little protection against illness, accidents or sudden loss of income. Consequently, a growing number of experts recommend extending basic social protection, such as health insurance, to informal workers, rather than trying to make their businesses disappear.",
    qs:[{q:"Choose the best heading for paragraph B.", opts:["A changing attitude","An old policy of removal","Flexibility as a strength","A definition and its scale"], ans:1, why:"B describes how governments wanted to eliminate informal work."},
        {q:"Choose the best heading for paragraph C.", opts:["Flexibility as a strength","The cost of taxes","A definition and its scale","Why factories failed"], ans:0, why:"C: informal businesses are 'efficient and innovative, adapting quickly'."},
        {q:"Choose the best heading for paragraph D.", opts:["Protecting workers, not closing businesses","How to register a business","Wedding clothes","Factory jobs for everyone"], ans:0, why:"D recommends 'extending basic social protection… rather than trying to make their businesses disappear'."},
@@ -3617,7 +3817,7 @@ write:{
  B:[
   {id:"wB1", title:"Complaint to the water committee", prompt:"The water point near your home has been broken for a week. Write an email to the water committee.", pts:[["explain the problem", /\b(broken|not working|doesn'?t work|no water|problem)\b/i], ["say how long", /\b(week|days|since)\b/i], ["explain the effect on people", /\b(walk|far|children|families|difficult|hard|sick)\b/i], ["ask for action", /\b(please|could you|repair|fix|send)\b/i]], min:70, max:120,
    model:"Dear Water Committee,\nI am writing about the water point near Block C, which has been broken since last Monday. Since then, families have had to walk more than thirty minutes to fetch water, and many children are missing school to help them.\nCould you please send someone to repair it as soon as possible? I would be happy to show the technician where the problem is.\nYours faithfully,\nJean Paul"},
-  {id:"wB3", title:"Describe a chart (IELTS Task 1)", prompt:"The chart shows how 500 young people in the camp travel to school. Summarise the main features and make comparisons where relevant.",
+  {id:"wB3", title:"Describe a chart", prompt:"The chart shows how 500 young people in the camp travel to school. Summarise the main features and make comparisons where relevant.",
    chart:{title:"How young people travel to school (%)", unit:"%", bars:[["Walk",58],["Bicycle",22],["Bus",12],["Motorbike",8]]},
    pts:[["an overview (the main trend)", /\b(overall|in general|the majority|most (young people|students|of them)|clearly)\b/i], ["the biggest group (walking)", /\bwalk/i],
         ["a comparison", /\b(than|compared|whereas|while|by contrast|in comparison)\b/i], ["correct numbers", /\b(58|22|12|8)\s?(%|percent|per cent)/i], ["the smallest group", /\bmotorbike|\bmotorcycle/i]], min:80, max:150,
@@ -3626,13 +3826,13 @@ write:{
    model:"In my opinion, both choices can lead to a good life, so young people should choose what fits them. A trade is practical because you can start earning quickly. For example, my cousin learned tailoring in one year and now has her own small shop. However, university opens doors to jobs like nursing or engineering that a trade cannot. In conclusion, the best choice depends on a person's interests and situation."}
  ],
  C:[
-  {id:"wC2", title:"Describe a trend (IELTS Task 1)", prompt:"The chart shows the average number of hours of electricity per day in a refugee settlement from 2020 to 2025. Summarise the main features and make comparisons where relevant.",
+  {id:"wC2", title:"Describe a trend", prompt:"The chart shows the average number of hours of electricity per day in a refugee settlement from 2020 to 2025. Summarise the main features and make comparisons where relevant.",
    chart:{title:"Hours of electricity per day", unit:" h", bars:[["2020",2],["2021",3],["2022",5],["2023",6],["2024",8],["2025",10]]},
    pts:[["an overview of the trend", /\b(overall|in general|steadily|steady|upward|clearly)\b[\s\S]*\b(increas|rose|risen|grew|grown|went up)|\b(increas|rose|grew|went up)\w*\b[\s\S]*\b(overall|steadily|every year|each year)\b/i],
         ["the start and end figures", /\b2\b[\s\S]*\b10\b/], ["the biggest change (2021–2022)", /\b(2021|2022)\b[\s\S]{0,80}\b(sharp|biggest|largest|most|jump|rapid|significant)|\b(sharp|biggest|largest|jump|rapid)\w*\b[\s\S]{0,80}\b(2021|2022)\b/i],
         ["a comparison", /\b(five times|fivefold|times (more|as)|double|doubled|compared|than)\b/i], ["years written correctly", /\b20(20|25)\b/]], min:120, max:200,
    model:"The bar chart illustrates how many hours of electricity a refugee settlement received per day between 2020 and 2025.\nOverall, the supply increased steadily every year, and by the end of the period it was five times higher than at the start.\nIn 2020, residents had only two hours of power a day. This rose slightly to three hours in 2021, before the sharpest increase of the period, to five hours in 2022. Growth then continued at a more moderate pace, reaching six hours in 2023 and eight in 2024.\nBy 2025, the settlement had ten hours of electricity a day, which is double the figure for 2022."},
-  {id:"wC3", title:"Interactive writing (Duolingo)", prompt:"Some people believe young refugees should learn a trade instead of going to university. What is your opinion? Explain why.",
+  {id:"wC3", title:"Two-part writing", prompt:"Some people believe young refugees should learn a trade instead of going to university. What is your opinion? Explain why.",
    pts:[["a clear opinion", /\b(i (strongly |firmly )?(think|believe|agree|disagree)|in my (view|opinion)|i would argue)\b/i], ["reasons", /\b(because|since|as a result|therefore|this means)\b/i], ["an example", /\b(for example|for instance|such as)\b/i], ["the other side", /\b(however|on the other hand|although|admittedly|while)\b/i]], min:90, max:180,
    part2:{prompt:"Follow-up question: What could organisations do to help young people who want to go to university but cannot afford it?", min:40, mins:3,
      pts:[["at least one practical idea", /\b(scholarship|loan|grant|online|course|mentor|fund|fee|laptop|internet|partnership)\w*/i], ["why it would help", /\b(because|so that|this would|this could|which would|in order to)\b/i]]},
@@ -3644,20 +3844,20 @@ write:{
 speak:{
  A:[
   {id:"sA1", kind:"read", title:"Read aloud", text:"My name is Grace. I live in Rwanda. Every morning I walk to school with my friends. My favourite subject is English."},
-  {id:"sA3", kind:"inter", title:"Questions about you (IELTS Part 1)", who:"f", sec:30, prompt:"Answer each question. You will hear it once.",
+  {id:"sA3", kind:"inter", title:"Questions about you", iqModel:["I live in Nyabiheke camp with my mother and my two younger sisters. Our house is near the school, so I can walk there in five minutes.", "In my free time I usually play football with my friends, because it keeps me fit. In the evening I also read English stories on my phone.", "My best friend is Eric. We have known each other since primary school. He is kind and funny, and he always helps me when I have a problem.", "Last weekend I helped my mother at the market on Saturday. On Sunday I went to church, and in the afternoon I watched a football match with my cousins."], who:"f", sec:30, prompt:"Answer each question. You will hear it once.",
    iq:["Where do you live, and who do you live with?", "What do you usually do in your free time?", "Tell me about your best friend.", "What did you do last weekend?"], pts:[]},
   {id:"sA2", kind:"talk", title:"Your day", prompt:"Describe your typical day. What do you do in the morning, afternoon and evening?", pts:[["morning", /\bmorning\b/i], ["afternoon", /\bafternoon\b/i], ["evening", /\b(evening|night)\b/i]],
    model:"In the morning I wake up at six, wash and help my mother. Then I go to school. In the afternoon I study and play football with my friends. In the evening I eat with my family and read before I sleep."}
  ],
  B:[
-  {id:"sB3", kind:"inter", title:"Interactive speaking (Duolingo)", who:"m", sec:35, prompt:"Answer each question. You will hear it once.",
+  {id:"sB3", kind:"inter", title:"Quick questions", iqModel:["Recently I learned how to repair phones. I watched videos online and practised with an old phone, and then a friend who works in a shop gave me some advice.", "I prefer studying in a group, because we can explain difficult things to each other. For example, my friends help me with maths and I help them with English. However, I study alone before exams.", "One problem in my community is that many young people have no work. Young people could help by starting small businesses together, for example a phone-repair or tailoring group, and by teaching each other skills.", "Last month I helped an old neighbour carry water every day when she was sick. I felt proud and happy, because she thanked me and said I was like a grandson to her."], who:"m", sec:35, prompt:"Answer each question. You will hear it once.",
    iq:["Tell me about a skill you learned recently. How did you learn it?", "Do you prefer studying alone or in a group? Why?", "What is one problem in your community, and how could young people help?", "Describe a time when you helped someone. How did you feel?"], pts:[]},
   {id:"sB1", kind:"talk", title:"A person you admire", prompt:"Talk about a person you admire. Who are they, what have they done, and why do you admire them?", pts:[["who they are", /\b(he|she|my|is a)\b/i], ["what they did", /\b(did|helped|started|built|taught|worked|made)\b/i], ["why you admire them", /\b(because|admire|respect|inspire)\b/i]],
    model:"I really admire my aunt. She lost her husband when she was young, but she started a small tailoring business and paid for all her children's school fees. I admire her because she never gave up, and she always finds time to help neighbours too."},
   {id:"sB2", kind:"read", title:"Read aloud", text:"Although the road was muddy after the rain, the students arrived on time. Their teacher thanked them and said that hard work always brings good results."}
  ],
  C:[
-  {id:"sC2", kind:"inter", title:"Discussion (IELTS Part 3)", who:"f", sec:45, prompt:"Answer each question fully: give reasons and examples. You will hear it once.",
+  {id:"sC2", kind:"inter", title:"Discussion questions", iqModel:["I think the main reason is money. Many families need their children to work, so young people leave school early. Another reason is that some schools are far away. For instance, in my camp, secondary students walk more than an hour.", "In my view, it should be shared. Governments should pay most of the fees, because education benefits the whole country. However, families can contribute something small, which makes students take their studies seriously.", "I believe technology will make learning much more flexible. Students will learn online at any time, and artificial intelligence will give each person their own lessons. On the other hand, teachers will still be needed to motivate students.", "It's a difficult choice, but I would say good schools, because education has long-term effects: educated people get better jobs and also understand health better. That said, a community cannot learn if people are sick, so in practice both are essential."], who:"f", sec:45, prompt:"Answer each question fully: give reasons and examples. You will hear it once.",
    iq:["Why do you think some young people find it hard to continue their education?", "Should governments or families be responsible for paying for university? Why?", "How might technology change the way people learn over the next twenty years?", "Is it more important for a community to have good schools or good hospitals? Justify your view."], pts:[]},
   {id:"sC1", kind:"talk", title:"Discuss", prompt:"Some say success depends mainly on talent; others say it depends on hard work and opportunity. Discuss both views and give your own opinion.", pts:[["talent view", /\b(talent|gift|born)\b/i], ["work or opportunity view", /\b(hard work|effort|opportunit|practice|chance)\b/i], ["your own opinion", /\b(i (think|believe|would argue)|in my view|personally)\b/i], ["an example", /\b(for example|for instance|such as)\b/i]],
    model:"Some people argue that talent decides success, since a few people seem to learn music or maths almost effortlessly. However, I believe effort and opportunity matter far more. For example, many brilliant young people in refugee camps never reach university, not for lack of talent but because of missing schools and money. Talent is common; opportunity is rare. So personally, I'd say success is mostly about hard work meeting the right chance."}
@@ -3670,7 +3870,7 @@ const TIPS = {
        B:[["Look for linking words like however, so, because: they show the writer's logic.","Shakisha amagambo ahuza nka however, so, because: yerekana uko umwanditsi atekereza."],["Guess new words from the sentence around them before using a dictionary.","Kekeranya amagambo mashya ukoresheje interuro ziyakikije mbere yo gukoresha inkoranyamagambo."]],
        C:[["Ask: what is the writer's purpose and attitude? Look at word choice.","Ibaze: umwanditsi agamije iki kandi abona ate? Reba amagambo yakoresheje."],["Read longer opinion articles and summarise each in one sentence.","Soma inyandiko ndende z'ibitekerezo, uzivuge mu nteruro imwe."]]},
  listen:{A:[["Listen for numbers, days and names; write them down quickly.","Tegera amatwi imibare, iminsi n'amazina; ubyandike vuba."],["Listen to the same short recording three times: gist, details, check.","Umva amajwi amwe magufi inshuro eshatu: icyo avuga, ibisobanuro, kugenzura."]],
-         B:[["Notice signpost words: however, because, the problem is. The answer is often right after them.","Menya amagambo ayobora: however, because, the problem is. Igisubizo kenshi kiza nyuma yayo."],["Try exam style: play once only, like IELTS and TOEFL.","Gerageza nk'ikizamini: umva inshuro imwe gusa, nka IELTS na TOEFL."]],
+         B:[["Notice signpost words: however, because, the problem is. The answer is often right after them.","Menya amagambo ayobora: however, because, the problem is. Igisubizo kenshi kiza nyuma yayo."],["Try exam style: play once only, like in international exams.","Gerageza nk'ikizamini: umva inshuro imwe gusa, nko mu bizamini mpuzamahanga."]],
          C:[["Listen for the speaker's main point and attitude, not every word.","Tegera icyo uvuga ashaka kuvuga n'uko abibona, si buri jambo."],["Listen to English podcasts or the news at normal speed for 10 minutes a day.","Umva podcast cyangwa amakuru mu Cyongereza ku muvuduko usanzwe iminota 10 ku munsi."]]},
  write:{A:[["Use short, complete sentences: subject + verb + rest.","Koresha interuro ngufi zuzuye: uwakoze + inshinga + ibindi."],["Start sentences with a capital letter and end with a full stop.","Tangiza interuro inyuguti nkuru kandi uzirangize akadomo."]],
         B:[["Plan first: one paragraph per point, then check each point is covered.","Banza utegure: igika kimwe kuri buri ngingo, hanyuma urebe ko buri ngingo yavuzwe."],["Join ideas with because, although, which, so that.","Huza ibitekerezo ukoresheje because, although, which, so that."]],
@@ -3700,6 +3900,10 @@ function prxStart(skill, band){
   startClock();
   go("prx"); window.scrollTo(0, 0);
   if (skill === "speak" && set.prompt) askAloudSoon(set.prompt, set.pts);
+  if (skill === "speak" && set.kind !== "inter"){   // get ready, then recording starts and ends by itself
+    PRX.sstage = "prep"; PRX.prep = set.kind === "read" ? 15 : {A:15, B:20, C:30}[band]; PRX.ansSec = set.kind === "read" ? 60 : PRX.mins * 60;
+    PRX.end = Date.now() + PRX.prep * 1000; PRX.mins = 0; startClock(); render();
+  }
 }
 function prxQClock(sec){ PRX.end = Date.now() + (sec || LQ_SEC[PRX.band]) * 1000; PRX.warned = true; startClock(); }
 const prxMaxPlays = () => S.examOnce ? 1 : 2;
@@ -3922,10 +4126,13 @@ Object.assign(SCREENS, {
     const task = set.kind === "read" ? `<p class="muted small">${t("speakRead")}</p><div class="passage" style="font-size:20px">${esc(set.text)}</div>
         <button class="btn ghost" data-a="prxHear">🔊 ${t("listenFirst") || "Listen first"}</button>`
       : `<div class="cue"><p class="q">${esc(set.prompt)} ${hearBtn("prxHearQ")}</p><ul>${set.pts.map(p => `<li>${esc(p[0])}</li>`).join("")}</ul></div><p class="muted small">${t("speakTalk")}</p>`;
-    const live = PRX.typed ? `<p class="note small">${micHelp() ? micHelp() + " " + t("kbMic") : t("noMicTalk")}</p><textarea id="prxtext" data-prx="text" placeholder="${t("typeHere")}" spellcheck="false">${esc(PRX.text)}</textarea>`
-      : PRX.rec ? `<div class="livebox"><span class="dot"></span> ${t("listeningLive")}</div><p class="livetext" id="prxlive">${esc(PRX.finals.join(" "))}</p>` : "";
-    const btn = PRX.typed ? `<button class="btn primary big" data-a="prxSpeakDone">${t("submit")}</button>`
-      : PRX.rec ? `<button class="btn primary big" data-a="prxSpeakDone">⏹ ${t("stopRec")}</button>` : `<button class="btn sunbtn big" data-a="prxRecStart">🎤 ${t("startRec")}</button>`;
+    const prep = PRX.sstage === "prep";
+    const live = prep ? `<p class="note small">⏳ ${t(PRX.typed ? "prepType" : "prepRec", {s:PRX.prep})}</p>`
+      : PRX.typed ? `<p class="note small">${micHelp() ? micHelp() + " " + t("kbMic") : t("noMicTalk")}</p><textarea id="prxtext" data-prx="text" placeholder="${t("typeHere")}" spellcheck="false">${esc(PRX.text)}</textarea>`
+      : PRX.rec ? `<div class="livebox"><span class="dot"></span> ${t("listeningLive")}</div><p class="livetext" id="prxlive">${esc(PRX.finals.join(" "))}</p><p class="small muted">${t("autoSend")}</p>` : "";
+    const btn = prep ? `<button class="btn sunbtn big" data-a="prxRecStart">🎤 ${t("startNow")}</button>`
+      : PRX.typed ? `<button class="btn primary big" data-a="prxSpeakDone">${t("submit")}</button>`
+      : PRX.rec ? `<button class="btn primary big" data-a="prxSpeakDone">✅ ${t("doneSend")}</button>` : `<button class="btn sunbtn big" data-a="prxRecStart">🎤 ${t("startRec")}</button>`;
     return head + `<main>${chip}${task}${live}</main><div class="foot">${btn}</div>`;
   },
   prxDone(){
@@ -3938,10 +4145,28 @@ Object.assign(SCREENS, {
       if (sk === "listen") body += `<div class="card"><p class="q">🗒 ${t("transcript")}</p><p class="small">${set.kind === "dialogue" ? set.lines.map(l => `<b>${PARTNERS[l[0]].name}:</b> ${esc(l[1])}`).join("<br>") : set.qs.map((q, i) => `${i + 1}. ${esc(q.audio)}`).join("<br>")}</p></div>`;
       if (PRX.late) body += `<p class="note small">⏰ ${t("lateN",{n:PRX.late})}</p>`;
     } else if (sk === "write" || (sk === "speak" && (set.kind === "talk" || set.kind === "inter"))){
-      body += critBlock(x.rc) + pointsCard(set.kind === "inter" ? set.iq.map(q => [t("answered") + " " + q]) : set.part2 && sk === "write" ? set.pts.concat(set.part2.pts) : set.pts, x.cov) + mistakesCard(x.mk);
-      if (sk === "speak") body += `<div class="card"><p class="q">🗒 ${t("youSaid")}</p><p>${esc(x.said || "—").replace(/\n/g, "<br>")}</p>${x.wpm ? `<p class="small muted">${t("pace",{n:x.wpm})}</p>` : ""}</div>`;
-      body += `<div class="card"><p class="q">⭐ ${t("modelAnswer")}</p><p class="model">${esc(set.model).replace(/\n/g, "<br>")}</p><button class="btn ghost" data-a="prxHearModel">🔊 ${t("play")}</button></div>`;
+      const pts = set.part2 && sk === "write" ? set.pts.concat(set.part2.pts) : set.pts;
+      const errs = (x.mk || []).length;
+      if (set.kind === "inter"){
+        const ans = PRX.ians || [], minA = Math.round(set.sec * 1.1);
+        const todo = fullMarksTodo({mode:"speak", rc:x.rc, text:ans.join(". "), errs, extra:set.iq.map((q, i) => wordsOf(ans[i] || "").length < minA ? t("fm_answerQ", {q:esc(q), n:minA}) : "").filter(Boolean)});
+        body += `<div class="card fm"><p class="q">🏁 ${t("fmTitle")}</p>${set.iq.map((q, i) => { const a = (ans[i] || "").trim(), f = fixText(a, PRX.typed);
+          return `<div class="fmq"><p class="small"><b>${i + 1}. ${esc(q)}</b></p>
+            <p class="fmlab">🗣️ ${t("fmYouSaid")}</p><div class="fmtext">${a ? diffHTML(a, f, "old") : "—"}</div>
+            ${a && norm(f) !== norm(a) ? `<p class="fmlab">✏️ ${t("fmCorrected")}</p><div class="fmtext">${diffHTML(a, f, "new")}</div>` : ""}
+            <p class="fmlab">🏆 ${t("fmModel")}</p><div class="model">${esc(set.iqModel[i])}</div><button class="btn ghost small" data-a="fmHearI" data-v="${i}">🔊 ${t("play")}</button></div>`; }).join("")}
+          <p class="fmlab">🎯 ${t("fmTodo")}</p><ul class="small fmtodo">${todo.map(x => `<li>${x}</li>`).join("")}</ul></div>`;
+      } else {
+        const text = sk === "write" ? (set.part2 && PRX.p1 != null ? PRX.p1 + "\n\n" + (PRX.p2 || "") : PRX.text) : (x.said || "");
+        const minW = sk === "write" ? set.min + (set.part2 ? set.part2.min : 0) : (b === "A" ? 40 : b === "B" ? 80 : 120);
+        body += fullMarksCard({mode:sk === "write" ? "write" : "speak", text, typed:sk === "write" || PRX.typed, model:set.model,
+          todo:fullMarksTodo({mode:sk === "write" ? "write" : "speak", rc:x.rc, text, pts, cov:x.cov, minW, errs, kind:set.min < 60 ? "short" : ""})});
+        if (x.wpm) body += `<p class="small muted">${t("pace",{n:x.wpm})}</p>`;
+      }
+      body += critBlock(x.rc) + mistakesCard(x.mk);
     } else {
+      body += fullMarksCard({mode:"speak", text:x.said || "", target:set.text, model:set.text,
+        todo:x.read.missed.length ? [t("fm_readMissed", {w:esc([...new Set(x.read.missed)].slice(0, 8).join(", "))}), t("fm_clear")] : [t("fm_full")]});
       body += `<div class="card"><p class="q">🎯 ${t("accuracy",{p:x.read.p})}</p><p class="small">${esc(set.text)}</p>${x.read.missed.length ? `<p class="small">${t("missedWords")} <b>${esc([...new Set(x.read.missed)].slice(0, 8).join(", "))}</b></p>` : ""}<p class="small muted">${t("youSaid")}: ${esc(x.said || "—")}</p></div>`;
     }
     const tips = TIPS[sk][b].map(tp => `<li>${esc(tp[L()])}</li>`).join("");
@@ -3978,14 +4203,16 @@ Object.assign(A, {
   prxDictPlay(){ if ((PRX.dictPlays || 0) >= prxMaxPlays()){ toast(t("twoPlays")); return; } PRX.dictPlays = (PRX.dictPlays || 0) + 1; const keep = C; C = {partner:"f"}; speak(PRX.set.dict, 0.8); C = keep; render(); },
   prxDictDone(){ const el = document.getElementById("prxdict"); PRX.dictText = el ? el.value : ""; prxFinish(); },
   prxSubmit(){ const el = document.getElementById("prxtext"); if (el) PRX.text = el.value; if (wordsOf(PRX.text).length < 5) return;
-    if (PRX.set.part2 && PRX.p1 == null){   // Duolingo interactive writing: a follow-up question on the same topic
+    if (PRX.set.part2 && PRX.p1 == null){   // two-part writing: a follow-up question on the same topic
       PRX.p1 = PRX.text; PRX.text = ""; PRX.end = Date.now() + PRX.set.part2.mins * 60000; PRX.mins = PRX.set.part2.mins; PRX.warned = false; startClock(); render(); window.scrollTo(0, 0); return; }
     prxFinish(); },
   prxInterGo(){ PRX.iqI = 0; PRX.ians = []; prxInterAsk(); },
   prxInterNext(){ prxInterNext(); },
-  prxRecStart(){ PRX.finals = []; PRX.conf = []; PRX.startAt = Date.now(); prxListen(); },
-  prxSpeakDone(){ const el = document.getElementById("prxtext"); if (el) PRX.text = el.value; prxStopRec(); prxFinish(); },
+  prxRecStart(){ if (PRX.sstage) prxAutoRec(); else { PRX.finals = []; PRX.conf = []; PRX.startAt = Date.now(); prxListen(); } },
+  prxSpeakDone(){ if (PRX.sstage) prxSendSpeech(); else { const el = document.getElementById("prxtext"); if (el) PRX.text = el.value; prxStopRec(); prxFinish(); } },
   prxHear(){ speak(PRX.set.text, 0.85); },
+  fmHear(){ const keep = C; C = {partner:S.partner || "f"}; speak(window.__fmModel || "", 0.9); C = keep; },
+  fmHearI(v){ const keep = C; C = {partner:S.partner || "f"}; speak(PRX.set.iqModel[+v], 0.9); C = keep; },
   prxHearModel(){ speak(PRX.set.model, 0.9); }
 });
 document.addEventListener("input", e => {
