@@ -3,7 +3,7 @@
 // straight from the device (fast even on slow mobile data). To save people's data
 // bundles, the app checks for an update at most once a day, with a small "has it
 // changed?" request, and never when the phone's Data Saver is on.
-const CACHE = "sautilearn-v5";
+const CACHE = "sautilearn-v6";
 const DAY = 24 * 60 * 60 * 1000;
 const FILES = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg", "./icon-192.png", "./icon-512.png",
   "./apple-touch-icon.png", "./icon-maskable-192.png", "./icon-maskable-512.png", "./partners/talia.jpg", "./partners/rowan.jpg"];
@@ -20,6 +20,10 @@ self.addEventListener("activate", e => {
 self.addEventListener("fetch", e => {
   const req = e.request, url = new URL(req.url);
   if (req.method !== "GET" || url.origin !== location.origin || url.pathname.startsWith("/api/") || url.pathname.endsWith(".apk")) return;
+  if (url.pathname.endsWith("/content.json")){    // new questions: from the internet when possible, else the saved copy
+    e.respondWith(fetch(req).then(r => { if (r.ok){ const c2 = r.clone(); caches.open(CACHE).then(c => c.put(req, c2)); } return r; }).catch(() => caches.match(req)));
+    return;
+  }
   const isPage = req.mode === "navigate" || /\/(index\.html)?$/.test(url.pathname);
   e.respondWith(caches.open(CACHE).then(async c => {
     const hit = await c.match(req, {ignoreSearch: true}) || (req.mode === "navigate" ? await c.match("./index.html") : null);

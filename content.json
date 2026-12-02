@@ -1,0 +1,203 @@
+{
+ "version": 1,
+ "note": "Add new listening questions here. The app downloads this file at most once a day and checks every item before using it. A/B: one recording per question. C: a conversation heard once, then questions. who: f = Talia's voice, m = Rowan's voice.",
+ "listen": {
+  "A": [
+   {
+    "who": "f",
+    "audio": "The English class is in room three, next to the office.",
+    "q": "Where is the English class?",
+    "opts": [
+     "Room three",
+     "Room four",
+     "In the office"
+    ],
+    "ans": 0,
+    "why": "\"In room three, next to the office.\"",
+    "tag": "details"
+   },
+   {
+    "who": "m",
+    "audio": "My phone number has changed. Please write the new one in your book.",
+    "q": "What has changed?",
+    "opts": [
+     "His address",
+     "His phone number",
+     "His name"
+    ],
+    "ans": 1,
+    "why": "\"My phone number has changed.\"",
+    "tag": "main"
+   },
+   {
+    "who": "f",
+    "audio": "We need four chairs and one big table for the meeting.",
+    "q": "How many chairs do they need?",
+    "opts": [
+     "One",
+     "Four",
+     "Fourteen"
+    ],
+    "ans": 1,
+    "why": "\"Four chairs and one big table.\"",
+    "tag": "numbers"
+   },
+   {
+    "who": "m",
+    "audio": "I'm sorry I'm late. The bus broke down on the way.",
+    "q": "Why is he late?",
+    "opts": [
+     "He woke up late",
+     "The bus broke down",
+     "It was raining"
+    ],
+    "ans": 1,
+    "why": "\"The bus broke down on the way.\"",
+    "tag": "main"
+   }
+  ],
+  "B": [
+   {
+    "who": "f",
+    "audio": "I was going to study nursing, but after volunteering at the clinic, I realised I prefer working with children, so now I'm training to be a teacher.",
+    "q": "What is she training to be now?",
+    "opts": [
+     "A nurse",
+     "A teacher",
+     "A doctor"
+    ],
+    "ans": 1,
+    "why": "\"So now I'm training to be a teacher.\" Nursing was the old plan.",
+    "tag": "details"
+   },
+   {
+    "who": "m",
+    "audio": "The match was cancelled because of the storm, and it will be played next Saturday instead, if the field is dry.",
+    "q": "When might the match be played?",
+    "opts": [
+     "Today",
+     "Next Saturday",
+     "It is cancelled forever"
+    ],
+    "ans": 1,
+    "why": "\"It will be played next Saturday instead, if the field is dry.\"",
+    "tag": "details"
+   },
+   {
+    "who": "f",
+    "audio": "To be honest, the new market is further away, but the prices are much lower, so I don't mind the walk.",
+    "q": "Why does she use the new market?",
+    "opts": [
+     "It is closer",
+     "It is cheaper",
+     "It is bigger"
+    ],
+    "ans": 1,
+    "why": "\"The prices are much lower, so I don't mind the walk.\"",
+    "tag": "main"
+   },
+   {
+    "who": "m",
+    "audio": "You don't need to bring lunch on Friday; the organisers will provide food, but do bring a water bottle.",
+    "q": "What should you bring on Friday?",
+    "opts": [
+     "Lunch",
+     "A water bottle",
+     "Nothing at all"
+    ],
+    "ans": 1,
+    "why": "\"Do bring a water bottle.\" Food is provided.",
+    "tag": "details"
+   }
+  ],
+  "C": [
+   {
+    "id": "pC1",
+    "title": "Starting a small business",
+    "lines": [
+     [
+      "f",
+      "Rowan, I've been thinking about selling phone credit and snacks near the school gate."
+     ],
+     [
+      "m",
+      "That could work. Lots of students pass there. But have you asked whether you need permission?"
+     ],
+     [
+      "f",
+      "Not yet. I assumed a small table wouldn't need any."
+     ],
+     [
+      "m",
+      "I'd check with the camp office first. My cousin set up without asking and had to move twice."
+     ],
+     [
+      "f",
+      "Good point. What about money to start? I've only saved about twenty thousand francs."
+     ],
+     [
+      "m",
+      "There's a savings group that gives small loans to young people. The interest is low, and they give business training too."
+     ],
+     [
+      "f",
+      "Training would help. I've never kept accounts before. I'll go to the office on Monday and ask about both."
+     ]
+    ],
+    "qs": [
+     {
+      "q": "What does Talia want to sell?",
+      "opts": [
+       "Clothes",
+       "Phone credit and snacks",
+       "School books"
+      ],
+      "ans": 1,
+      "why": "\"Selling phone credit and snacks near the school gate.\""
+     },
+     {
+      "q": "Why does Rowan mention his cousin?",
+      "opts": [
+       "To show the importance of getting permission",
+       "To offer a partner",
+       "To suggest a better place"
+      ],
+      "ans": 0,
+      "why": "His cousin set up without asking and had to move twice."
+     },
+     {
+      "q": "How much has Talia saved?",
+      "opts": [
+       "About two thousand francs",
+       "About twenty thousand francs",
+       "About two hundred thousand francs"
+      ],
+      "ans": 1,
+      "why": "\"About twenty thousand francs.\""
+     },
+     {
+      "q": "What else does the savings group offer?",
+      "opts": [
+       "Free phones",
+       "Business training",
+       "A shop"
+      ],
+      "ans": 1,
+      "why": "\"They give business training too.\""
+     },
+     {
+      "q": "What will Talia do on Monday?",
+      "opts": [
+       "Open the business",
+       "Ask about permission and the loan",
+       "Start training"
+      ],
+      "ans": 1,
+      "why": "\"I'll go to the office on Monday and ask about both.\""
+     }
+    ],
+    "dict": "I'd check with the camp office first."
+   }
+  ]
+ }
+}
