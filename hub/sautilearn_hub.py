@@ -134,7 +134,7 @@ FEEDBACK_PROMPT = (
     "Return ONLY a JSON object, with no other text, in this form:\n"
     '{{"corrections":[{{"orig":"exact learner sentence","fixed":"corrected sentence","why":"short simple reason"}}],'
     '"words":[["useful word","simple meaning"]],"strengths":["short praise"],"tip":"one short practical tip",'
-    '"better":[{{"orig":"exact learner sentence","model":"a full-marks version: correct, complete, with a reason or example, same meaning, 1-3 sentences"}}]}}\n'
+    '"better":[{{"orig":"exact learner sentence","model":"a full-marks version: correct, complete, with a reason or example, same meaning, 1-3 sentences; if the idea does not answer the question or the reason only repeats the question, use a sensible idea instead"}}]}}\n'
     "Rules: check EVERY sentence carefully and correct every real grammar or word mistake (verb forms, -s endings, tenses, articles, "
     "plurals, word order, wrong words), at most 8 corrections (ignore missing capital letters and full stops, "
     "because speech was turned into text); copy \"orig\" exactly from the learner sentences; keep \"fixed\" as close to the original as possible; "
@@ -477,7 +477,7 @@ class Hub:
         for attempt in range(2):
             out = clean_revised(parse_json(self.run([{"role": "user", "content": prompt}], 700, json_mode=True)), text)
             if out:
-                return {"revised": out}
+                return out
         raise ValueError("no revision")
 
     # -- /api/feedback
@@ -503,10 +503,12 @@ Return ONLY JSON: {{"title":"...","lines":[["f","..."],["m","..."]],"qs":[{{"q":
 REVISE_PROMPT = """You are an English teacher. Rewrite the learner's answer so that it would get FULL MARKS for this task at level {level}.
 Task: {task}
 Points the answer is missing: {missing}
-Rules: keep the learner's own ideas, facts and order; correct every mistake; add linking words, a reason and an example where needed,
+Rules: keep the learner's own ideas, facts and order ONLY when they answer the task sensibly. If an idea is off-topic,
+circular (the reason just repeats the question, e.g. "hard because it is hard"), too vague, or wrong, do not keep it: replace it with
+a sound idea that answers the task, and explain why in one short sentence in "note". Correct every mistake; add linking words, a reason and an example where needed,
 and the missing points; use precise vocabulary suitable for {level}; at most 40% longer than the original. Do NOT invent personal facts:
 if a detail only the learner knows is needed, write a short hint in [square brackets] for the learner to fill. {extra}
-Return ONLY JSON: {{"revised":"the full revised answer"}}
+Return ONLY JSON: {{"revised":"the full revised answer","note":"empty, or one short sentence on what was wrong with the idea"}}
 Learner's answer:
 {text}"""
 
@@ -517,7 +519,8 @@ def clean_revised(raw, text):
     r = raw["revised"].strip()
     if not r or len(r) > 2 * len(text) + 400 or UNSAFE.search(r) or PRIVATE.search(r):
         return None
-    return r
+    note = raw.get("note") if isinstance(raw.get("note"), str) and len(raw.get("note")) <= 240 and not UNSAFE.search(raw.get("note")) else ""
+    return {"revised": r, "note": note.strip()}
 
 
 def clean_listening(raw):

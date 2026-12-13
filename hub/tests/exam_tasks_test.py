@@ -52,7 +52,12 @@ def main():
             # ---- speaking: questions heard once, not shown, timed answers
             p.evaluate("prxStart('speak','C'); PRX.set = PRACTICE.speak.C.find(x => x.id === 'sC2'); PRX.typed = false; render()")
             p.evaluate("window.__spoken = []"); p.click('[data-a="prxInterGo"]')
+            says = ["I think young people find it hard because they need to work and help their families, for example my cousin left school to sell tomatoes.",
+                    "In my view the government should pay most of the fees, because education helps the whole country and families are poor.",
+                    "Technology will change learning because students will study online with phones and apps at any time.",
+                    "Good schools are more important because educated people get better jobs and understand health better."]
             for i in range(4):
+                p.evaluate("s => window.__say = s", says[i])
                 p.wait_for_function("PRX.stage === 'answer'", timeout=5000)
                 q = p.evaluate("PRX.set.iq[PRX.iqI]")
                 assert q in p.evaluate("window.__spoken") and q not in p.inner_text("main"), "question heard, not shown"
