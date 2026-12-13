@@ -206,6 +206,12 @@ const TX = {
   startNow:["Start now","Tangira ubu"], doneSend:["Done, send now","Narangije, ohereza"],
   autoSendConv:["sends when you stop talking","cyoherezwa iyo uhagaze kuvuga"],
   handsFreeOn:["Hands-free: the microphone opens after your partner speaks.","Nta gukanda: mikoro irafunguka nyuma y'uko mugenzi wawe avuze."],
+  idea_circular:["Your reason (\"{r}\") only repeats the question. Give a real cause.","Impamvu yawe (\"{r}\") isubiramo ikibazo gusa. Tanga impamvu nyayo."],
+  idea_vague:["Your reason (\"{r}\") is too general. Say exactly why.","Impamvu yawe (\"{r}\") ni rusange cyane. Vuga neza impamvu."],
+  idea_offtopic:["This answer does not answer the question. Listen to what is asked, then answer that.","Iki gisubizo ntigisubiza ikibazo. Umva icyabajijwe, hanyuma usubize icyo."],
+  idea_noreason:["The question asks 'why', but your answer gives no reason.","Ikibazo kibaza 'kubera iki', ariko igisubizo cyawe nta mpamvu gitanga."],
+  ideasToUse:["Ideas you could use:","Ibitekerezo wakoresha:"],
+  rv_idea:["Your idea needs a real reason or example, not one that repeats the question.","Igitekerezo cyawe gikeneye impamvu nyayo cyangwa urugero, si isubiramo ikibazo."],
   fmRevised:["Your answer, revised for full marks","Igisubizo cyawe, cyanonosowe ngo kibone amanota yose"],
   fmRevisedAI:["Your answer, revised for full marks by the AI teacher","Igisubizo cyawe, cyanonosowe n'umwarimu wa AI ngo kibone amanota yose"],
   fmRevHelp:["Green = changed or added. Fill the yellow gaps with your own words, and this answer gets full marks.","Icyatsi = byahinduwe cyangwa byongewemo. Uzuza ibice by'umuhondo n'amagambo yawe, iki gisubizo kibone amanota yose."],
@@ -1157,7 +1163,7 @@ ERR_RULES.push(
   {re:new RegExp(`\\b(${SUBJ3}) (don't|do not)\\b`, "i"), fix:m => keepCase(m[0], `${m[1]} ${m[2].toLowerCase() === "don't" ? "doesn't" : "does not"}`), why:W("With he, she or it, use doesn't: she doesn't like.","Hamwe na he, she cyangwa it, koresha doesn't: she doesn't like.")},
   {re:new RegExp(`\\b(${SUBJ3}) (doesn't|does not|didn't|did not|can't|cannot|won't|will not) (likes|wants|goes|has|plays|lives|works|needs|knows|loves|says|makes|comes|thinks|speaks|does|studies|eats|tries|helps)\\b`, "i"), fix:m => keepCase(m[0], `${m[1]} ${m[2]} ${UNS[m[3].toLowerCase()]}`), why:W("After doesn't, didn't, can't or won't, use the base verb: she doesn't like.","Nyuma ya doesn't, didn't, can't cyangwa won't, koresha inshinga y'ibanze.")},
   // third person: more verbs
-  {re:new RegExp(`(?<!\\b(?:does|do|did|can|could|will|would|should|must|may|might|to|let|make|help|and|or|can't|cannot|won't|couldn't|wouldn't|shouldn't|didn't|doesn't|don't|is|was|are|were|in|at|on|of|from|near|for|with|about|by|like|than|say|says|said|tell|told|make|made|eat|ate|see|saw|take|took|give|gave|put|keep|find|found|want|need|have|had|get|got|bring|buy|bought|read|write|wrote|watch|use|try|call|play|cook|sell|sold|leave|show|know|feel|think)\\s)\\b(${SUBJ3}) (depend|seem|mean|cost|take|sell|look|feel|rain|happen|start|begin|finish|open|close|teach|sing|dance|cook|pray|wait|stay|run|drive|carry|wash|clean|sleep|travel|read|write|watch|visit|use|buy|pay|call|ask|answer|understand|remember|forget|believe|enjoy|prefer|hope|plan|try|grow|keep|leave|bring|find|show|tell|give|get|make|go|have|do|like|want|live|study|play|work|need|help|know|love|eat|say|come|think|speak|walk|sell|build|fix|repair|sew)\\b(?! (?:me to|of))(?!\\s*[?])`, "i"), fix:m => keepCase(m[0], `${m[1]} ${third3(m[2])}`), why:W("After he, she or it, add -s to the verb: it depends, she lives.","Nyuma ya he, she cyangwa it, ongeraho -s ku nshinga: it depends, she lives.")},
+  {re:new RegExp(`(?<!\\b(?:does|do|did|can|could|will|would|should|must|may|might|to|let|make|help|and|or|can't|cannot|won't|couldn't|wouldn't|shouldn't|didn't|doesn't|don't|is|was|are|were|in|at|on|of|from|near|for|with|about|by|like|than|say|says|said|tell|told|make|made|eat|ate|see|saw|take|took|give|gave|put|keep|find|found|want|need|have|had|get|got|bring|buy|bought|read|write|wrote|watch|use|try|call|play|cook|sell|sold|leave|show|know|feel|think)\\s)\\b(${SUBJ3}) (depend|seem|mean|cost|take|sell|look|feel|rain|happen|start|begin|finish|open|close|teach|sing|dance|cook|pray|wait|stay|run|drive|carry|wash|clean|sleep|travel|read|write|watch|visit|use|buy|pay|call|ask|answer|understand|remember|forget|believe|enjoy|prefer|hope|plan|try|grow|keep|leave|bring|find|show|tell|give|get|make|go|have|do|like|want|live|study|play|work|need|help|know|love|eat|say|come|think|speak|walk|sell|build|fix|repair|sew)\\b(?! (?:me to|of))(?!\\s*[?])(?! (?:does|do|did|is|are|was|were|will|can|has|have|should|must|may|might|would|could)\\b)`, "i"), fix:m => keepCase(m[0], `${m[1]} ${third3(m[2])}`), why:W("After he, she or it, add -s to the verb: it depends, she lives.","Nyuma ya he, she cyangwa it, ongeraho -s ku nshinga: it depends, she lives.")},
   // auxiliaries followed by the wrong verb form
   {re:/\b(did|didn't|did not)( (?:you|he|she|it|we|they|i|your \w+|the \w+))? (went|ate|came|took|saw|had|gave|did|bought|made|got|wrote|spoke|ran|knew|told|said|sold|met|left|felt|slept|paid|heard|found|thought|brought|taught|became|won|lost|[a-z]{3,}ed)\b/i,
     fix:m => keepCase(m[0], `${m[1]}${m[2] || ""} ${baseOfEd(m[3])}`), why:W("After did / didn't, use the base verb: Did you go? I didn't see.","Nyuma ya did / didn't, koresha inshinga y'ibanze: Did you go? I didn't see.")},
@@ -1211,6 +1217,12 @@ ERR_RULES.push(
   {re:/\b(i am|i'm|i feel|i felt|i was|we are|we were) (very |so |really |too )?(boring|tiring|confusing)\b(?! (?:\w+))/i, fix:m => `${m[1]} ${m[2] || ""}${m[3].replace(/ing$/, "ed")}`, why:W("For how you feel, use -ed: I am bored, I am tired.","Ku byo wiyumva, koresha -ed: I am bored, I am tired.")},
   {re:/\b(like|likes|love|loves|enjoy|enjoys) very much (the |my |playing |watching |reading )?(\w+)/i, fix:m => `${m[1]} ${m[2] || ""}${m[3]} very much`, why:W("Put 'very much' at the end: I like football very much.","Shyira 'very much' ku iherezo: I like football very much.")},
   {re:/\bbecause (is|was) /i, fix:m => `because it ${m[1]} `, why:W("English needs a subject: because it is good.","Icyongereza gikenera uwakoze: because it is good.")},
+  {re:/(?<!\b(?:the|a|very|so|too|is|are|was|were|am|be|my|our|his|her|their|look|looks|feel|feels|still|quite|really|i'm|you're|we're|they're)\s)\byoung (feel|feels|are|have|need|want|find|can|cannot|can't|should|do|don't|leave|stop|drop|must|go|work|face|struggle)\b/i,
+    fix:m => keepCase(m[0], `young people ${m[1]}`), why:W("'Young' is an adjective: say 'young people'.","'Young' ni inyito: vuga 'young people'.")},
+  {re:/\b(feel|feels|felt) (it )?(hard|difficult|easy) to\b/i, fix:m => `${({feel:"find", feels:"finds", felt:"found"})[m[1].toLowerCase()]} it ${m[3]} to`, why:W("Say 'find it hard to…': young people find it hard to continue.","Vuga 'find it hard to…': young people find it hard to continue.")},
+  {re:/\b(the )?governor (should|must|has to|needs to|could|would|can|will) (pay|fund|help|support|provide|give|build)\b/i, fix:m => `${m[1] || "the "}government ${m[2]} ${m[3]}`, why:W("A 'governor' is one person; for a country, say 'the government'.","'Governor' ni umuntu umwe; ku gihugu, vuga 'the government'.")},
+  {re:/\b(community|refugee|underserved|poor|local|village|camp) kid\b/i, fix:m => `${m[1]} kids`, why:W("Many children: 'kids', with -s.","Abana benshi: 'kids', na -s.")},
+  {re:/^yeah,?\s+/i, fix:() => "Yes, ", why:W("In a discussion, say 'Yes,' instead of 'Yeah'.","Mu mpaka, vuga 'Yes,' aho kuvuga 'Yeah'.")},
   {re:/\bby foot\b/i, fix:() => "on foot", why:W("Say 'on foot': I go to school on foot.","Vuga 'on foot': I go to school on foot.")},
   {re:/\bwe are (two|three|four|five|six|seven|eight|nine|ten|\d+) in (my|our) (family|house|home)\b/i, fix:m => keepCase(m[0], `there are ${m[1]} of us in ${m[2]} ${m[3]}`), why:W("Say 'There are five of us in my family'.","Vuga 'There are five of us in my family'.")},
   {re:/\b(yesterday|last (?:week|year|month|night|sunday|monday|tuesday|wednesday|thursday|friday|saturday)|(?:two|three|\d+) (?:days|weeks|months|years) ago),? (i|we|they|he|she|you) (go|eat|come|see|have|take|play|study|visit|help|watch|buy|meet|cook|walk|sleep|work|talk|start|finish|learn|win|lose|travel|sell|get|make|do|write|read|call|clean|dance)\b/i,
@@ -1590,11 +1602,12 @@ window.__revCache = window.__revCache || {};
 function hubRevise(id, text, o){
   const key = (o.task || "") + "|" + text;
   const paint = rev => { const el = document.getElementById(id); if (!el) return;
-    el.innerHTML = slotsIn(diffHTML(text, rev, "new")).replace(/\n/g, "<br>"); const lab = document.getElementById(id + "l"); if (lab) lab.innerHTML = "🏆 " + t("fmRevisedAI"); window.__fmModel = plainRevised(rev); };
+    el.innerHTML = slotsIn(diffHTML(text, rev, "new")).replace(/\n/g, "<br>"); const lab = document.getElementById(id + "l"); if (lab) lab.innerHTML = "🏆 " + t("fmRevisedAI"); window.__fmModel = plainRevised(rev);
+    const note = (window.__revNote || {})[key]; if (note && !document.getElementById(id + "n")) el.insertAdjacentHTML("beforebegin", `<p class="note small warnnote" id="${id}n">⚠️ ${esc(note)}</p>`); };
   if (window.__revCache[key]){ setTimeout(() => paint(window.__revCache[key]), 0); return; }
   if (!HUB.ai || !text || wordsOf(text).length < 3) return;
   hubPost("/api/revise", {text, task:o.task || "", level:o.level || "B1", missing:(o.pts || []).filter((p, i) => o.cov && !o.cov[i]).map(p => p[0]), kind:o.kind || ""}, 45000)
-    .then(r => { if (r && typeof r.revised === "string" && r.revised.trim()){ const rev = r.revised.replace(/\[([^\]]{1,60})\]/g, (m, x) => slotW(x)); window.__revCache[key] = rev; paint(rev); } }).catch(() => {});
+    .then(r => { if (r && typeof r.revised === "string" && r.revised.trim()){ const rev = r.revised.replace(/\[([^\]]{1,60})\]/g, (m, x) => slotW(x)); window.__revCache[key] = rev; window.__revNote = window.__revNote || {}; window.__revNote[key] = r.note || ""; paint(rev); } }).catch(() => {});
 }
 let fmSeq = 0;
 function fullMarksCard(o){
@@ -1620,6 +1633,45 @@ function fullMarksCard(o){
 }
 // a full-marks pattern for a conversation answer (when no AI teacher is available): the learner's own
 // corrected words, plus the parts that earn full marks (a reason, an example), with gaps to fill
+// ---------- Is the IDEA good, not only the grammar? ----------
+// circular: the reason only repeats the question ("hard because it is hard to study")
+// vague: an empty reason ("because it is good"); offtopic: nothing to do with the question; noreason: a "why" question with no reason
+const IDEA_STOP = new Set("i you he she it we they me my your our their a an the is are am was were be been to of in on at for with and or but so because since as do does did not no yes yeah this that these those there here very really just also can could should would will think believe some people what why how when where who which young much many more most every day thing things make take get go good bad have has had need lot like want".split(" "));
+const ideaWords = s => wordsOf(String(s || "").toLowerCase()).map(w => w.replace(/(ing|ed|es|s)$/, "")).filter(w => w.length > 2 && !IDEA_STOP.has(w));
+const VAGUE_REASON = /^(it|that|this|they|\w+)?\s*(is|was|'s|are|were)?\s*(very |so |too |really )?(hard|difficult|easy|good|bad|nice|important|boring|fun|interesting|better|best|great|normal|necessary)( to \w+)?\s*$/i;
+function ideaCheck(q, said, ideas){
+  const text = String(said || "").trim().replace(/[.!?]+$/, ""); if (wordsOf(text).length < 3) return null;
+  if (ideas && ideas.length){
+    const pool = new Set(ideaWords(q).concat(...ideas.map(ideaWords)));
+    if (!ideaWords(text).some(w => pool.has(w))) return {issue:"offtopic"};
+  }
+  const m = text.match(/^(.*?)\b(?:because|since|as)\b(.*)$/i);
+  if (m){
+    const claim = new Set(ideaWords(m[1]).concat(ideaWords(q))), reason = ideaWords(m[2]);
+    if (VAGUE_REASON.test(m[2].trim()) || (reason.length && reason.length <= 3 && reason.filter(w => !claim.has(w)).length <= 1 && reason.some(w => claim.has(w))))
+      return {issue:VAGUE_REASON.test(m[2].trim()) && !reason.some(w => claim.has(w)) ? "vague" : "circular", reason:m[2].trim()};
+  } else if (/^\s*why\b|\bwhy\?/i.test(q || "") && !/\b(so|therefore|that's why|the reason)\b/i.test(text)) return {issue:"noreason"};
+  return null;
+}
+function answerRevision(q, said, lv, typed, ideas){
+  let text = modelAnswer(q, said, lv, typed);
+  const chk = ideaCheck(q, said, ideas);
+  if (!chk) return {text, issue:null};
+  const good = ideas && ideas.length ? ideas.slice(0, 2).join(", and ") : null;
+  if (chk.issue === "circular" || chk.issue === "vague"){
+    // keep the learner's correct claim, replace the empty reason with a real one
+    let claim = fixText(String(said).replace(/\s*\b(because|since|as)\b[\s\S]*$/i, ""), typed).replace(/[.!?]+\s*$/, "");
+    if (wordsOf(claim).length < 2) claim = openerFromQuestion(q).replace(/\s*⟨[^⟩]*⟩/g, "").trim() || "I think so";
+    text = `${claim} because ${good || "⟨a real reason, not just 'it is hard' or 'it is good'⟩"}.` + (LEVELS.indexOf(lv) >= 1 ? " For example, ⟨a real detail from your life⟩." : "");
+  } else if (chk.issue === "noreason"){
+    const claim = fixText(String(said), typed).replace(/[.!?]+\s*$/, "");
+    text = `${claim} because ${good || "⟨your reason⟩"}.` + (LEVELS.indexOf(lv) >= 1 ? " For example, ⟨a real detail from your life⟩." : "");
+  } else if (chk.issue === "offtopic"){
+    const op = openerFromQuestion(q).replace(/\s*⟨[^⟩]*⟩/g, "").trim();
+    text = good ? `${/^⟨|^$/.test(op) ? "I think" : op} because ${good}.` : "⟨Answer the question that was asked⟩.";
+  }
+  return {text:text.replace(/^\s*[a-z]/, c => c.toUpperCase()), issue:chk.issue, reason:chk.reason};
+}
 function modelAnswer(q, said, lv, typed){
   const yesno = YESNO.test(said || ""), lvI = LEVELS.indexOf(lv || "A2");
   let base = yesno || wordsOf(said || "").length < 2 ? openerFromQuestion(q || "") : fixText(said, typed).replace(/[.!?]+\s*$/, "");
@@ -1648,6 +1700,9 @@ function openerFromQuestion(q){
   if ((m = s.match(/what do you like (?:most )?about ([^?]+)\?/i))) return `What I like most about ${m[1]} is ⟨one thing⟩`;
   if ((m = s.match(/what(?:'s| is) your favou?rite ([^?]+)\?/i))) return `My favourite ${m[1]} is ⟨name it⟩`;
   if ((m = s.match(/where do you (\w+)/i))) return `I ${m[1]} in ⟨place⟩`;
+  if ((m = s.match(/^why do you think (.+?)\?$/i))) return `I think ${m[1].replace(/\btheir\b/, "their")}`;
+  if ((m = s.match(/^should (.+?) or (.+?) be responsible for (.+?)\? why\?$/i))) return `In my view, ${m[1]} should be responsible for ${m[3]}`;
+  if ((m = s.match(/^is it more important (.+?) to have (.+?) or (.+?)\?/i))) return `I think it is more important ${m[1]} to have ${m[2]}`;
   if ((m = s.match(/do you (like|enjoy|have|play|want|know|think) ([^?]+)\?/i))) return `Yes, I ${m[1]} ${m[2]}`;
   if ((m = s.match(/when did you ([^?]+)\?/i))) return `I ${m[1]} ⟨when⟩`;
   if ((m = s.match(/what do you (\w+)/i))) return `I ${m[1]} ⟨your answer⟩`;
@@ -1701,7 +1756,10 @@ function analyzeConvo(extra){
   // a full-marks version of every answer: from the AI teacher when available, otherwise a pattern built from the learner's own words
   const aiBetter = {}; if (extra) (extra.better || []).forEach(b => { if (b && b.orig && b.model) aiBetter[b.orig] = b.model; });
   review.forEach((v, i) => { const x = mine[i];
-    v.model = aiBetter[x.text] || (v.example && !/\.\.\.|…/.test(v.example) && wordsOf(v.example).length >= 6 ? v.example : modelAnswer(x.q || v.q, x.text, lv, x.how === "typed")); });
+    const ar = answerRevision(x.q || v.q, x.text, lv, x.how === "typed", null);
+    v.issue = ar.issue; v.issueReason = ar.reason;
+    v.model = aiBetter[x.text] || (ar.issue ? ar.text : (v.example && !/\.\.\.|…/.test(v.example) && wordsOf(v.example).length >= 6 ? v.example : ar.text));
+    if (ar.issue && v.quality > 50){ v.quality = 50; v.tips.push({k:"rv_idea"}); } });
   const qSum = review.reduce((a, r) => a + r.quality, 0);
   let score = Math.round(qSum / Math.max(asked, mine.length, 1));
   const cap = words.length < 15 ? 35 : words.length < 30 ? 55 : words.length < 60 ? 75 : 100;
@@ -2129,6 +2187,7 @@ const SCREENS = {
           <p><span class="qbadge">${v.quality >= 70 ? "✓" : v.quality >= 45 ? "~" : "✗"} ${v.quality}%</span> ${t("youSaid")}: <b>${esc(v.said)}</b></p>
           ${v.fixed ? `<p class="small">✏️ ${t("sayInstead")} <b>${esc(v.fixed)}</b></p>` : ""}
           ${v.tips.length ? `<ul class="small">${v.tips.map(tp => `<li>${t(tp.k, {n:tp.n, m:tp.m})}</li>`).join("")}</ul>` : `<p class="small">👍 ${t("rv_good")}</p>`}
+          ${v.issue ? `<p class="note small warnnote">⚠️ ${t("idea_" + v.issue, {r:esc(v.issueReason || "")})}</p>` : ""}
           ${v.quality < 90 && (v.model || v.example) ? `<div class="fmconv"><p class="small">🏆 <b>${t("fmConv")}</b></p><p class="fmtext small">${slotHTML(v.model || v.example)}</p>${/⟨/.test(v.model || "") ? `<p class="small muted">${t("fmSlots")}</p>` : ""}</div>` : ""}</div>`).join("")}</div>` : ""}
       ${r.rc ? critBlock(r.rc) : ""}
       <div class="card"><p class="q">🛠️ ${t("toFix")}</p>
@@ -4001,14 +4060,14 @@ speak:{
    model:"In the morning I wake up at six, wash and help my mother. Then I go to school. In the afternoon I study and play football with my friends. In the evening I eat with my family and read before I sleep."}
  ],
  B:[
-  {id:"sB3", kind:"inter", title:"Quick questions", iqModel:["Recently I learned how to repair phones. I watched videos online and practised with an old phone, and then a friend who works in a shop gave me some advice.", "I prefer studying in a group, because we can explain difficult things to each other. For example, my friends help me with maths and I help them with English. However, I study alone before exams.", "One problem in my community is that many young people have no work. Young people could help by starting small businesses together, for example a phone-repair or tailoring group, and by teaching each other skills.", "Last month I helped an old neighbour carry water every day when she was sick. I felt proud and happy, because she thanked me and said I was like a grandson to her."], who:"m", sec:35, prompt:"Answer each question. You will hear it once.",
+  {id:"sB3", kind:"inter", title:"Quick questions", iqIdeas:[null, ["we can explain difficult things to each other", "working alone helps me concentrate before exams"], ["many young people have no work, and they could start small businesses together", "rubbish is everywhere, and young people could organise clean-ups"], null], iqModel:["Recently I learned how to repair phones. I watched videos online and practised with an old phone, and then a friend who works in a shop gave me some advice.", "I prefer studying in a group, because we can explain difficult things to each other. For example, my friends help me with maths and I help them with English. However, I study alone before exams.", "One problem in my community is that many young people have no work. Young people could help by starting small businesses together, for example a phone-repair or tailoring group, and by teaching each other skills.", "Last month I helped an old neighbour carry water every day when she was sick. I felt proud and happy, because she thanked me and said I was like a grandson to her."], who:"m", sec:35, prompt:"Answer each question. You will hear it once.",
    iq:["Tell me about a skill you learned recently. How did you learn it?", "Do you prefer studying alone or in a group? Why?", "What is one problem in your community, and how could young people help?", "Describe a time when you helped someone. How did you feel?"], pts:[]},
   {id:"sB1", kind:"talk", title:"A person you admire", prompt:"Talk about a person you admire. Who are they, what have they done, and why do you admire them?", pts:[["who they are", /\b(he|she|my|is a)\b/i], ["what they did", /\b(did|helped|started|built|taught|worked|made)\b/i], ["why you admire them", /\b(because|admire|respect|inspire)\b/i]],
    model:"I really admire my aunt. She lost her husband when she was young, but she started a small tailoring business and paid for all her children's school fees. I admire her because she never gave up, and she always finds time to help neighbours too."},
   {id:"sB2", kind:"read", title:"Read aloud", text:"Although the road was muddy after the rain, the students arrived on time. Their teacher thanked them and said that hard work always brings good results."}
  ],
  C:[
-  {id:"sC2", kind:"inter", title:"Discussion questions", iqModel:["I think the main reason is money. Many families need their children to work, so young people leave school early. Another reason is that some schools are far away. For instance, in my camp, secondary students walk more than an hour.", "In my view, it should be shared. Governments should pay most of the fees, because education benefits the whole country. However, families can contribute something small, which makes students take their studies seriously.", "I believe technology will make learning much more flexible. Students will learn online at any time, and artificial intelligence will give each person their own lessons. On the other hand, teachers will still be needed to motivate students.", "It's a difficult choice, but I would say good schools, because education has long-term effects: educated people get better jobs and also understand health better. That said, a community cannot learn if people are sick, so in practice both are essential."], who:"f", sec:45, prompt:"Answer each question fully: give reasons and examples. You will hear it once.",
+  {id:"sC2", kind:"inter", title:"Discussion questions", iqIdeas:[["many families need their children to work and earn money", "school fees, uniforms and books cost too much", "some secondary schools are very far away"], ["education helps the whole country, so the government should pay most of it", "families can add a small amount, which makes students take it seriously"], ["students will be able to learn online at any time", "apps and artificial intelligence will give each learner their own lessons"], ["education gives people better jobs and helps them understand health", "people cannot learn if they are sick, so both are needed"]], iqModel:["I think the main reason is money. Many families need their children to work, so young people leave school early. Another reason is that some schools are far away. For instance, in my camp, secondary students walk more than an hour.", "In my view, it should be shared. Governments should pay most of the fees, because education benefits the whole country. However, families can contribute something small, which makes students take their studies seriously.", "I believe technology will make learning much more flexible. Students will learn online at any time, and artificial intelligence will give each person their own lessons. On the other hand, teachers will still be needed to motivate students.", "It's a difficult choice, but I would say good schools, because education has long-term effects: educated people get better jobs and also understand health better. That said, a community cannot learn if people are sick, so in practice both are essential."], who:"f", sec:45, prompt:"Answer each question fully: give reasons and examples. You will hear it once.",
    iq:["Why do you think some young people find it hard to continue their education?", "Should governments or families be responsible for paying for university? Why?", "How might technology change the way people learn over the next twenty years?", "Is it more important for a community to have good schools or good hospitals? Justify your view."], pts:[]},
   {id:"sC1", kind:"talk", title:"Discuss", prompt:"Some say success depends mainly on talent; others say it depends on hard work and opportunity. Discuss both views and give your own opinion.", pts:[["talent view", /\b(talent|gift|born)\b/i], ["work or opportunity view", /\b(hard work|effort|opportunit|practice|chance)\b/i], ["your own opinion", /\b(i (think|believe|would argue)|in my view|personally)\b/i], ["an example", /\b(for example|for instance|such as)\b/i]],
    model:"Some people argue that talent decides success, since a few people seem to learn music or maths almost effortlessly. However, I believe effort and opportunity matter far more. For example, many brilliant young people in refugee camps never reach university, not for lack of talent but because of missing schools and money. Talent is common; opportunity is rare. So personally, I'd say success is mostly about hard work meeting the right chance."}
@@ -4187,7 +4246,7 @@ function prxFinish(){
       const errs = sents.reduce((a, x) => a + findMistakes(x, PRX.typed).filter(m => m.key !== "capitals").length, 0);
       extra.said = set.iq.map((q, i) => `${q}\n→ ${answers[i] || "—"}`).join("\n\n");
       extra.rc = rateCriteria({texts:sents.length ? sents : [all || "—"], mode:"speak", conf, mistakes:errs, target:set.sec * 2.2 * set.iq.length / 2});
-      extra.cov = set.iq.map((q, i) => wordsOf(answers[i] || "").length >= Math.round(set.sec / 4));
+      extra.cov = set.iq.map((q, i) => wordsOf(answers[i] || "").length >= Math.round(set.sec / 4) && !ideaCheck(q, answers[i], (set.iqIdeas || [])[i]));
       extra.mk = mk; extra.secs = Math.round(secs);
       const acc = Math.max(0.2, 1 - 0.5 * errs / Math.max(1, answers.length));
       pct = Math.min(BAND_RANGE[band][1], Math.round(extra.rc.pct * (0.4 + 0.6 * acc) * (0.5 + 0.5 * extra.cov.filter(Boolean).length / extra.cov.length)));
@@ -4323,12 +4382,15 @@ Object.assign(SCREENS, {
       const errs = (x.mk || []).length;
       if (set.kind === "inter"){
         const ans = PRX.ians || [], minA = Math.round(set.sec * 1.1);
-        PRX.irev = set.iq.map((q, i) => modelAnswer(q, ans[i] || "", b === "A" ? "A2" : b === "B" ? "B1" : "C1", PRX.typed).replace(/⟨([^⟩]*)⟩/g, (m, x) => slotW(x)));
+        const revs = set.iq.map((q, i) => answerRevision(q, ans[i] || "", b === "A" ? "A2" : b === "B" ? "B1" : "C1", PRX.typed, (set.iqIdeas || [])[i]));
+        PRX.irev = revs.map(r => r.text.replace(/⟨([^⟩]*)⟩/g, (m, x) => slotW(x))); PRX.iissue = revs;
         const todo = fullMarksTodo({mode:"speak", rc:x.rc, text:ans.join(". "), errs, extra:set.iq.map((q, i) => wordsOf(ans[i] || "").length < minA ? t("fm_answerQ", {q:esc(q), n:minA}) : "").filter(Boolean)});
         body += `<div class="card fm"><p class="q">🏁 ${t("fmTitle")}</p>${set.iq.map((q, i) => { const a = (ans[i] || "").trim(), f = fixText(a, PRX.typed);
           return `<div class="fmq"><p class="small"><b>${i + 1}. ${esc(q)}</b></p>
             <p class="fmlab">🗣️ ${t("fmYouSaid")}</p><div class="fmtext">${a ? diffHTML(a, f, "old") : "—"}</div>
             ${a && norm(f) !== norm(a) ? `<p class="fmlab">✏️ ${t("fmCorrected")}</p><div class="fmtext">${diffHTML(a, f, "new")}</div>` : ""}
+            ${PRX.iissue[i].issue ? `<p class="note small warnnote">⚠️ ${t("idea_" + PRX.iissue[i].issue, {r:esc(PRX.iissue[i].reason || "")})}</p>` : ""}
+            ${PRX.iissue[i].issue && (set.iqIdeas || [])[i] ? `<p class="fmlab">💡 ${t("ideasToUse")}</p><ul class="small">${set.iqIdeas[i].map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}
             <p class="fmlab">🏆 ${t("fmRevised")}</p><div class="fmtext">${slotsIn(diffHTML(a, PRX.irev[i], "new"))}</div><button class="btn ghost small" data-a="fmHearI" data-v="${i}">🔊 ${t("play")}</button></div>`; }).join("")}
           <p class="small muted">${t("fmRevHelp")}</p>
           <p class="fmlab">🎯 ${t("fmTodo")}</p><ul class="small fmtodo">${todo.map(x => `<li>${x}</li>`).join("")}</ul></div>`;
